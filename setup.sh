@@ -36,8 +36,8 @@ while getopts ":nt:h" opt; do
     esac
 done
 
-# Folders that always exist on every host (ISOs in lib/iso are not in git)
-LOCAL_DIRS=(lib/iso)
+# Folders that always exist on every host (install ISOs, not in git)
+LOCAL_DIRS=(var/lib/iso)
 
 run() { if $DRY; then echo "  would: $*"; else "$@"; fi; }
 STAMP=$(date +%Y%m%d-%H%M%S)

@@ -10,8 +10,8 @@ certification labs in VMs.
   nested ESXi), `mklab` (a lab: networks and several VMs, from a lab file).
 - `etc/mkvm.conf` - shared defaults. Per-host/per-user values and passwords go in
   `~/etc/mkvm.local.conf`, which is never in git. **Never read or print its values.**
-- `lib/iso/` - answer-file templates (kickstart, autoinstall). ISOs live there too, but
-  they're git-ignored.
+- `lib/iso/` - answer-file templates (kickstart, autoinstall). The install ISOs live in
+  `~/var/lib/iso/` (not in git; `setup.sh` creates the folder).
 - `lib/mkvm/` - shared code: `net.sh` (libvirt network/IP helpers), `console.py`
   (serial console automation), `pfsense.py` (Netgate Installer driver),
   `backend-<hypervisor>.sh` (the `mklab` backends).

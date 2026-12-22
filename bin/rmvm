@@ -6,7 +6,7 @@
 # UEFI variables; deletes <name>-seed.iso and <name>-install.iso from the pool;
 # removes the reservation of the name from the network. A name without a VM
 # (e.g. a vCenter appliance that lived inside a deleted ESXi VM) only loses its
-# reservation. ISOs attached from elsewhere (e.g. ~/lib/iso) are never deleted.
+# reservation. ISOs attached from elsewhere (e.g. ~/var/lib/iso) are never deleted.
 #
 # Usage: rmvm [-f] [-n NET] [-C FILE] <name>...
 #   -f       don't ask

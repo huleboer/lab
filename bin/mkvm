@@ -6,7 +6,7 @@
 # (Netgate Installer, driven over the console): see 'mkvm -V'. This is the local KVM (libvirt) version; labs (mklab)
 # call it, and other hypervisors are meant to get their own mkvm with the same
 # options (see AGENTS.md).
-# Settings: ~/etc/mkvm.conf (+ ~/etc/mkvm.local.conf)   Templates and ISOs: ~/lib/iso
+# Settings: ~/etc/mkvm.conf (+ ~/etc/mkvm.local.conf)   Templates: ~/lib/iso  ISOs: ~/var/lib/iso
 # Run 'mkvm -h' for usage.
 
 set -euo pipefail
@@ -20,7 +20,7 @@ die()  { echo "$PROG: $*" >&2; exit 1; }
 info() { echo "$PROG: $*"; }
 
 # ---- Built-in defaults (normally set in the config file) ---------------------
-ISO_DIR="$HOME/lib/iso"
+ISO_DIR="$HOME/var/lib/iso"
 INSTALL_DIR="$HOME/lib/iso"
 POOL="default"
 NETWORK="network=default"

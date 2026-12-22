@@ -4,7 +4,7 @@
 # Runs vcsa-deploy from the VCSA ISO (loop-mounted with udisksctl, no root needed),
 # gives the appliance a fixed IP (reserved in the libvirt network, like mkvm does for
 # ESXi), then adds the ESXi host to vCenter in a datacenter.
-# Settings: ~/etc/mkvm.conf (+ ~/etc/mkvm.local.conf)   ISO: ~/lib/iso/VMware-VCSA-all-*.iso
+# Settings: ~/etc/mkvm.conf (+ ~/etc/mkvm.local.conf)   ISO: ~/var/lib/iso/VMware-VCSA-all-*.iso
 # Run 'mkvcsa -h' for usage.
 
 set -euo pipefail
@@ -17,7 +17,7 @@ die()  { echo "$PROG: $*" >&2; exit 1; }
 info() { echo "$PROG: $*"; }
 
 # ---- Built-in defaults (normally set in the config file) ---------------------
-ISO_DIR="$HOME/lib/iso"
+ISO_DIR="$HOME/var/lib/iso"
 NETWORK="network=default"
 DOMAIN=""
 ESXI_PASSWORD=""

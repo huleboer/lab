@@ -22,8 +22,8 @@ See `AGENTS.md` for the design rules (hypervisors, many hosts/users/domains).
 
 Not in git, kept per host/user:
 
-- `~/lib/iso/*.iso` — install ISOs for mkvm, next to the templates
-  (`~/lib/iso/` is created by `setup.sh`)
+- `~/var/lib/iso/*.iso` — install ISOs for mkvm, mkvcsa and mklab
+  (`~/var/lib/iso/` is created by `setup.sh`)
 - `~/etc/*.local.conf` — overrides and secrets, e.g. password hashes and the
   ESXi/vCenter lab passwords in `~/etc/mkvm.local.conf`
 

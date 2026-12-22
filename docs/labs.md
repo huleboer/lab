@@ -8,7 +8,7 @@ and exercises of a lab; this file is the rest.
 
 - **Host:** KVM with libvirt (see the end of the README), and you in the `libvirt`
   and `kvm` groups. Nested virtualization only for ESXi.
-- **ISOs** in `~/lib/iso/` (`mkvm -V` shows which variants have one):
+- **ISOs** in `~/var/lib/iso/` (`mkvm -V` shows which variants have one):
   - Ubuntu Server (`ubuntu-*-live-server-amd64.iso`): lfcs, cka, ckad, cks, ckne, ica,
     platform, pca, otca, cba, vault, openbao, artifactory, gitlab, elastic, splunk, pentest
   - RHEL 8 DVD (`rhel-8.*-x86_64-dvd.iso`): rancher, idm, satellite clients
@@ -452,7 +452,7 @@ cron job. ai1 runs Ollama with a small model and Open WebUI, CPU only.
 
 | var | default | |
 |---|---|---|
-| `KALI_ISO` | kali-linux | the Kali installer or netinst ISO in ~/lib/iso (cdimage.kali.org) |
+| `KALI_ISO` | kali-linux | the Kali installer or netinst ISO in ~/var/lib/iso (cdimage.kali.org) |
 | `KALI_PACKAGES` | kali-linux-default kali-desktop-xfce xrdp seclists bloodhound.py netexec | |
 | `PENTEST_AI` | 1 | 0: no ai1 (saves 6 GiB) |
 | `OLLAMA_MODELS` | llama3.2:1b | models pulled on ai1 |
