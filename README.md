@@ -211,3 +211,7 @@ exercises, worked solutions and a PASS/FAIL verification script — are under
 
 Host setup (Ubuntu): `sudo apt install qemu-system-x86 qemu-utils libvirt-daemon-system
 libvirt-clients virtinst ovmf xorriso && sudo usermod -aG libvirt,kvm $USER`
+
+## License
+
+MIT, see [LICENSE](LICENSE).
