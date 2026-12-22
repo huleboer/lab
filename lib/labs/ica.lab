@@ -1,0 +1,53 @@
+# ica.lab - Istio Certified Associate practice: a kubeadm cluster on Ubuntu (Calico,
+# MetalLB) with Istio installed by istioctl, Kiali, Prometheus, Jaeger and Bookinfo,
+# plus a plain VM to add to the mesh.
+source "$LAB_DIR/include/k8s.sh"
+ISTIO_VERSION=${ISTIO_VERSION:-1.32.1}
+LAB_DESC="ICA: kubeadm $K8S_VERSION + Istio $ISTIO_VERSION, Kiali, Bookinfo, a VM"
+LAB_PREFIX=ica
+N=${ICA_NET:-10.93.0}
+ICA_VM=${ICA_VM:-1}                        # 1: vm1, plain Ubuntu, for VM workloads in the mesh
+K8S_LB_RANGE=$N.200-$N.250
+GATEWAY_IP=$N.200 KIALI_IP=$N.201
+
+lab_net lan nat $N.0/24 dhcp=$N.100-$N.199
+lab_vm cp1 "$K8S_ISO" -c 2 -m 3072 -d 20 -N "lan,ip=$N.10/24"
+lab_vm w1  "$K8S_ISO" -c 2 -m 3584 -d 20 -N "lan,ip=$N.21/24"
+lab_vm w2  "$K8S_ISO" -c 2 -m 3584 -d 20 -N "lan,ip=$N.22/24"
+[[ $ICA_VM == 1 ]] && lab_vm vm1 "$K8S_ISO" -c 2 -m 2048 -d 20 -N "lan,ip=$N.31/24"
+lab_step cluster "kubeadm cluster"
+cluster() { k8s_cluster cp1 "w1 w2" "metrics-server local-path helm metallb gateway-api"; }
+lab_step istio "Istio"
+istio() {
+    lab_script cp1 istio.sh ISTIO_VERSION GATEWAY_IP KIALI_IP BOOKINFO="${ICA_BOOKINFO:-1}"
+    lab_dns lan "bookinfo.$LAB_VM_DOMAIN" "$GATEWAY_IP"
+    lab_dns lan "kiali.$LAB_VM_DOMAIN" "$KIALI_IP"
+}
+
+lab_info <<X
+ICA lab: Kubernetes $K8S_VERSION (kubeadm, Calico) + Istio $ISTIO_VERSION on Ubuntu, network $N.0/24
+  cp1.$LAB_VM_DOMAIN  $N.10   control plane   mklab ssh ica cp1   (kubectl, k, helm, istioctl)
+  w1.$LAB_VM_DOMAIN   $N.21   worker
+  w2.$LAB_VM_DOMAIN   $N.22   worker
+$([[ $ICA_VM == 1 ]] && echo "  vm1.$LAB_VM_DOMAIN  $N.31   plain Ubuntu, not in the mesh yet")
+  Ingress gateway: $GATEWAY_IP   Bookinfo: http://$GATEWAY_IP/productpage
+  Kiali: http://$KIALI_IP:20001/   (also: istioctl dashboard prometheus|jaeger on cp1)
+  The release (samples, manifests) is in /opt/istio on cp1; the install is
+  /root/istio-operator.yaml. Gateway API CRDs are installed too (Istio implements them).
+
+Exercises (ICA domains):
+  installation, upgrade, configuration: istioctl install with profiles and overlays,
+      'istioctl analyze', 'istioctl proxy-status' / 'proxy-config', revisions and canary
+      upgrades (a second istiod with --revision), sidecar vs ambient mode
+      (install ambient in a fresh namespace with the ambient profile)
+  traffic management: Gateway, VirtualService, DestinationRule (subsets v1/v2/v3 of
+      reviews), traffic shifting, header routing, mirroring, fault injection, timeouts,
+      retries, circuit breaking (outlier detection), ServiceEntry and egress, Sidecar
+      scoping; the same with Gateway API HTTPRoutes
+  securing workloads: PeerAuthentication (STRICT mTLS), AuthorizationPolicy (allow/deny
+      by principal, namespace, path), RequestAuthentication with JWTs
+  observability and troubleshooting: Kiali graph, Jaeger traces, Prometheus metrics,
+      access logs (on), 'istioctl x describe', envoy config dumps
+  VM workloads: WorkloadGroup/WorkloadEntry and 'istioctl x workload entry configure'
+      for vm1
+X

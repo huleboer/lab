@@ -1,0 +1,27 @@
+# ckad.lab - Certified Kubernetes Application Developer practice: a small kubeadm
+# cluster on Ubuntu with what the developer tasks need.
+source "$LAB_DIR/include/k8s.sh"
+LAB_DESC="CKAD: kubeadm $K8S_VERSION on Ubuntu, 1 control plane + 1 worker"
+LAB_PREFIX=ckad
+N=${CKAD_NET:-10.87.0}
+K8S_LB_RANGE=$N.200-$N.250 K8S_INGRESS_IP=$N.200
+
+lab_net lan nat $N.0/24 dhcp=$N.100-$N.199
+lab_vm cp1 "$K8S_ISO" -c 2 -m 3072 -d 20 -N "lan,ip=$N.10/24"
+lab_vm w1  "$K8S_ISO" -c 2 -m 3072 -d 20 -N "lan,ip=$N.21/24"
+lab_step cluster "kubeadm cluster"
+cluster() { k8s_cluster cp1 "w1" "metrics-server local-path helm podman metallb traefik envoy-gateway"; }
+
+lab_info <<X
+CKAD lab: Kubernetes $K8S_VERSION (kubeadm, containerd, Calico) on Ubuntu, network $N.0/24
+  cp1.$LAB_VM_DOMAIN  $N.10   control plane   mklab ssh ckad cp1   (kubectl, k, helm, podman)
+  w1.$LAB_VM_DOMAIN   $N.21   worker
+LoadBalancer services: MetalLB, $K8S_LB_RANGE. Ingress: Traefik (default IngressClass
+'traefik') at $K8S_INGRESS_IP. Gateway API: Envoy Gateway, GatewayClass 'eg'.
+
+Exercises (CKAD curriculum): pods with init and sidecar containers, Jobs/CronJobs,
+  Deployments (rolling, blue/green, canary), Helm, Kustomize, probes, resources and
+  quotas, ConfigMaps/Secrets, ServiceAccounts and SecurityContexts, Services, Ingress,
+  Gateway + HTTPRoute, NetworkPolicy, PVCs (local-path), CRDs, building an image with
+  podman on cp1 ('podman build', 'podman save' to a tarball), kubectl debug and logs.
+X

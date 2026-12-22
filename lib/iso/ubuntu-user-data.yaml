@@ -1,0 +1,38 @@
+#cloud-config
+# Ubuntu Server autoinstall template for mkvm (works for 22.04 and later).
+# Placeholders filled in by mkvm from ~/etc/mkvm.conf and the command line:
+#   @HOSTNAME@ @USERNAME@ @FULLNAME@ @PASSWORD_HASH@ @SSH_KEY@
+#   @KEYBOARD@ @TIMEZONE@ @LOCALE@
+# Lines containing @SSH_KEY@ are dropped when no SSH key is configured.
+# Reference: https://canonical-subiquity.readthedocs-hosted.com/en/latest/reference/autoinstall-reference.html
+# Outside 'autoinstall:' is cloud-config for the live installer: the key lets you in
+# while it installs ('ssh installer@<ip>', logs in /var/log/installer/).
+ssh_authorized_keys:
+  - "@SSH_KEY@"
+autoinstall:
+  version: 1
+  locale: "@LOCALE@"
+  keyboard:
+    layout: "@KEYBOARD@"
+  timezone: "@TIMEZONE@"
+  identity:
+    hostname: "@HOSTNAME@"
+    realname: "@FULLNAME@"
+    username: "@USERNAME@"
+    password: '@PASSWORD_HASH@'
+  ssh:
+    install-server: true
+    allow-pw: true
+    authorized-keys:
+      - "@SSH_KEY@"
+  storage:
+    layout:
+      name: lvm
+      sizing-policy: all     # the whole disk for /, not half (Kubernetes nodes need it)
+  late-commands:
+    # Keep a serial console on the installed system so 'virsh console' works
+    - curtin in-target -- sed -i 's/^GRUB_CMDLINE_LINUX_DEFAULT=.*/GRUB_CMDLINE_LINUX_DEFAULT="console=tty0 console=ttyS0,115200n8"/' /etc/default/grub
+    - curtin in-target -- update-grub
+    # root by key only (mklab runs its setup steps as root)
+    - curtin in-target -- sh -c 'install -d -m 700 /root/.ssh && echo "@SSH_KEY@" >> /root/.ssh/authorized_keys'
+  shutdown: reboot

@@ -1,0 +1,45 @@
+# cka.lab - Certified Kubernetes Administrator practice: a kubeadm cluster on Ubuntu,
+# like the exam's: one control plane, two workers, Calico, metrics-server, local-path
+# storage, helm and etcdctl, MetalLB, Traefik (Ingress) and Envoy Gateway (Gateway
+# API); plus a bare Ubuntu VM to build a node on yourself. Change K8S_VERSION etc. in
+# ~/etc/mkvm.local.conf.
+source "$LAB_DIR/include/k8s.sh"
+LAB_DESC="CKA: kubeadm $K8S_VERSION on Ubuntu, 1 control plane + 2 workers (+ a bare VM)"
+LAB_PREFIX=cka
+N=${CKA_NET:-10.86.0}
+CKA_SPARE=${CKA_SPARE:-1}                 # 1: w3, plain Ubuntu, for kubeadm install/join practice
+K8S_LB_RANGE=$N.200-$N.250 K8S_INGRESS_IP=$N.200
+
+lab_net lan nat $N.0/24 dhcp=$N.100-$N.199
+lab_vm cp1 "$K8S_ISO" -c 2 -m 3072 -d 20 -N "lan,ip=$N.10/24"
+lab_vm w1  "$K8S_ISO" -c 2 -m 2560 -d 20 -N "lan,ip=$N.21/24"
+lab_vm w2  "$K8S_ISO" -c 2 -m 2560 -d 20 -N "lan,ip=$N.22/24"
+[[ $CKA_SPARE == 1 ]] && lab_vm w3 "$K8S_ISO" -c 2 -m 2048 -d 20 -N "lan,ip=$N.23/24"
+lab_step cluster "kubeadm cluster"
+cluster() { k8s_cluster cp1 "w1 w2" "metrics-server local-path helm etcd-client metallb traefik envoy-gateway"; }
+
+lab_info <<X
+CKA lab: Kubernetes $K8S_VERSION (kubeadm, containerd, Calico) on Ubuntu, network $N.0/24
+  cp1.$LAB_VM_DOMAIN  $N.10   control plane       mklab ssh cka cp1   (kubectl, k, helm, etcdctl)
+  w1.$LAB_VM_DOMAIN   $N.21   worker
+  w2.$LAB_VM_DOMAIN   $N.22   worker
+$([[ $CKA_SPARE == 1 ]] && echo "  w3.$LAB_VM_DOMAIN   $N.23   plain Ubuntu, not in the cluster: prepare it and join it")
+Root: 'mklab ssh cka root@w1'. kubectl is set up for you and root on cp1.
+LoadBalancer services: MetalLB, $K8S_LB_RANGE. Ingress: Traefik (default IngressClass
+'traefik') at $K8S_INGRESS_IP. Gateway API: Envoy Gateway, GatewayClass 'eg' (each Gateway
+gets its own address from the range).
+
+Exercises (CKA curriculum):
+  cluster: on w3, do what the exam calls "prepare the infrastructure": swap off, kernel
+           modules and sysctls, containerd (SystemdCgroup), kubeadm/kubelet/kubectl from
+           pkgs.k8s.io, then 'kubeadm join' (token from 'kubeadm token create --print-join-command');
+           back up and restore etcd (etcdctl snapshot save/restore); upgrade the cluster one
+           minor version with kubeadm (switch the pkgs.k8s.io repo in
+           /etc/apt/sources.list.d/kubernetes.list); drain/cordon; CRDs and operators
+  workloads: deployments, rollouts, HPA (metrics-server is there), Helm and Kustomize installs
+  network: Services, NetworkPolicy (Calico enforces it), Ingress, Gateway + HTTPRoute
+           (gatewayClassName: eg), CoreDNS
+  storage: PV/PVC/StorageClass (local-path is the default class)
+  troubleshooting: stop kubelet on a worker, break a static pod manifest in
+           /etc/kubernetes/manifests, read the logs with crictl and journalctl
+X

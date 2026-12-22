@@ -1,0 +1,35 @@
+# pca.lab - Prometheus Certified Associate practice: Prometheus with Alertmanager,
+# Pushgateway, the node and blackbox exporters and Grafana on one Ubuntu VM, and a
+# second VM to monitor. All from Ubuntu's packages (Grafana from its apt repo).
+LAB_DESC="PCA: Prometheus, Alertmanager, exporters, Grafana on Ubuntu + a target"
+LAB_PREFIX=pca
+N=${PCA_NET:-10.91.0}
+PCA_ISO=${PCA_ISO:-live-server}
+
+lab_net lan nat $N.0/24 dhcp=$N.100-$N.199
+lab_vm mon1 "$PCA_ISO" -c 2 -m 2048 -d 20 -N "lan,ip=$N.10/24"
+lab_vm app1 "$PCA_ISO" -c 2 -m 2048 -d 20 -N "lan,ip=$N.21/24"
+lab_step monitoring "Prometheus and friends"
+monitoring() {
+    lab_script app1 prometheus.sh ROLE=target
+    lab_script mon1 prometheus.sh ROLE=server TARGETS="app1.$LAB_VM_DOMAIN"
+}
+
+lab_info <<X
+PCA lab: Ubuntu, network $N.0/24
+  mon1.$LAB_VM_DOMAIN  $N.10   'mklab ssh pca mon1'
+     Prometheus   http://$N.10:9090/      config /etc/prometheus/prometheus.yml, rules in
+                                           /etc/prometheus/rules/ (promtool check config|rules)
+     Alertmanager http://$N.10:9093/      /etc/prometheus/alertmanager.yml (amtool)
+     Pushgateway  http://$N.10:9091/      blackbox exporter :9115, node exporter :9100
+     Grafana      http://$N.10:3000/      admin/admin at first login; Prometheus is its data source
+  app1.$LAB_VM_DOMAIN  $N.21   node exporter :9100 (stop it to fire InstanceDown)
+
+Exercises (PCA domains): the data model (metrics, labels, series), PromQL (rate vs
+  irate, aggregation by/without, histogram_quantile, offset, subqueries, binary operators
+  and vector matching), recording and alerting rules, Alertmanager routing, grouping,
+  inhibition and silences, exporters (node, blackbox probes, textfile collector in
+  /var/lib/prometheus/node-exporter), pushing a batch job's metric to the Pushgateway
+  (curl --data-binary), relabeling, service discovery (file_sd), instrumenting an app
+  with a client library (counter, gauge, histogram, summary), dashboards in Grafana.
+X

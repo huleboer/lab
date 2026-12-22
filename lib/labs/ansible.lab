@@ -1,0 +1,69 @@
+# ansible.lab - Red Hat Ansible Automation practice (RHCE EX294, and the base for EX457
+# network automation and the Ansible Automation Platform exams EX374/EX467, which need a
+# subscription and more resources - not installed here). A control node with ansible-core
+# and three managed nodes, an `ansible` user with sudo and key-based SSH already wired up,
+# and a ready inventory - so you can get straight to writing playbooks, roles and
+# variables as the exam expects.
+#
+# Packages come from the install DVD (BaseOS + AppStream, mkvm -D); ansible-core and
+# collections are in AppStream. Set RHSM_* in ~/etc/mkvm.local.conf for the full repos.
+source "$LAB_DIR/include/rhel.sh"
+LAB_DESC="Ansible: a control node and 3 managed RHEL nodes, SSH + sudo wired up"
+LAB_PREFIX=ansible
+N=${ANSIBLE_NET:-10.79.0}
+ANSIBLE_ISO=${ANSIBLE_ISO:-rhel-9}
+ANSIBLE_USER=${ANSIBLE_USER:-ansible}
+
+lab_net lan nat $N.0/24 dhcp=$N.100-$N.199
+lab_vm control "$ANSIBLE_ISO" -D -c 2 -m 2048 -d 20 -N "lan,ip=$N.10/24"
+for i in 1 2 3; do
+    lab_vm node$i "$ANSIBLE_ISO" -D -c 1 -m 1536 -d 20 -N "lan,ip=$N.2$i/24"
+done
+
+NODES="node1 node2 node3"
+lab_step repos  "package repositories (DVD or Red Hat)"
+lab_step control_up "ansible-core on the control node, the $ANSIBLE_USER user and a key"
+lab_step nodes_up   "the $ANSIBLE_USER user (sudo) and the control node's key on the managed nodes"
+lab_step inventory  "inventory, ansible.cfg and a connectivity check"
+
+repos() { rhel_repos "control $NODES"; }
+
+control_up() {
+    lab_script control ansible.sh ROLE=control ANSIBLE_USER="$ANSIBLE_USER"
+}
+
+nodes_up() {
+    # The control node's public key, created in control_up, authorised on every node
+    local pubkey
+    pubkey=$(lab_ssh control "cat /home/$ANSIBLE_USER/.ssh/id_ed25519.pub")
+    lab_scripts "$NODES" ansible.sh ROLE=node ANSIBLE_USER="$ANSIBLE_USER" AUTHKEY="$pubkey"
+}
+
+inventory() {
+    lab_script control ansible.sh ROLE=inventory ANSIBLE_USER="$ANSIBLE_USER" \
+        VM_DOMAIN="$LAB_VM_DOMAIN" NODES="$NODES"
+}
+
+lab_info <<X
+Ansible lab: $ANSIBLE_ISO, network $N.0/24 (NAT, DHCP, DNS)
+  control.$LAB_VM_DOMAIN  $N.10  ansible-core; log in as the operator:
+      'mklab ssh ansible $ANSIBLE_USER@control' (then 'cd ~ && ansible all -m ping')
+  node1.$LAB_VM_DOMAIN    $N.21  managed node
+  node2.$LAB_VM_DOMAIN    $N.22  managed node
+  node3.$LAB_VM_DOMAIN    $N.23  managed node
+
+  The $ANSIBLE_USER user exists on every host, with passwordless sudo on the nodes and
+  key-based SSH from the control node. On control: ~/inventory (node1-3 in group
+  'webservers' ... edit as you like) and ~/ansible.cfg (inventory, remote_user, become).
+
+Exercises (RHCE EX294):
+  run ad-hoc commands and modules; write playbooks (tasks, handlers, variables, facts,
+      conditionals, loops, blocks); manage files, packages, services, users, storage
+      (LVM), cron, firewalld and SELinux with modules; templates (Jinja2); vars files,
+      host/group_vars and ansible-vault; roles (ansible-galaxy init) and collections
+      (ansible.posix, community.general); import/include; tags; error handling; idempotence.
+  EX457 network automation (concept): inventories, connection plugins and the
+      cisco.ios / arista.eos collections against network OSes (no devices here).
+  EX374/EX467 (AAP): installing and operating Ansible Automation Platform (controller,
+      hub, EEs) needs a Red Hat subscription and ~16 GiB - do those on a bigger host.
+X

@@ -1,0 +1,70 @@
+# vault.lab - HashiCorp Vault operations practice (Vault Operations Professional):
+# a 3-node Raft cluster with TLS from a lab CA and transit auto-unseal, a one-node
+# cluster for DR / snapshot restores, and the transit server that unseals both.
+# VAULT_LICENSE (in ~/etc/mkvm.local.conf): Vault Enterprise instead of the community
+# edition (replication, namespaces, automated snapshots: a trial licence will do).
+# openbao.lab is the same lab with OpenBao (VAULT_PRODUCT=openbao).
+VAULT_PRODUCT=${VAULT_PRODUCT:-vault}
+VAULT_VERSION=${VAULT_VERSION:-2.2.2}          # apt version prefix (vault / vault-enterprise)
+OPENBAO_VERSION=${OPENBAO_VERSION:-2.7.3}
+VAULT_LICENSE=${VAULT_LICENSE:-}
+if [[ $VAULT_PRODUCT == openbao ]]; then
+    LAB_DESC="OpenBao: 3-node Raft cluster, TLS, transit auto-unseal, a DR cluster"
+    LAB_PREFIX=bao
+    N=${OPENBAO_NET:-10.77.0}
+    V_BIN=bao V_EP=BAO V_OPT=/opt/openbao V_VERSION=$OPENBAO_VERSION V_NAME=OpenBao
+else
+    [[ -n $VAULT_LICENSE ]] && VAULT_PRODUCT=vault-enterprise
+    LAB_DESC="Vault: 3-node Raft cluster, TLS, transit auto-unseal, a DR cluster"
+    LAB_PREFIX=vault
+    N=${VAULT_NET:-10.70.0}
+    V_BIN=vault V_EP=VAULT V_OPT=/opt/vault V_VERSION=$VAULT_VERSION V_NAME="Vault ($VAULT_PRODUCT)"
+fi
+VAULT_ISO=${VAULT_ISO:-live-server}
+
+lab_net lan nat $N.0/24 dhcp=$N.100-$N.199
+lab_vm unseal1 "$VAULT_ISO" -c 2 -m 2048 -d 15 -N "lan,ip=$N.10/24"
+lab_vm vault1  "$VAULT_ISO" -c 2 -m 2048 -d 20 -N "lan,ip=$N.11/24"
+lab_vm vault2  "$VAULT_ISO" -c 2 -m 2048 -d 20 -N "lan,ip=$N.12/24"
+lab_vm vault3  "$VAULT_ISO" -c 2 -m 2048 -d 20 -N "lan,ip=$N.13/24"
+lab_vm dr1     "$VAULT_ISO" -c 2 -m 2048 -d 20 -N "lan,ip=$N.21/24"
+
+lab_step vault_setup "$V_NAME: CA, unseal server, clusters"
+vault_setup() {
+    local ca_crt ca_key token d=$LAB_VM_DOMAIN v
+    lab_script unseal1 vault.sh ROLE=ca
+    ca_crt=$(lab_ssh unseal1 cat /etc/lab-ca/ca.crt)
+    ca_key=$(lab_ssh unseal1 cat /etc/lab-ca/ca.key)
+    v=(PRODUCT="$VAULT_PRODUCT" VERSION="$V_VERSION" LICENSE="$VAULT_LICENSE" CA_CRT="$ca_crt" CA_KEY="$ca_key")
+    lab_script unseal1 vault.sh "${v[@]}" ROLE=unseal TRANSIT_KEYS="primary dr"
+    v+=(ROLE=node UNSEAL_ADDR="https://unseal1.$d:8200")
+    token=$(lab_ssh unseal1 cat /root/transit-primary.token)
+    local leaders="vault1.$d vault2.$d vault3.$d"
+    lab_script vault1 vault.sh "${v[@]}" CLUSTER=primary LEADERS="$leaders" UNSEAL_TOKEN="$token" INIT=1
+    lab_scripts "vault2 vault3" vault.sh "${v[@]}" CLUSTER=primary LEADERS="$leaders" UNSEAL_TOKEN="$token"
+    token=$(lab_ssh unseal1 cat /root/transit-dr.token)
+    lab_script dr1 vault.sh "${v[@]}" CLUSTER=dr LEADERS="dr1.$d" UNSEAL_TOKEN="$token" INIT=1
+}
+
+lab_info <<X
+$V_NAME lab: Ubuntu, network $N.0/24, UI and API on https://<vm>:8200/
+  unseal1.$LAB_VM_DOMAIN  $N.10  transit server that auto-unseals the clusters (Shamir,
+                         unsealed at boot from /root/$V_BIN-init.json by lab-unseal.service);
+                         the lab CA is in /etc/lab-ca (ca.crt, ca.key)
+  vault1-3.$LAB_VM_DOMAIN $N.11-13  cluster "primary": Raft, retry_join, transit seal;
+                         recovery keys and root token in vault1:/root/$V_BIN-init.json
+  dr1.$LAB_VM_DOMAIN      $N.21  cluster "dr" (one node): recovery keys and root token in
+                         dr1:/root/$V_BIN-init.json
+  Config /etc/$( [[ $V_BIN == bao ]] && echo openbao/openbao.hcl || echo vault.d/vault.hcl ), TLS in $V_OPT/tls, data in $V_OPT/data.
+  ${V_EP}_ADDR and ${V_EP}_CACERT are set for every login: '$V_BIN login' with the root token.
+  Trust the lab CA on this host: copy it from unseal1 (/etc/lab-ca/ca.crt).
+
+Exercises: $V_BIN operator raft list-peers / autopilot state, remove and re-add a node,
+  take and restore a Raft snapshot (to dr1), rekey and rotate, generate-root with the
+  recovery keys, seal migration (transit -> Shamir and back), audit devices (file, then
+  syslog), telemetry on /v1/sys/metrics?format=prometheus, auth methods (userpass,
+  approle, OIDC), policies, response wrapping, PKI and transit engines, replace the TLS
+  certificate and reload (SIGHUP), upgrade a node with autopilot.
+  Vault Enterprise (VAULT_LICENSE): DR replication primary -> dr1 and promote/demote,
+  performance replication, namespaces, automated snapshots, Sentinel.
+X

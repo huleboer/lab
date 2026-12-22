@@ -1,0 +1,422 @@
+#!/bin/bash
+# mklab - bring up (and tear down) a lab environment: networks, VMs and their setup,
+# from a lab file in ~/lib/labs/<lab>.lab. VMs are made with mkvm, so a lab works on
+# any hypervisor that has a backend (lib/mkvm/backend-<hypervisor>.sh): local KVM
+# today, Proxmox and vCenter later (see AGENTS.md).
+#
+# Usage: mklab [options] <command> [lab] [vm...]
+#   list                 labs and what they are for
+#   info   <lab>         topology, addresses, logins and suggested exercises
+#   up     <lab> [vm..]  create the networks and VMs that are missing (all, or the VMs
+#                        named), then run the setup steps (they skip what is done)
+#   setup  <lab>         run the setup steps only
+#   status <lab>         what exists and runs, with addresses
+#   ssh    <lab> [user@]<vm> [command]   log in (as you; root@vm for root)
+#   ssh-config           print an ssh_config block to ssh to lab VMs by name
+#   down   <lab>         delete the lab's VMs and networks (asks first, unless -f)
+#
+# Options:
+#   -H HYPERVISOR  kvm (default: LAB_HYPERVISOR in ~/etc/mkvm.conf), pve or vcenter
+#   -f             don't ask before deleting
+#   -C FILE        config file (default: ~/etc/mkvm.conf)
+#
+# Lab files are bash. VM and network names are short: mklab puts LAB_PREFIX- in front
+# of them on the hypervisor. VM host names are <name>.<lab>.LAB_DOMAIN (LAB_VM_DOMAIN).
+#   LAB_DESC="one line"
+#   LAB_PREFIX=pf
+#   lab_net  NAME MODE CIDR [option...]   MODE nat | isolated; see lib/mkvm/backend-kvm.sh
+#   lab_vm   NAME VARIANT [mkvm options; -N takes the lab's network names]
+#   lab_wait                     VMs before this are made (in parallel) before the next ones
+#   lab_password VAR "prompt"    a secret the steps need: from the config, or asked once
+#   lab_step FUNCTION "what"     run a function of the lab file after the VMs before it
+#   lab_info <<EOF ... EOF       shown by 'mklab info' and after 'up'
+# In steps:
+#   lab_script VM SCRIPT [VAR=value|VAR]...   run ~/lib/labs/scripts/SCRIPT as root on
+#                                the VM (with scripts/lib.sh first), with these variables
+#   lab_scripts "VM..." SCRIPT [VAR...]       the same on several VMs at once
+#   lab_ssh VM command...        a command as root; prints its output
+#   lab_copy VM FILE PATH [MODE] copy a file from this host to the VM (licenses...)
+#   lab_reboot "VM..."           reboot VMs and wait until they answer SSH again
+#   lab_ip VM                    the VM's address
+#   lab_dns NET FQDN IP          an extra name in a lab network's DNS
+
+set -euo pipefail
+
+export LIBVIRT_DEFAULT_URI="${LIBVIRT_DEFAULT_URI:-qemu:///system}"
+PROG=$(basename "$0")
+BINDIR=$(dirname "$(readlink -f "$0")")
+LIBDIR=$BINDIR/../lib/mkvm
+MKVM_BIN=$BINDIR/mkvm
+RMVM_BIN=$BINDIR/rmvm
+
+die()  { echo "$PROG: $*" >&2; exit 1; }
+info() { echo "$PROG: $*"; }
+
+LAB_DIR="$HOME/lib/labs"
+LAB_HYPERVISOR="kvm"
+LAB_DOMAIN="lab.internal"
+VM_USER="$USER"
+STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/mklab"
+CONF="${MKVM_CONF:-$HOME/etc/mkvm.conf}"
+for ((i = 1; i <= $#; i++)); do
+    [[ ${!i} == -C ]] && { j=$((i + 1)); CONF=${!j:-}; }
+done
+# shellcheck source=/dev/null
+[[ -f $CONF ]] && source "$CONF"
+LOCAL_CONF="${CONF%.conf}.local.conf"
+# shellcheck source=/dev/null
+[[ -f $LOCAL_CONF ]] && source "$LOCAL_CONF"
+# shellcheck source=../lib/mkvm/net.sh
+source "$LIBDIR/net.sh"
+[[ -d $LAB_DIR ]] || LAB_DIR=$BINDIR/../lib/labs     # setup.sh not run yet
+
+FORCE=false
+while getopts ":H:fC:h" opt; do
+    case $opt in
+        H) LAB_HYPERVISOR=$OPTARG ;;
+        f) FORCE=true ;;
+        C) ;;
+        h) sed -n '2,/^$/s/^# \{0,1\}//p' "$0"; exit 0 ;;
+        *) die "unknown option -$OPTARG (see -h)" ;;
+    esac
+done
+shift $((OPTIND - 1))
+[[ $# -ge 1 ]] || { sed -n '2,/^$/s/^# \{0,1\}//p' "$0" >&2; exit 1; }
+CMD=$1; shift
+
+BACKEND=$LIBDIR/backend-$LAB_HYPERVISOR.sh
+[[ -f $BACKEND ]] || die "no backend for hypervisor '$LAB_HYPERVISOR' (have: $(cd "$LIBDIR" && ls backend-*.sh | sed 's/backend-//; s/\.sh//' | tr '\n' ' '))"
+# shellcheck source=../lib/mkvm/backend-kvm.sh
+source "$BACKEND"
+
+# ---- Reading a lab file -------------------------------------------------------------
+NETS=() VMS=() SECRETS=() INFO="" ONLY=()
+lab_net()      { NETS+=("$*"); }
+lab_vm()       { local q; printf -v q '%q ' "$@"; VMS+=("$q"); }
+lab_wait()     { VMS+=("--wait--"); }
+lab_step()     { VMS+=("--step-- $1 ${2:-$1}"); }
+lab_password() { SECRETS+=("$1|$2"); }
+lab_info()     { INFO=$(cat); }
+
+load_lab() {
+    local f=$LAB_DIR/$1.lab
+    [[ -f $f ]] || die "no lab '$1' in $LAB_DIR (see '$PROG list')"
+    LAB=$1 LAB_DESC="" LAB_PREFIX=$1 LAB_VM_DOMAIN=$1.$LAB_DOMAIN
+    LOGS=$STATE_DIR/$LAB
+    # shellcheck source=/dev/null
+    source "$f"
+}
+
+full() { echo "$LAB_PREFIX-${1#"$LAB_PREFIX"-}"; }        # lab name -> hypervisor name
+
+# Lab file args -> mkvm args: prefix -N network names, add -H <name>.LAB_VM_DOMAIN
+vm_args() {
+    local -a args out=()
+    eval "args=($1)"
+    local i=2 host=""
+    out=("$(full "${args[0]}")" "${args[1]}")
+    while ((i < ${#args[@]})); do
+        case ${args[i]} in
+            -N) out+=(-N "$(full "${args[i + 1]%%,*}")${args[i + 1]#"${args[i + 1]%%,*}"}"); i=$((i + 2)) ;;
+            -H) host=1; out+=(-H "${args[i + 1]}"); i=$((i + 2)) ;;
+            *) out+=("${args[i]}"); i=$((i + 1)) ;;
+        esac
+    done
+    [[ -n $host ]] || out+=(-H "${args[0]}.$LAB_VM_DOMAIN")
+    printf '%q ' "${out[@]}"
+}
+
+vm_name() { local -a a; eval "a=($1)"; full "${a[0]}"; }
+vm_variant() { local -a a; eval "a=($1)"; echo "${a[1]}"; }
+is_vm() { [[ $1 != --wait-- && $1 != --step--* ]]; }
+
+ask_password() {
+    local p1 p2
+    read -rsp "$1: " p1 </dev/tty; echo >&2
+    read -rsp "Again: " p2 </dev/tty; echo >&2
+    [[ $p1 == "$p2" && -n $p1 ]] || die "passwords are empty or don't match"
+    printf '%s' "$p1"
+}
+# selected <vm entry>: is it one of the VMs named on the command line (ONLY), or are there none?
+selected() {
+    local vm
+    [[ ${#ONLY[@]} -eq 0 ]] && return 0
+    vm=$(vm_name "$1")
+    [[ " ${ONLY[*]} " == *" $vm "* || " ${ONLY[*]} " == *" ${vm#"$LAB_PREFIX"-} "* ]]
+}
+# Ask once, up front, for what the parallel installs and the steps need
+prepare_passwords() {
+    local v variants="" s var
+    for v in "${VMS[@]}"; do
+        is_vm "$v" && selected "$v" && ! be_vm_exists "$(vm_name "$v")" && variants+=" $(vm_variant "$v")"
+    done
+    {
+        echo "# written by mklab for one run; deleted afterwards"
+        printf 'source %q\n' "$CONF"
+        [[ -f $LOCAL_CONF ]] && printf 'source %q\n' "$LOCAL_CONF"
+        if [[ $variants == *pfsense* && -z ${PFSENSE_PASSWORD:-} ]]; then
+            printf 'PFSENSE_PASSWORD=%q\n' "$(ask_password "pfSense admin password for the lab")"
+        fi
+        if [[ $variants == *esxi* && -z ${ESXI_PASSWORD:-} ]]; then
+            printf 'ESXI_PASSWORD=%q\n' "$(ask_password "ESXi root password for the lab")"
+        fi
+        if [[ $variants =~ rhel|ubuntu ]]; then
+            [[ -n ${VM_PASSWORD_HASH:-} ]] || printf 'VM_PASSWORD_HASH=%q\n' \
+                "$(ask_password "Password for ${VM_USER:-$USER} in the Linux VMs" | openssl passwd -6 -stdin)"
+            [[ -n ${VM_ROOT_PASSWORD_HASH:-} || $variants != *rhel* ]] || printf 'VM_ROOT_PASSWORD_HASH=%q\n' \
+                "$(ask_password "Root password in the Linux VMs" | openssl passwd -6 -stdin)"
+        fi
+    } > "$RUN_CONF"
+    for s in "${SECRETS[@]}"; do
+        var=${s%%|*}
+        [[ -n ${!var:-} ]] || printf -v "$var" '%s' "$(ask_password "${s#*|}")"
+    done
+}
+
+# ---- Helpers for setup steps ----------------------------------------------------------
+SSH_OPTS=(-o BatchMode=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null
+          -o LogLevel=ERROR -o ConnectTimeout=10 -o ServerAliveInterval=30)
+declare -A READY=()
+
+lab_ip() {
+    local ip
+    ip=$(be_vm_ip "$(full "$1")")
+    [[ -n $ip ]] || die "no address for $(full "$1") yet"
+    echo "$ip"
+}
+
+# Wait until the VM answers SSH as root (first boot can take a while)
+lab_ready() {
+    local vm=$1 ip end=$((SECONDS + 900))
+    [[ -n ${READY[$vm]:-} ]] && return 0
+    while ((SECONDS < end)); do
+        ip=$(be_vm_ip "$(full "$vm")")
+        if [[ -n $ip ]] && ssh "${SSH_OPTS[@]}" "root@$ip" true 2>/dev/null; then
+            READY[$vm]=$ip; return 0
+        fi
+        sleep 5
+    done
+    die "$(full "$vm") doesn't answer SSH as root (key login) after 15 minutes"
+}
+
+lab_ssh() {
+    local vm=$1; shift
+    lab_ready "$vm"
+    ssh "${SSH_OPTS[@]}" "root@${READY[$vm]}" "$@"
+}
+
+# Copy a file from this host to a VM: lab_copy VM LOCAL REMOTE [MODE]
+lab_copy() {
+    [[ -r $2 ]] || die "can't read $2"
+    lab_ssh "$1" "install -d \"\$(dirname '$3')\" && cat > '$3' && chmod ${4:-600} '$3'" < "$2"
+}
+
+lab_script() {
+    local vm=$1 script=$2 kv log f
+    shift 2
+    f=$LAB_DIR/scripts/$script
+    [[ -f $f ]] || die "no script $f"
+    log=$LOGS/$(full "$vm").log
+    lab_ready "$vm"
+    info "  $(full "$vm"): $script"
+    {
+        echo "set -euo pipefail"
+        for kv in "$@"; do
+            if [[ $kv == *=* ]]; then printf 'export %s=%q\n' "${kv%%=*}" "${kv#*=}"
+            else printf 'export %s=%q\n' "$kv" "${!kv:-}"; fi
+        done
+        [[ -f $LAB_DIR/scripts/lib.sh ]] && cat "$LAB_DIR/scripts/lib.sh"
+        cat "$f"
+    } | { echo "==== $(date '+%F %T') $script" >>"$log"
+          ssh "${SSH_OPTS[@]}" "root@${READY[$vm]}" bash -s >>"$log" 2>&1; } || {
+        tail -15 "$log" | sed 's/^/    /' >&2
+        die "$script failed on $(full "$vm") (log: $log)"
+    }
+}
+
+lab_scripts() {
+    local vm pids=() vms=() i bad=()
+    for vm in $1; do
+        lab_ready "$vm"
+        ( lab_script "$vm" "${@:2}" ) & pids+=($!) vms+=("$vm")
+    done
+    for i in "${!pids[@]}"; do wait "${pids[i]}" || bad+=("${vms[i]}"); done
+    [[ ${#bad[@]} -eq 0 ]] || die "$2 failed on: ${bad[*]}"
+}
+
+# Reboot VMs (all at once) and wait until each is back with a new boot id
+lab_reboot() {
+    local vm id end
+    local -A boot=()
+    for vm in $1; do
+        boot[$vm]=$(lab_ssh "$vm" cat /proc/sys/kernel/random/boot_id)
+        info "  $(full "$vm"): reboot"
+        lab_ssh "$vm" 'systemctl reboot' 2>/dev/null || true    # the connection may drop
+    done
+    for vm in $1; do
+        end=$((SECONDS + 600))
+        while :; do
+            sleep 5
+            id=$(ssh "${SSH_OPTS[@]}" "root@${READY[$vm]}" cat /proc/sys/kernel/random/boot_id 2>/dev/null) || id=""
+            [[ -n $id && $id != "${boot[$vm]}" ]] && break
+            ((SECONDS < end)) || die "$(full "$vm") isn't back 10 minutes after a reboot"
+        done
+    done
+}
+
+lab_dns() { be_dns_add "$(full "$1")" "$2" "$3"; }
+
+run_step() {
+    local fn desc
+    read -r _ fn desc <<<"$1"
+    declare -F "$fn" >/dev/null || die "lab $LAB: no function '$fn' for a step"
+    info "step: $desc"
+    "$fn"
+}
+
+# ---- Commands -------------------------------------------------------------------------
+cmd_list() {
+    local f
+    for f in "$LAB_DIR"/*.lab; do
+        [[ -f $f ]] || continue
+        ( NETS=() VMS=(); LAB_DESC=""; LAB_PREFIX=""; LAB=$(basename "$f" .lab); LAB_VM_DOMAIN=$LAB.$LAB_DOMAIN
+          lab_net() { :; }; lab_vm() { :; }; lab_wait() { :; }; lab_step() { :; }; lab_password() { :; }
+          lab_info() { cat >/dev/null; }
+          # shellcheck source=/dev/null
+          source "$f"; printf '%-12s %s\n' "$LAB" "$LAB_DESC" )
+    done
+}
+
+cmd_status() {
+    local n v name ip
+    echo "Lab $LAB ($LAB_DESC) on $LAB_HYPERVISOR:"
+    for n in "${NETS[@]}"; do
+        read -r name _ <<<"$n"
+        printf '  net %-22s %s\n' "$(full "$name")" "$(be_net_exists "$(full "$name")" && echo exists || echo -)"
+    done
+    for v in "${VMS[@]}"; do
+        is_vm "$v" || continue
+        name=$(vm_name "$v") ip=""
+        be_vm_exists "$name" && ip=$(be_vm_ip "$name")
+        printf '  vm  %-22s %-10s %s\n' "$name" "$(be_vm_exists "$name" && be_vm_state "$name" || echo -)" "$ip"
+    done
+}
+
+cmd_up() {
+    local n name mode cidr rest v vm args pids=() names=() failed=() i steps_only=${STEPS_ONLY:-}
+    ONLY=("$@")
+    be_check
+    mkdir -p "$LOGS"
+    RUN_CONF=$(mktemp --suffix=.conf "$LOGS/run-XXXXXX")
+    trap 'rm -f "$RUN_CONF"' EXIT
+    prepare_passwords
+    if [[ -z $steps_only ]]; then
+        for n in "${NETS[@]}"; do
+            read -r name mode cidr rest <<<"$n"
+            if ! be_net_exists "$(full "$name")"; then
+                # NAT networks answer the lab's host names
+                [[ $mode == nat && " $rest" != *" domain="* ]] && rest+=" domain=$LAB_VM_DOMAIN"
+                info "network $(full "$name"): $mode $cidr"
+                # shellcheck disable=SC2086
+                be_net_create "$(full "$name")" "$mode" "$cidr" $rest
+            fi
+        done
+    fi
+
+    wait_wave() {
+        for i in "${!pids[@]}"; do
+            if wait "${pids[i]}"; then
+                info "${names[i]} is installed"
+            else
+                failed+=("${names[i]}"); info "${names[i]} FAILED, see ${LOGS}/${names[i]}.log"
+            fi
+        done
+        pids=() names=()
+        [[ ${#failed[@]} -eq 0 ]] || die "failed: ${failed[*]} (see the logs; then '$PROG up $LAB' again: it makes only what is missing; 'rmvm' a broken VM first)"
+    }
+    for v in "${VMS[@]}" --wait--; do
+        case $v in
+            --wait--) wait_wave; continue ;;
+            --step--*) wait_wave; run_step "$v"; continue ;;
+        esac
+        [[ -z $steps_only ]] || continue
+        vm=$(vm_name "$v")
+        selected "$v" || continue
+        if be_vm_exists "$vm"; then info "$vm exists already"; continue; fi
+        eval "args=($(vm_args "$v"))"
+        info "creating $vm (${args[1]}), log: $LOGS/$vm.log"
+        # One at a time into the hypervisor: parallel virt-installs race for shared pools
+        [[ ${#pids[@]} -gt 0 ]] && sleep "${BE_STAGGER:-0}"
+        be_vm_create "${args[0]}" "${args[1]}" -C "$RUN_CONF" "${args[@]:2}" >"$LOGS/$vm.log" 2>&1 &
+        pids+=($!) names+=("$vm")
+    done
+    info "lab $LAB is up"
+    [[ -n $INFO ]] && { echo; echo "$INFO"; }
+    return 0
+}
+
+cmd_ssh_config() {
+    # An ssh_config block so 'ssh <vm>.<lab>.<domain>' (and the short / hypervisor
+    # names) work by resolving through libvirt. Append to ~/.ssh/config, or Include it.
+    local proxy="$BINDIR/vm-proxy"
+    cat <<EOF
+# --- mklab: ssh to lab VMs by name (generated by 'mklab ssh-config') ---
+# 'ssh cp1.cka.$LAB_DOMAIN', 'ssh root@cka-cp1', etc. vm-proxy resolves the name
+# through libvirt, so the host resolver needn't know the lab networks. From another
+# machine, add 'ProxyJump <kvm-host>' so this runs on the KVM host.
+Host *.$LAB_DOMAIN
+    User root
+    StrictHostKeyChecking no
+    UserKnownHostsFile /dev/null
+    LogLevel ERROR
+    ProxyCommand $proxy %h %p
+# The hypervisor names (<prefix>-<vm>) and bare short names need an explicit pattern;
+# list the prefixes you use, e.g.:  Host cka-* ckad-* vault-* pt-*
+# --- end mklab ---
+EOF
+}
+
+cmd_ssh() {
+    local target=${1:?usage: $PROG ssh <lab> [user@]<vm> [command]} user vm ip
+    shift
+    if [[ $target == *@* ]]; then user=${target%@*} vm=${target#*@}; else user=$VM_USER vm=$target; fi
+    ip=$(be_vm_ip "$(full "$vm")")
+    [[ -n $ip ]] || die "no address for $(full "$vm")"
+    exec ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR "$user@$ip" "$@"
+}
+
+cmd_down() {
+    local v n name targets=()
+    for v in "${VMS[@]}"; do is_vm "$v" && be_vm_exists "$(vm_name "$v")" && targets+=("vm $(vm_name "$v")"); done
+    for n in "${NETS[@]}"; do read -r name _ <<<"$n"; be_net_exists "$(full "$name")" && targets+=("net $(full "$name")"); done
+    [[ ${#targets[@]} -gt 0 ]] || { info "nothing of lab $LAB exists"; return; }
+    printf '  %s\n' "${targets[@]}"
+    if ! $FORCE; then
+        read -rp "Delete all of this? [y/N] " a </dev/tty
+        [[ $a == [yY]* ]] || exit 1
+    fi
+    for v in "${targets[@]}"; do
+        case $v in
+            vm\ *) be_vm_delete "${v#vm }" ;;
+            net\ *) be_net_delete "${v#net }"; info "deleted network ${v#net }" ;;
+        esac
+    done
+}
+
+case $CMD in
+    list) cmd_list ;;
+    ssh-config) cmd_ssh_config ;;
+    info|up|setup|status|ssh|down)
+        [[ $# -ge 1 ]] || die "usage: $PROG $CMD <lab>"
+        load_lab "$1"; shift
+        case $CMD in
+            info) echo "$INFO"; echo; cmd_status ;;
+            up) cmd_up "$@" ;;
+            setup) STEPS_ONLY=1 cmd_up ;;
+            status) cmd_status ;;
+            ssh) cmd_ssh "$@" ;;
+            down) cmd_down ;;
+        esac
+        ;;
+    *) die "unknown command '$CMD' (see -h)" ;;
+esac

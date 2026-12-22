@@ -1,0 +1,5 @@
+#!/bin/bash
+# vm-proxy - resolve a lab VM name through libvirt and connect a TCP stream to it,
+# for use as an ssh ProxyCommand. See 'mklab ssh-config'. Usage: vm-proxy <host> <port>
+export LIBVIRT_DEFAULT_URI="${LIBVIRT_DEFAULT_URI:-qemu:///system}"
+exec python3 -B "$(dirname "$(readlink -f "$0")")/../lib/mkvm/vm-proxy.py" "$@"

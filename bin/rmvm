@@ -1,0 +1,88 @@
+#!/bin/bash
+# rmvm - delete guests made by mkvm (and appliances made by mkvcsa), with their
+# disks and their IP/DNS reservations in the libvirt network.
+#
+# For each name: stops and deletes the VM, if there is one, with its disks and
+# UEFI variables; deletes <name>-seed.iso and <name>-install.iso from the pool;
+# removes the reservation of the name from the network. A name without a VM
+# (e.g. a vCenter appliance that lived inside a deleted ESXi VM) only loses its
+# reservation. ISOs attached from elsewhere (e.g. ~/lib/iso) are never deleted.
+#
+# Usage: rmvm [-f] [-n NET] [-C FILE] <name>...
+#   -f       don't ask
+#   -n NET   network spec (default: NETWORK from ~/etc/mkvm.conf)
+#   -C FILE  config file (default: ~/etc/mkvm.conf)
+
+set -euo pipefail
+
+export LIBVIRT_DEFAULT_URI="${LIBVIRT_DEFAULT_URI:-qemu:///system}"
+PROG=$(basename "$0")
+LIBDIR=$(dirname "$(readlink -f "$0")")/../lib/mkvm
+
+die()  { echo "$PROG: $*" >&2; exit 1; }
+info() { echo "$PROG: $*"; }
+
+POOL="default"
+NETWORK="network=default"
+CONF="${MKVM_CONF:-$HOME/etc/mkvm.conf}"
+for ((i = 1; i <= $#; i++)); do
+    [[ ${!i} == -C ]] && { j=$((i + 1)); CONF=${!j:-}; }
+done
+# shellcheck source=/dev/null
+[[ -f $CONF ]] && source "$CONF"
+# shellcheck source=../lib/mkvm/net.sh
+source "$LIBDIR/net.sh"
+
+FORCE=false
+while getopts ":fn:C:h" opt; do
+    case $opt in
+        f) FORCE=true ;;
+        n) NETWORK=$OPTARG ;;
+        C) ;;
+        h) sed -n '2,/^$/s/^# \{0,1\}//p' "$0"; exit 0 ;;
+        *) die "usage: $PROG [-f] [-n NET] [-C FILE] <name>..." ;;
+    esac
+done
+shift $((OPTIND - 1))
+[[ $# -ge 1 ]] || die "usage: $PROG [-f] [-n NET] [-C FILE] <name>..."
+NET=$(net_name "$NETWORK")
+
+for name in "$@"; do
+    has_vm=false disks=() vols=() nets=() resv=()
+    if virsh dominfo "$name" &>/dev/null; then
+        has_vm=true
+        mapfile -t disks < <(virsh domblklist "$name" --details | awk '$2 == "disk" && $4 != "-" {print $4}')
+        mapfile -t nets < <(virsh domiflist "$name" | awk '$2 == "network" {print $3}')
+    fi
+    # Reservations: in the VM's networks and the default one
+    [[ -n $NET ]] && nets+=("$NET")
+    for n in $(printf '%s\n' "${nets[@]}" | sort -u); do
+        ip=$(net_lookup "$n" "$name")
+        [[ -n $ip ]] && resv+=("$n:$ip")
+    done
+    for v in "$name-seed.iso" "$name-install.iso"; do
+        virsh vol-info --pool "$POOL" "$v" &>/dev/null && vols+=("$v")
+    done
+    if ! $has_vm && [[ ${#vols[@]} -eq 0 && ${#resv[@]} -eq 0 ]]; then
+        info "nothing named '$name'"; continue
+    fi
+
+    echo "$name:"
+    $has_vm && echo "  VM, with disks: ${disks[*]:-none}"
+    [[ ${#vols[@]} -gt 0 ]] && echo "  pool volumes: ${vols[*]}"
+    for r in "${resv[@]}"; do echo "  reservation in network '${r%%:*}': ${r#*:}"; done
+    if ! $FORCE; then
+        read -rp "Delete? [y/N] " a </dev/tty
+        [[ $a == [yY]* ]] || { echo "  skipped"; continue; }
+    fi
+
+    if $has_vm; then
+        virsh -q destroy "$name" &>/dev/null || true
+        storage=()
+        [[ ${#disks[@]} -gt 0 ]] && storage=(--storage "$(IFS=,; echo "${disks[*]}")")
+        virsh -q undefine "$name" --nvram --managed-save --snapshots-metadata "${storage[@]}" >/dev/null
+    fi
+    for v in "${vols[@]}"; do virsh -q vol-delete --pool "$POOL" "$v" >/dev/null; done
+    for r in "${resv[@]}"; do net_unreserve "${r%%:*}" "$name" >/dev/null; done
+    info "deleted $name"
+done

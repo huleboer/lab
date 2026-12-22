@@ -1,0 +1,31 @@
+# otca.lab - OpenTelemetry Certified Associate practice: one Ubuntu VM with the
+# OpenTelemetry Demo (instrumented services in many languages, a collector, Jaeger,
+# Prometheus, Grafana) and otelcol-contrib from its official .deb to build pipelines with.
+LAB_DESC="OTCA: OpenTelemetry Demo + otelcol-contrib on Ubuntu"
+LAB_PREFIX=otca
+N=${OTCA_NET:-10.89.0}
+OTEL_ISO=${OTEL_ISO:-live-server}
+OTELCOL_VERSION=${OTELCOL_VERSION:-0.166.0}
+OTEL_DEMO_VERSION=${OTEL_DEMO_VERSION:-3.2.0}
+
+lab_net lan nat $N.0/24 dhcp=$N.100-$N.199
+lab_vm otel1 "$OTEL_ISO" -c 4 -m 8192 -d 40 -N "lan,ip=$N.10/24"
+lab_step otel "OpenTelemetry Demo and collector"
+otel() { lab_script otel1 otel.sh OTELCOL_VERSION OTEL_DEMO_VERSION OTEL_DEMO=1 LAB_USER="$VM_USER"; }
+
+lab_info <<X
+OTCA lab: otel1.$LAB_VM_DOMAIN ($N.10), Ubuntu, 'mklab ssh otca otel1'
+  Demo shop:  http://$N.10:8080/            load generator: http://$N.10:8080/loadgen/
+  Jaeger:     http://$N.10:8080/jaeger/ui/  Grafana: http://$N.10:8080/grafana/
+  Feature flags (inject failures): http://$N.10:8080/feature/
+  Demo sources: ~/otel-demo (make start / make stop; plain docker compose sees only the core)
+  otelcol-contrib: /usr/bin/otelcol-contrib, sample config /etc/otelcol-contrib/config.yaml;
+    its service is off (the demo's collector has 4317/4318); run your own on other ports:
+    otelcol-contrib --config my.yaml   (validate: otelcol-contrib validate --config my.yaml)
+
+Exercises (OTCA domains): signals (traces, metrics, logs, baggage) and the data model
+  in Jaeger/Grafana; the API vs SDK, context propagation (follow a trace across languages);
+  collector pipelines (receivers, processors, exporters, connectors) in
+  ~/otel-demo/src/otel-collector/otelcol-config*.yml; sampling (tail sampling processor),
+  semantic conventions, resource attributes, OTLP over gRPC/HTTP, debugging with the debug exporter.
+X

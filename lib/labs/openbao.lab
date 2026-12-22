@@ -1,0 +1,6 @@
+# openbao.lab - the vault lab with OpenBao (the open-source fork of Vault): a 3-node
+# Raft cluster with TLS and transit auto-unseal, a one-node cluster for restores, and
+# the transit server. OpenBao has no Enterprise features (replication, namespaces...).
+VAULT_PRODUCT=openbao
+# shellcheck source=vault.lab
+source "$LAB_DIR/vault.lab"

@@ -1,0 +1,57 @@
+# ckne.lab - Certified Kubernetes Network Engineer and Cilium Certified Associate
+# practice: a kubeadm cluster on Ubuntu with Cilium as the CNI (kube-proxy replacement,
+# Hubble, Gateway API, LB IPAM and L2 announcements), Multus with a second network on
+# the workers, metrics-server and helm.
+source "$LAB_DIR/include/k8s.sh"
+LAB_DESC="CKNE, CCA: kubeadm $K8S_VERSION + Cilium, Hubble, Gateway API, Multus"
+LAB_PREFIX=ckne
+N=${CKNE_NET:-10.92.0}
+D=${CKNE_DATA_NET:-10.92.1}
+CILIUM_KPR=${CKNE_KPR:-1}                  # 0: keep kube-proxy (no Cilium Gateway API then)
+K8S_CNI=cilium K8S_LB_RANGE=$N.200-$N.250 K8S_INGRESS_IP=$N.200
+HUBBLE_UI_IP=$N.201
+
+lab_net lan  nat      $N.0/24 dhcp=$N.100-$N.199
+lab_net data isolated $D.0/24
+lab_vm cp1 "$K8S_ISO" -c 2 -m 3072 -d 20 -N "lan,ip=$N.10/24"
+lab_vm w1  "$K8S_ISO" -c 2 -m 3072 -d 20 -N "lan,ip=$N.21/24" -N data
+lab_vm w2  "$K8S_ISO" -c 2 -m 3072 -d 20 -N "lan,ip=$N.22/24" -N data
+lab_step cluster "kubeadm cluster with Cilium"
+cluster() {
+    lab_scripts "w1 w2" netplan-optional.sh
+    k8s_cluster cp1 "w1 w2" "metrics-server local-path helm cilium-lb multus"
+    lab_ssh cp1 "export KUBECONFIG=/etc/kubernetes/admin.conf
+        kubectl -n kube-system annotate --overwrite svc hubble-ui lbipam.cilium.io/ips=$HUBBLE_UI_IP >/dev/null
+        kubectl -n kube-system patch svc hubble-ui -p '{\"spec\":{\"type\":\"LoadBalancer\"}}' >/dev/null
+        # the hubble CLI talks to Hubble Relay's service, without a port-forward
+        echo export HUBBLE_SERVER=\$(kubectl -n kube-system get svc hubble-relay -o jsonpath={.spec.clusterIP}):80 > /etc/profile.d/hubble.sh"
+    lab_dns lan "hubble.$LAB_VM_DOMAIN" "$HUBBLE_UI_IP"
+}
+
+lab_info <<X
+CKNE/CCA lab: Kubernetes $K8S_VERSION (kubeadm) + Cilium $CILIUM_VERSION on Ubuntu, network $N.0/24
+  cp1.$LAB_VM_DOMAIN  $N.10   control plane   mklab ssh ckne cp1   (kubectl, k, helm, cilium, hubble)
+  w1.$LAB_VM_DOMAIN   $N.21   worker, 2nd NIC on $D.0/24 (isolated, no address: for Multus)
+  w2.$LAB_VM_DOMAIN   $N.22   worker, same
+  Hubble UI: http://$HUBBLE_UI_IP/ (hubble.$LAB_VM_DOMAIN)
+  LoadBalancer services: Cilium LB IPAM, $K8S_LB_RANGE, announced by L2 (ARP).
+  kube-proxy replacement: $([[ $CILIUM_KPR == 1 ]] && echo "on (no kube-proxy; GatewayClass 'cilium')" || echo "off (kube-proxy in iptables mode)")
+
+Exercises:
+  CKNE, core infrastructure and CNI: 'cilium status', 'cilium config view', node pod
+      CIDRs (ipam.mode=kubernetes), /etc/cni/net.d, Multus NetworkAttachmentDefinitions
+      (macvlan on enp2s0... of w1/w2, check 'ip link'), kube-proxy modes vs Cilium's
+      replacement (bring the lab up with CKNE_KPR=0 to compare)
+  service networking and DNS: ClusterIP/NodePort/LoadBalancer/headless, EndpointSlices,
+      CoreDNS (Corefile, stub domains), 'cilium service list', Gateway API (HTTPRoute,
+      GRPCRoute, TLS), traffic splitting
+  advanced traffic management: Gateway API weights and header matching, Cilium L7
+      (Envoy) policies, egress gateway, topology-aware routing, session affinity
+  network security and policy: default deny NetworkPolicy, CiliumNetworkPolicy at L3/L4/L7
+      (HTTP paths, DNS/FQDN), cluster-wide policies, encryption ('helm upgrade cilium
+      --reuse-values --set encryption.enabled=true --set encryption.type=wireguard')
+  observability: 'hubble observe' (drops, verdicts, DNS, HTTP; HUBBLE_SERVER is set), Hubble UI service map,
+      'cilium connectivity test', metrics
+  CCA: architecture (agent, operator, eBPF datapath, identities), IPAM modes, Cluster
+      Mesh and BGP concepts, the same policies and Hubble
+X

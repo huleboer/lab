@@ -1,0 +1,39 @@
+# cks.lab - Certified Kubernetes Security Specialist practice: a kubeadm cluster on
+# Ubuntu plus the tools the exam uses: Falco, gVisor (runsc), AppArmor, Trivy, kube-bench.
+source "$LAB_DIR/include/k8s.sh"
+LAB_DESC="CKS: kubeadm $K8S_VERSION on Ubuntu + Falco, gVisor, AppArmor, Trivy, kube-bench"
+LAB_PREFIX=cks
+N=${CKS_NET:-10.88.0}
+KUBE_BENCH_VERSION=${KUBE_BENCH_VERSION:-0.17.0}
+K8S_LB_RANGE=$N.200-$N.250 K8S_INGRESS_IP=$N.200
+
+lab_net lan nat $N.0/24 dhcp=$N.100-$N.199
+lab_vm cp1 "$K8S_ISO" -c 2 -m 3072 -d 20 -N "lan,ip=$N.10/24"
+lab_vm w1  "$K8S_ISO" -c 2 -m 3072 -d 20 -N "lan,ip=$N.21/24"
+lab_step cluster "kubeadm cluster"
+cluster() { k8s_cluster cp1 "w1" "metrics-server local-path helm etcd-client kubesec metallb traefik"; }
+lab_step tools "security tools"
+tools() {
+    lab_script cp1 cks-tools.sh TOOLS="apparmor trivy kube-bench" KUBE_BENCH_VERSION
+    lab_script w1 cks-tools.sh TOOLS="apparmor falco gvisor kube-bench" KUBE_BENCH_VERSION
+}
+
+lab_info <<X
+CKS lab: Kubernetes $K8S_VERSION (kubeadm, containerd, Calico) on Ubuntu, network $N.0/24
+  cp1.$LAB_VM_DOMAIN  $N.10   control plane: kubectl, helm, etcdctl, trivy, kube-bench, kubesec
+  w1.$LAB_VM_DOMAIN   $N.21   worker: falco (modern eBPF), runsc (gVisor, in containerd
+                               as runtime handler 'runsc'), apparmor-utils, kube-bench
+Ingress: Traefik (default IngressClass 'traefik') at $K8S_INGRESS_IP (MetalLB, $K8S_LB_RANGE).
+
+Exercises (CKS curriculum):
+  cluster setup: NetworkPolicies (default deny), CIS benchmark with kube-bench and fix
+      findings, ingress with TLS, protect node metadata, verify binaries (sha512sum)
+  hardening: RBAC least privilege, ServiceAccount token automount, restrict API access,
+      upgrade the cluster (kubeadm)
+  system: AppArmor profiles (apparmor_parser on w1, securityContext.appArmorProfile),
+      seccomp (RuntimeDefault and custom profiles in /var/lib/kubelet/seccomp)
+  microservices: Pod Security Admission, Secrets encryption at rest (EncryptionConfiguration
+      on the API server), RuntimeClass 'runsc' (gVisor), mTLS (e.g. Cilium/Istio)
+  supply chain: trivy image scans, ImagePolicyWebhook, static analysis ('kubesec scan pod.yaml'), SBOMs
+  monitoring: audit policy and logs on the API server, Falco rules (journalctl -u falco*)
+X

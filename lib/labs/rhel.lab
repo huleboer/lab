@@ -1,0 +1,51 @@
+# rhel.lab - Red Hat Enterprise Linux administration practice (RHCSA EX200, and the
+# building blocks for EX358 services, EX442 performance tuning, EX343). Two RHEL servers
+# as on the exam, with spare disks (partitions, LVM, Stratis, VDO, swap) and a second
+# network without DHCP (static addresses with nmcli, routing, firewalld). Nothing is set
+# up for you beyond a working package repo: the exam is about doing that.
+#
+# Packages come from the install DVD (BaseOS + AppStream, mkvm -D); set RHSM_ORG +
+# RHSM_ACTIVATION_KEY (or RHSM_USER + RHSM_PASSWORD) in ~/etc/mkvm.local.conf for the
+# full Red Hat repos and updates.
+source "$LAB_DIR/include/rhel.sh"
+LAB_DESC="RHEL admin: 2 RHEL servers with spare disks and a second network"
+LAB_PREFIX=rhel
+N=${RHEL_NET:-10.78.0}
+P=${RHEL_PRIV_NET:-10.78.1}
+RHEL_ISO=${RHEL_ISO:-rhel-10}
+
+lab_net lan  nat      $N.0/24 dhcp=$N.100-$N.199
+lab_net priv isolated $P.0/24
+for i in 1 2; do
+    lab_vm srv$i "$RHEL_ISO" -D -c 2 -m 2048 -d 20 -e 5 -e 5 -e 5 -N "lan,ip=$N.1$i/24" -N priv
+done
+lab_step repos "package repositories (DVD or Red Hat)"
+repos() { rhel_repos "srv1 srv2"; }
+
+lab_info <<X
+RHEL lab: $RHEL_ISO, network $N.0/24 (NAT, DHCP, DNS) and $P.0/24 (isolated, no DHCP)
+  srv1.$LAB_VM_DOMAIN  $N.11   'mklab ssh rhel srv1' (sudo works), root: 'mklab ssh rhel root@srv1'
+  srv2.$LAB_VM_DOMAIN  $N.12
+  Each has a 20 GiB system disk (vda, LVM) and three empty 5 GiB disks: vdb, vdc, vdd.
+  The second NIC (on $P.0/24) has no address: give srv1 $P.11 and srv2 $P.12 with nmcli.
+  Packages: the install DVD (BaseOS + AppStream). Register with RHSM_* for everything else.
+
+Exercises (RHCSA EX200 and friends):
+  essential tools: ssh and keys, tmux, redirection and pipes, grep and regular
+      expressions, find, tar/gzip/bzip2, links, file permissions
+  operate systems: boot targets and rescue/emergency mode, reset the root password,
+      systemd units, journald, tuned profiles, schedule jobs (cron, at), tune logging
+  storage: partitions (parted), LVM (pv/vg/lv, extend), Stratis and VDO, swap, mount
+      persistently by UUID in /etc/fstab, add a disk
+  filesystems and NFS/autofs: xfs/ext4, ACLs, NFS from srv1 to srv2, autofs
+  deploy and maintain: dnf and modules, a local repo from the DVD, register systemd
+      services, set the default target, NTP (chronyd)
+  networking: nmcli static addresses on the second NIC, hostname, /etc/hosts, firewalld
+      zones and rich rules, srv1 as a router for srv2 (ip_forward + masquerade)
+  users and groups: users, groups, sudo, password ageing (chage), the default shell
+  security: SELinux modes, contexts (chcon/restorecon/semanage), booleans, ports
+  EX358 services: Apache/nginx vhosts and TLS, Postfix null-client, Chrony, iSCSI
+      target and initiator, database (MariaDB), link aggregation (teaming/bonding)
+  EX442 performance: tuned, sysstat (sar), stress-ng, perf, cgroup limits, VM/disk/net
+      tuning, kernel tunables (sysctl)
+X

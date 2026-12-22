@@ -1,0 +1,78 @@
+# elastic.lab - Elastic certifications (Certified Engineer, Observability Engineer,
+# SIEM Analyst): a 3-node Elasticsearch cluster, a second one-node cluster for
+# cross-cluster search/replication, Kibana with Fleet Server and APM, and a host with
+# Elastic Agent (System + Elastic Defend). Packages from Elastic's apt repo, security
+# on, a 30-day trial licence (all features).
+# ELASTIC_SMALL=1: es1, kb1 and host1 only.
+ELASTIC_SMALL=${ELASTIC_SMALL:-}
+LAB_DESC="Elastic: 3-node cluster + remote cluster, Kibana, Fleet, APM, agent with Defend"
+[[ -n $ELASTIC_SMALL ]] && LAB_DESC="Elastic: one node, Kibana, Fleet, APM, agent (ELASTIC_SMALL)"
+LAB_PREFIX=elastic
+N=${ELASTIC_NET:-10.73.0}
+ELASTIC_ISO=${ELASTIC_ISO:-live-server}
+ELASTIC_VERSION=${ELASTIC_VERSION:-9.6.0}
+
+lab_net lan nat $N.0/24 dhcp=$N.100-$N.199
+lab_vm es1 "$ELASTIC_ISO" -c 2 -m 2560 -d 25 -N "lan,ip=$N.11/24"
+if [[ -z $ELASTIC_SMALL ]]; then
+    lab_vm es2 "$ELASTIC_ISO" -c 2 -m 2560 -d 25 -N "lan,ip=$N.12/24"
+    lab_vm es3 "$ELASTIC_ISO" -c 2 -m 2560 -d 25 -N "lan,ip=$N.13/24"
+    lab_vm es4 "$ELASTIC_ISO" -c 2 -m 2048 -d 20 -N "lan,ip=$N.21/24"
+fi
+lab_vm kb1   "$ELASTIC_ISO" -c 2 -m 3072 -d 20 -N "lan,ip=$N.10/24"
+lab_vm host1 "$ELASTIC_ISO" -c 2 -m 2048 -d 15 -N "lan,ip=$N.31/24"
+
+lab_step elasticsearch "Elasticsearch clusters"
+elasticsearch() {
+    local v=(VERSION="$ELASTIC_VERSION") p="" vm
+    if [[ -z $ELASTIC_SMALL ]]; then
+        ( lab_script es4 elastic.sh "${v[@]}" ROLE=es-first CLUSTER=remote ) & p=$!
+    fi
+    lab_script es1 elastic.sh "${v[@]}" ROLE=es-first CLUSTER=lab
+    if [[ -z $ELASTIC_SMALL ]]; then
+        for vm in es2 es3; do
+            lab_script $vm elastic.sh "${v[@]}" ROLE=es-join CLUSTER=lab \
+                TOKEN="$(lab_ssh es1 /usr/share/elasticsearch/bin/elasticsearch-create-enrollment-token -s node)"
+        done
+        wait $p || die "the remote cluster (es4) failed"
+    fi
+}
+lab_step kibana "Kibana, Fleet Server, APM"
+kibana() {
+    local d=$LAB_VM_DOMAIN; local hosts="es1.$d"
+    [[ -z $ELASTIC_SMALL ]] && hosts="es1.$d es2.$d es3.$d"
+    lab_script kb1 elastic.sh VERSION="$ELASTIC_VERSION" ROLE=kibana \
+        TOKEN="$(lab_ssh es1 /usr/share/elasticsearch/bin/elasticsearch-create-enrollment-token -s kibana)"
+    lab_script kb1 elastic.sh VERSION="$ELASTIC_VERSION" ROLE=fleet ES_HOSTS="$hosts" \
+        ES_PASSWORD="$(lab_ssh es1 cat /root/elastic-password)" \
+        ES_CA="$(lab_ssh es1 cat /etc/elasticsearch/certs/http_ca.crt)"
+}
+lab_step agent "Elastic Agent on host1"
+agent() {
+    lab_script host1 elastic.sh VERSION="$ELASTIC_VERSION" ROLE=agent \
+        FLEET_URL="https://kb1.$LAB_VM_DOMAIN:8220" TOKEN="$(lab_ssh kb1 cat /root/linux-hosts.token)"
+}
+
+lab_info <<X
+Elastic lab: Ubuntu, Elastic Stack $ELASTIC_VERSION, network $N.0/24, trial licence (30 days)
+  kb1.$LAB_VM_DOMAIN    $N.10  Kibana http://kb1.$LAB_VM_DOMAIN:5601/ (user elastic; the
+                       password: 'mklab ssh elastic root@es1 cat /root/elastic-password'),
+                       Fleet Server :8220, APM :8200
+  es1-3.$LAB_VM_DOMAIN  $N.11-13  cluster "lab" (https :9200; CA in
+                       /etc/elasticsearch/certs/http_ca.crt)
+  es4.$LAB_VM_DOMAIN    $N.21  cluster "remote" (one node; its own elastic password in
+                       es4:/root/elastic-password)
+  host1.$LAB_VM_DOMAIN  $N.31  Elastic Agent, policy "Linux hosts" (System, Elastic Defend)
+  (ELASTIC_SMALL=1: es1, kb1 and host1 only)
+
+Exercises: Engineer - index templates and mappings, analyzers, ingest pipelines,
+  reindex and update_by_query, aliases, ILM/data streams, snapshots (fs repository:
+  path.repo), shard allocation and awareness, cluster health and recovery, roles and
+  users, cross-cluster search and replication to/from es4 (trust each cluster's
+  transport CA first, or use API-key remote clusters on :9443), queries and
+  aggregations, runtime fields. Observability - integrations through Fleet, APM
+  (instrument an app against http://kb1.$LAB_VM_DOMAIN:8200), logs and metrics, SLOs,
+  alerting rules, dashboards. SIEM - detection rules (prebuilt are loaded), alerts and
+  cases, timelines, ES|QL hunting, Elastic Defend events from host1 (try some
+  suspicious commands there).
+X

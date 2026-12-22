@@ -1,0 +1,54 @@
+# splunk.lab - Splunk certifications (Enterprise Certified Admin, Cybersecurity Defense
+# Analyst / Engineer / Architect): Splunk Enterprise (60-day trial licence) and two
+# Linux hosts with the Universal Forwarder, managed by its deployment server.
+# Premium apps (Enterprise Security) and Splunkbase apps need a Splunk login: download
+# them and put the files in SPLUNK_APPS_DIR (default ~/lib/splunk-apps); they are
+# installed on splunk1. SPLUNK_BOTS=1: the Boss of the SOC v3 dataset too.
+LAB_DESC="Splunk: Enterprise (trial) + 2 forwarders via deployment server, optional BOTS v3"
+LAB_PREFIX=splunk
+N=${SPLUNK_NET:-10.74.0}
+SPLUNK_ISO=${SPLUNK_ISO:-live-server}
+SPLUNK_VERSION=${SPLUNK_VERSION:-10.4.0}
+SPLUNK_BUILD=${SPLUNK_BUILD:-f798d4d49089}     # the hash in the download's file name
+SPLUNK_MEMORY=${SPLUNK_MEMORY:-8192}           # Enterprise Security wants 12288+
+SPLUNK_APPS_DIR=${SPLUNK_APPS_DIR:-$HOME/lib/splunk-apps}
+SPLUNK_BOTS=${SPLUNK_BOTS:-}
+
+lab_net lan nat $N.0/24 dhcp=$N.100-$N.199
+lab_vm splunk1 "$SPLUNK_ISO" -c 4 -m "$SPLUNK_MEMORY" -d 60 -N "lan,ip=$N.10/24"
+lab_vm host1   "$SPLUNK_ISO" -c 2 -m 2048 -d 15 -N "lan,ip=$N.21/24"
+lab_vm host2   "$SPLUNK_ISO" -c 2 -m 2048 -d 15 -N "lan,ip=$N.22/24"
+
+lab_step server "Splunk Enterprise"
+server() {
+    local f
+    for f in "$SPLUNK_APPS_DIR"/*.tgz "$SPLUNK_APPS_DIR"/*.tar.gz "$SPLUNK_APPS_DIR"/*.spl; do
+        [[ -f $f ]] && lab_copy splunk1 "$f" "/root/splunk-apps/$(basename "$f")"
+    done
+    lab_script splunk1 splunk.sh ROLE=server VERSION="$SPLUNK_VERSION" BUILD="$SPLUNK_BUILD" BOTS="$SPLUNK_BOTS"
+}
+lab_step forwarders "Universal Forwarders"
+forwarders() {
+    lab_scripts "host1 host2" splunk.sh ROLE=forwarder VERSION="$SPLUNK_VERSION" BUILD="$SPLUNK_BUILD" \
+        SERVER="splunk1.$LAB_VM_DOMAIN"
+}
+
+lab_info <<X
+Splunk lab: Ubuntu, Splunk $SPLUNK_VERSION, network $N.0/24
+  splunk1.$LAB_VM_DOMAIN  $N.10  Splunk Web http://splunk1.$LAB_VM_DOMAIN:8000/ (admin; the
+                         password: 'mklab ssh splunk root@splunk1 cat /root/splunk-admin-password'),
+                         management :8089, receiving :9997, deployment server; index
+                         "linux"; apps from $SPLUNK_APPS_DIR; BOTS v3 with SPLUNK_BOTS=1
+  host1-2.$LAB_VM_DOMAIN  $N.21-22  Universal Forwarder (/opt/splunkforwarder), app
+                         lab_linux_inputs from the deployment server (syslog, auth.log)
+  The trial licence lasts 60 days; then switch to the Free licence group (or add one).
+
+Exercises: Admin - license manager and pools, indexes (sizes, retention, frozen),
+  users, roles and LDAP/SAML auth, inputs (monitor, scripted, HEC, network), forwarder
+  management with serverclasses, props/transforms (line breaking, timestamps, masking,
+  routing to nullQueue), buckets and the fishbucket, btool, distributed search (add a
+  search peer). Security - SPL for threat hunting (stats, tstats, transaction, eval,
+  rex, lookups), CIM data models and acceleration, correlation searches and notable
+  events in Enterprise Security (bring the app), risk-based alerting, the BOTS v3
+  questions (SPLUNK_BOTS=1), dashboards, SOAR-style response playbooks.
+X

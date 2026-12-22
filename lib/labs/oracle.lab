@@ -1,0 +1,38 @@
+# oracle.lab - Oracle Certified Professional practice: Oracle AI Database 26ai Free on
+# RHEL 9 (CDB FREE, PDB FREEPDB1), with JDK 21 for the Java SE OCP too. Packages from
+# the RHEL DVD (or Red Hat with RHSM_*), the preinstall RPM from yum.oracle.com, the
+# database RPM from oracle.com. Free is limited to 2 CPUs, 2 GB of SGA+PGA and 12 GB
+# of user data, and has no Data Guard; everything else for 1Z0-082/083 works.
+source "$LAB_DIR/include/rhel.sh"
+LAB_DESC="OCP: Oracle AI Database 26ai Free on RHEL 9, JDK 21"
+LAB_PREFIX=ora
+N=${ORACLE_NET:-10.76.0}
+ORACLE_ISO=${ORACLE_ISO:-rhel-9}
+ORACLE_RPM=${ORACLE_RPM:-oracle-ai-database-free-26ai-23.26.4-1.el9.x86_64.rpm}
+ORACLE_RPM_SHA256=${ORACLE_RPM_SHA256:-6da5c76237f8034849da36cd8e8d5f51d750b7ae7ee89248979f29a0ed504b8b}
+ORACLE_PREINSTALL=${ORACLE_PREINSTALL:-oracle-ai-database-preinstall-26ai-1.0-4.el9.x86_64.rpm}
+
+lab_net lan nat $N.0/24 dhcp=$N.100-$N.199
+lab_password ORACLE_PASSWORD "Oracle SYS/SYSTEM/PDBADMIN password (letters and digits, 8+)"
+lab_vm db1 "$ORACLE_ISO" -D -c 2 -m 6144 -d 50 -N "lan,ip=$N.10/24"
+
+lab_step repos "package repos"
+repos() { rhel_repos db1; }
+lab_step database "Oracle Database Free"
+database() { lab_script db1 oracle-free.sh ORACLE_RPM ORACLE_RPM_SHA256 ORACLE_PREINSTALL ORACLE_PASSWORD; }
+
+lab_info <<X
+Oracle lab: RHEL 9, network $N.0/24
+  db1.$LAB_VM_DOMAIN  $N.10  Oracle AI Database Free: CDB FREE, PDB FREEPDB1, listener :1521,
+                     EM Express https://db1.$LAB_VM_DOMAIN:5500/em (if enabled)
+     'mklab ssh oracle root@db1', then 'su - oracle' and 'sqlplus / as sysdba'
+     sqlplus system@//db1.$LAB_VM_DOMAIN:1521/FREEPDB1 (the password you gave)
+     JDK 21 (javac, jshell) for the Java SE 21 Developer OCP
+
+Exercises (1Z0-082/083): instance startup and shutdown, parameter files, the
+  multitenant architecture (create, clone, plug and unplug PDBs), users, roles,
+  profiles, tablespaces and datafiles, undo, redo logs and archiving, RMAN backups
+  and recovery (enable ARCHIVELOG, backup, restore a lost datafile, flashback
+  database), Data Pump, SQL*Loader, AWR/ADDM-style tuning (DBMS_XPLAN, indexes,
+  statistics), the scheduler, auditing, Oracle Net (listener.ora, tnsnames.ora).
+X

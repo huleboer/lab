@@ -1,0 +1,46 @@
+# gitlab.lab - GitLab practice (GitLab Duo Agent Platform certification, and GitLab
+# CI/CD in general): GitLab EE (Omnibus) and a runner with the Docker executor.
+# GitLab Duo needs a Premium/Ultimate licence with a Duo add-on (a trial will do) and
+# Internet access to GitLab's AI gateway: put the licence file in GITLAB_LICENSE_FILE
+# (~/etc/mkvm.local.conf) and it is activated. Without one it is the Free tier.
+LAB_DESC="GitLab EE (Omnibus) + runner (Docker executor); Duo with a licence"
+LAB_PREFIX=gitlab
+N=${GITLAB_NET:-10.72.0}
+GITLAB_ISO=${GITLAB_ISO:-live-server}
+GITLAB_VERSION=${GITLAB_VERSION:-19.6.3}
+GITLAB_RUNNER_VERSION=${GITLAB_RUNNER_VERSION:-19.6.2-1}
+GITLAB_LICENSE_FILE=${GITLAB_LICENSE_FILE:-}
+
+lab_net lan nat $N.0/24 dhcp=$N.100-$N.199
+lab_vm gitlab1 "$GITLAB_ISO" -c 4 -m 8192 -d 40 -N "lan,ip=$N.10/24"
+lab_vm runner1 "$GITLAB_ISO" -c 2 -m 3072 -d 30 -N "lan,ip=$N.21/24"
+
+lab_step server "GitLab EE"
+server() {
+    local lic=0
+    if [[ -n $GITLAB_LICENSE_FILE ]]; then
+        lab_copy gitlab1 "$GITLAB_LICENSE_FILE" /root/gitlab.gitlab-license; lic=1
+    fi
+    lab_script gitlab1 gitlab.sh ROLE=server VERSION="$GITLAB_VERSION" LICENSE=$lic
+}
+lab_step runner "GitLab Runner"
+runner() {
+    lab_script runner1 gitlab.sh ROLE=runner RUNNER_VERSION="$GITLAB_RUNNER_VERSION" \
+        URL="http://gitlab1.$LAB_VM_DOMAIN" TOKEN="$(lab_ssh gitlab1 cat /root/runner.token)"
+}
+
+lab_info <<X
+GitLab lab: Ubuntu, GitLab EE $GITLAB_VERSION, network $N.0/24
+  gitlab1.$LAB_VM_DOMAIN  $N.10  http://gitlab1.$LAB_VM_DOMAIN/ (root; the password:
+                         'mklab ssh gitlab root@gitlab1 cat /root/gitlab-root-password');
+                         /etc/gitlab/gitlab.rb, then 'gitlab-ctl reconfigure'
+  runner1.$LAB_VM_DOMAIN  $N.21  gitlab-runner, Docker executor, an instance runner
+  Licence: GITLAB_LICENSE_FILE (Premium/Ultimate + Duo for the Duo exercises).
+
+Exercises: projects, groups, permissions, protected branches, merge request approvals;
+  .gitlab-ci.yml (stages, rules, needs, artifacts, caches, environments, includes,
+  components), the container and package registries, security scanning templates.
+  Duo (licence): Duo Chat and Code Suggestions, the Duo Agent Platform (agents, flows,
+  the agentic chat, custom rules and prompts), Duo in merge requests and issues,
+  AI-assisted root cause analysis of failed jobs, governance (who may use Duo).
+X

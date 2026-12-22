@@ -1,0 +1,32 @@
+# cba.lab - Certified Backstage Associate practice: one Ubuntu VM with Node.js (NodeSource) and a
+# Backstage app from @backstage/create-app, running in dev mode, to change and extend.
+LAB_DESC="CBA: a Backstage app (create-app) on Ubuntu, running in dev mode"
+LAB_PREFIX=cba
+N=${CBA_NET:-10.95.0}
+CBA_ISO=${CBA_ISO:-live-server}
+BACKSTAGE_CREATE_APP_VERSION=${BACKSTAGE_CREATE_APP_VERSION:-0.9.4}
+NODE_MAJOR=${NODE_MAJOR:-24}               # Node.js from NodeSource (Backstage: 24 or 26)
+
+lab_net lan nat $N.0/24 dhcp=$N.100-$N.199
+lab_vm dev1 "$CBA_ISO" -c 4 -m 6144 -d 30 -N "lan,ip=$N.10/24"
+lab_step backstage "Backstage app"
+backstage() { lab_script dev1 backstage.sh BACKSTAGE_CREATE_APP_VERSION NODE_MAJOR LAB_USER="$VM_USER"; }
+
+lab_info <<X
+CBA lab: dev1.$LAB_VM_DOMAIN ($N.10), Ubuntu, 'mklab ssh cba dev1'
+  Backstage: http://dev1.$LAB_VM_DOMAIN:3000/ (the app's links use that name: put
+    "$N.10 dev1.$LAB_VM_DOMAIN" in /etc/hosts, or see docs/labs.md); backend :7007
+  The app: ~/backstage (yarn workspaces: packages/app, packages/backend, plugins/),
+    config in app-config.yaml (+ app-config.local.yaml, git-ignored). It runs as the
+    systemd service 'backstage' (yarn start); stop it to run 'yarn start' yourself.
+
+Exercises (CBA domains):
+  development workflow: the monorepo layout, 'yarn start', 'yarn tsc', 'yarn build:backend',
+      'yarn backstage-cli versions:bump', building the Docker image (packages/backend/Dockerfile)
+  infrastructure: app-config layering and \${ENV} substitution, PostgreSQL instead of
+      SQLite, auth providers (guest, GitHub), the new backend system (backend.add(...))
+  catalog: entity kinds (Component, API, System, Domain, Resource, Group, User),
+      catalog-info.yaml, locations and processors, relations, annotations
+  customizing: a frontend and a backend plugin ('yarn new'), software templates
+      (scaffolder: template.yaml, actions), TechDocs, the theme, adding plugins from npm
+X

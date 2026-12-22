@@ -1,0 +1,273 @@
+#!/bin/bash
+# mkvcsa - deploy a vCenter Server Appliance onto an ESXi host, e.g. one made by mkvm.
+#
+# Runs vcsa-deploy from the VCSA ISO (loop-mounted with udisksctl, no root needed),
+# gives the appliance a fixed IP (reserved in the libvirt network, like mkvm does for
+# ESXi), then adds the ESXi host to vCenter in a datacenter.
+# Settings: ~/etc/mkvm.conf (+ ~/etc/mkvm.local.conf)   ISO: ~/lib/iso/VMware-VCSA-all-*.iso
+# Run 'mkvcsa -h' for usage.
+
+set -euo pipefail
+
+export LIBVIRT_DEFAULT_URI="${LIBVIRT_DEFAULT_URI:-qemu:///system}"
+PROG=$(basename "$0")
+LIBDIR=$(dirname "$(readlink -f "$0")")/../lib/mkvm
+
+die()  { echo "$PROG: $*" >&2; exit 1; }
+info() { echo "$PROG: $*"; }
+
+# ---- Built-in defaults (normally set in the config file) ---------------------
+ISO_DIR="$HOME/lib/iso"
+NETWORK="network=default"
+DOMAIN=""
+ESXI_PASSWORD=""
+VCSA_ISO=""
+VCSA_SIZE="tiny"
+VCSA_PASSWORD=""
+VCSA_DATASTORE="datastore1"
+VCSA_DATACENTER="Datacenter"
+VCSA_SSO_DOMAIN="vsphere.local"
+LAB_DOMAIN="lab.internal"
+
+CONF="${MKVM_CONF:-$HOME/etc/mkvm.conf}"
+for ((i = 1; i <= $#; i++)); do
+    [[ ${!i} == -C ]] && { j=$((i + 1)); CONF=${!j:-}; }
+done
+if [[ -f $CONF ]]; then
+    # shellcheck source=/dev/null
+    source "$CONF"
+elif [[ $CONF != "$HOME/etc/mkvm.conf" ]]; then
+    die "config file not found: $CONF"
+fi
+LOCAL_CONF="${CONF%.conf}.local.conf"
+# shellcheck source=/dev/null
+[[ -f $LOCAL_CONF ]] && source "$LOCAL_CONF"
+# shellcheck source=../lib/mkvm/net.sh
+source "$LIBDIR/net.sh"
+
+usage() {
+    cat <<EOF
+Usage: $PROG [options] <name> <esxi>
+
+  <name>   appliance VM name, also its hostname (plus DOMAIN, or LAB_DOMAIN)
+  <esxi>   ESXi to deploy on: a VM made by 'mkvm <vm> esxi', or a host name / IP
+
+Waits for the ESXi host to answer first (up to 45 minutes).
+Takes 20-60 minutes. The appliance gets the next free IP in the libvirt network.
+
+Options:
+  -s SIZE      deployment size: tiny (2 vCPU, 14 GB RAM), small (4 vCPU, 21 GB), ...
+               (default: $VCSA_SIZE)
+  -S DATASTORE ESXi datastore              (default: $VCSA_DATASTORE)
+  -i IP        static IP instead of a reserved one (also -p PREFIX -g GATEWAY -D DNS
+               when the network is not a libvirt network)
+  -N           don't add the ESXi host to vCenter
+  -I ISO       VCSA ISO                    (default: newest VMware-VCSA-all-*.iso in $ISO_DIR)
+  -n NET       network spec, for the IP reservation (default: $NETWORK)
+  -C FILE      config file                 (default: $HOME/etc/mkvm.conf)
+  -h           show this help
+
+Passwords come from ESXI_PASSWORD (ESXi root) and VCSA_PASSWORD (appliance root and
+administrator@$VCSA_SSO_DOMAIN; default: ESXI_PASSWORD) in $LOCAL_CONF, or are asked for.
+The vCenter password needs 8-20 characters with upper and lower case, a digit and a symbol.
+
+Example:
+  mkvm esx01 esxi && $PROG vc01 esx01
+EOF
+}
+
+# ---- Options ------------------------------------------------------------------
+IP="" PREFIX="" GATEWAY="" DNS="" ADD_HOST=true
+while getopts ":s:S:i:p:g:D:NI:n:C:h" opt; do
+    case $opt in
+        s) VCSA_SIZE=$OPTARG ;;
+        S) VCSA_DATASTORE=$OPTARG ;;
+        i) IP=$OPTARG ;;
+        p) PREFIX=$OPTARG ;;
+        g) GATEWAY=$OPTARG ;;
+        D) DNS=$OPTARG ;;
+        N) ADD_HOST=false ;;
+        I) VCSA_ISO=$OPTARG ;;
+        n) NETWORK=$OPTARG ;;
+        C) ;;                                   # handled above
+        h) usage; exit 0 ;;
+        :) die "option -$OPTARG requires an argument" ;;
+        *) die "unknown option -$OPTARG (see -h)" ;;
+    esac
+done
+shift $((OPTIND - 1))
+[[ $# -eq 2 ]] || { usage >&2; exit 1; }
+NAME=$1
+ESXI_ARG=$2
+[[ $NAME =~ ^[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?$ ]] \
+    || die "invalid name '$NAME' (use letters, digits and '-', as in a hostname)"
+FQDN=$NAME.${DOMAIN:-$LAB_DOMAIN}
+for c in jq curl udisksctl; do command -v $c >/dev/null || die "$c is needed: sudo apt install $c"; done
+NET=$(net_name "$NETWORK")
+
+# ---- ESXi host ----------------------------------------------------------------
+if virsh dominfo "$ESXI_ARG" &>/dev/null; then
+    ESXI_HOST=""
+    [[ -n $NET ]] && ESXI_HOST=$(net_lookup "$NET" "$ESXI_ARG")
+    [[ -n $ESXI_HOST ]] || ESXI_HOST=$(virsh domifaddr "$ESXI_ARG" --source lease 2>/dev/null \
+                                       | awk '/ipv4/ {sub(/\/.*/, "", $4); print $4; exit}')
+    [[ -n $ESXI_HOST ]] || die "can't find the IP of VM '$ESXI_ARG'; give the ESXi host name or IP instead"
+else
+    ESXI_HOST=$ESXI_ARG
+fi
+
+# ---- Passwords ----------------------------------------------------------------
+ask_password() {
+    local p1 p2
+    read -rsp "$1: " p1 </dev/tty; echo >&2
+    read -rsp "Again: " p2 </dev/tty; echo >&2
+    [[ $p1 == "$p2" && -n $p1 ]] || die "passwords are empty or don't match"
+    printf '%s' "$p1"
+}
+[[ -n $ESXI_PASSWORD ]] || ESXI_PASSWORD=$(ask_password "ESXi root password on $ESXI_HOST")
+VCSA_PASSWORD=${VCSA_PASSWORD:-$ESXI_PASSWORD}
+if ! [[ ${#VCSA_PASSWORD} -ge 8 && ${#VCSA_PASSWORD} -le 20 && $VCSA_PASSWORD =~ [A-Z] \
+        && $VCSA_PASSWORD =~ [a-z] && $VCSA_PASSWORD =~ [0-9] && $VCSA_PASSWORD =~ [^A-Za-z0-9] ]]; then
+    die "the vCenter password needs 8-20 characters with upper and lower case, a digit and a symbol;
+  set VCSA_PASSWORD (or ESXI_PASSWORD) in $LOCAL_CONF"
+fi
+
+# ---- VCSA ISO, loop-mounted ---------------------------------------------------
+if [[ -z $VCSA_ISO ]]; then
+    VCSA_ISO=$(find "$ISO_DIR" -maxdepth 1 -iname 'VMware-VCSA-all-*.iso' 2>/dev/null | sort -V | tail -1)
+    [[ -n $VCSA_ISO ]] || die "no VMware-VCSA-all-*.iso in $ISO_DIR (or use -I ISO)"
+fi
+[[ -r $VCSA_ISO ]] || die "cannot read $VCSA_ISO"
+VCSA_ISO=$(realpath "$VCSA_ISO")
+
+TMP=$(mktemp -d)
+LOOP="" OUR_LOOP=false
+cleanup() {
+    rm -rf "$TMP"
+    if $OUR_LOOP && [[ -n $LOOP ]]; then
+        findmnt -n "$LOOP" &>/dev/null && udisksctl unmount -b "$LOOP" --no-user-interaction &>/dev/null
+        udisksctl loop-delete -b "$LOOP" --no-user-interaction &>/dev/null || true
+    fi
+}
+trap cleanup EXIT
+
+LOOP=$(losetup -j "$VCSA_ISO" 2>/dev/null | cut -d: -f1 | head -1)
+if [[ -z $LOOP ]]; then
+    out=$(udisksctl loop-setup -r -f "$VCSA_ISO" --no-user-interaction 2>&1) || die "can't loop-mount the ISO: $out"
+    LOOP=$(grep -o '/dev/loop[0-9]*' <<<"$out")
+    OUR_LOOP=true
+fi
+MNT=""
+for _ in 1 2 3 4 5; do       # the desktop may automount it
+    MNT=$(findmnt -n -o TARGET "$LOOP" | head -1) && [[ -n $MNT ]] && break
+    sleep 1
+done
+if [[ -z $MNT ]]; then
+    udisksctl mount -b "$LOOP" --no-user-interaction >/dev/null || die "can't mount $LOOP"
+    MNT=$(findmnt -n -o TARGET "$LOOP" | head -1)
+fi
+DEPLOY="$MNT/vcsa-cli-installer/lin64/vcsa-deploy"
+[[ -x $DEPLOY ]] || die "no vcsa-cli-installer/lin64/vcsa-deploy in $VCSA_ISO"
+TEMPLATE_VERSION=$(jq -r '.__version' "$MNT/vcsa-cli-installer/templates/install/embedded_vCSA_on_ESXi.json")
+
+# ---- IP -----------------------------------------------------------------------
+if [[ -z $IP ]]; then
+    [[ -n $NET ]] || die "the network '$NETWORK' is not a libvirt network: give -i IP -p PREFIX -g GATEWAY -D DNS"
+    IP=$(net_unreserve "$NET" "$NAME")   # running again after a failure: same IP, fresh entries
+    [[ -n $IP ]] || IP=$(net_pick_ip "$NET")
+    net_reserve "$NET" "$NAME" "$FQDN" "$(net_random_mac)" "$IP"
+    info "reserved $IP for $FQDN in network '$NET' (remove with: rmvm $NAME)"
+    SYSTEM_NAME=$FQDN
+else
+    SYSTEM_NAME=$IP     # no DNS entries of ours: the IP is the name
+fi
+if [[ -n $NET ]]; then
+    GATEWAY=${GATEWAY:-$(net_gateway "$NET")}
+    PREFIX=${PREFIX:-$(net_prefix "$NET")}
+fi
+DNS=${DNS:-$GATEWAY}
+[[ -n $GATEWAY && -n $PREFIX && -n $DNS ]] || die "give -p PREFIX -g GATEWAY -D DNS with -i IP"
+
+# ---- Wait for ESXi --------------------------------------------------------------
+end=$((SECONDS + 2700)) waited=false
+until [[ $(curl -sk -o /dev/null -w '%{http_code}' --max-time 5 "https://$ESXI_HOST/ui/" || true) == 200 ]]; do
+    ((SECONDS < end)) || { echo; die "ESXi on $ESXI_HOST didn't answer within 45 minutes"; }
+    printf '\r%s: waiting for ESXi on %s ... %dm%02ds ' "$PROG" "$ESXI_HOST" $((SECONDS / 60)) $((SECONDS % 60))
+    waited=true
+    sleep 10
+done
+$waited && echo
+
+# ---- Deploy -------------------------------------------------------------------
+jq -n --arg ver "$TEMPLATE_VERSION" --arg esxi "$ESXI_HOST" --arg epw "$ESXI_PASSWORD" \
+      --arg ds "$VCSA_DATASTORE" --arg size "$VCSA_SIZE" --arg name "$NAME" \
+      --arg sys "$SYSTEM_NAME" --arg ip "$IP" --arg prefix "$PREFIX" --arg gw "$GATEWAY" \
+      --arg dns "$DNS" --arg pw "$VCSA_PASSWORD" --arg sso "$VCSA_SSO_DOMAIN" '{
+    __version: $ver,
+    new_vcsa: {
+        esxi: {hostname: $esxi, username: "root", password: $epw,
+               deployment_network: "VM Network", datastore: $ds},
+        appliance: {thin_disk_mode: true, deployment_option: $size, name: $name},
+        network: {ip_family: "ipv4", mode: "static", system_name: $sys, ip: $ip,
+                  prefix: $prefix, gateway: $gw, dns_servers: [$dns]},
+        os: {password: $pw, time_tools_sync: true, ssh_enable: true},
+        sso: {password: $pw, domain_name: $sso}
+    },
+    ceip: {settings: {ceip_enabled: false}}
+}' > "$TMP/vcsa.json"
+
+LOGDIR=${XDG_STATE_HOME:-$HOME/.local/state}/mkvcsa/$NAME-$(date +%Y%m%d-%H%M%S)
+mkdir -p "$LOGDIR"
+info "deploying $(basename "$VCSA_ISO") as '$NAME' ($SYSTEM_NAME, $IP, $VCSA_SIZE) on $ESXI_HOST:$VCSA_DATASTORE"
+info "this takes 20-60 minutes; logs in $LOGDIR"
+# vcsa-deploy finds its files relative to its own folder; drop Python deprecation noise
+if ! (cd "$(dirname "$DEPLOY")" && PYTHONWARNINGS=ignore ./vcsa-deploy install --accept-eula \
+        --no-ssl-certificate-verification --log-dir "$LOGDIR" "$TMP/vcsa.json") \
+        2> >(grep -v -e CryptographyDeprecationWarning -e '^  *[a-z_.]*(.*TripleDES' -e 'algorithms.TripleDES' >&2); then
+    # Remove the half-made appliance, so running again works (SSH key from mkvm's kickstart)
+    rm_vm="id=\$(vim-cmd vmsvc/getallvms | awk '\$2 == \"$NAME\" {print \$1}'); [ -n \"\$id\" ] || exit 0
+           vim-cmd vmsvc/power.off \$id >/dev/null 2>&1; vim-cmd vmsvc/destroy \$id"
+    if ssh -q -o BatchMode=yes -o ConnectTimeout=10 -o StrictHostKeyChecking=no \
+            -o UserKnownHostsFile=/dev/null "root@$ESXI_HOST" "$rm_vm" 2>/dev/null; then
+        die "vcsa-deploy failed; see $LOGDIR (the half-made appliance '$NAME' is deleted)"
+    fi
+    die "vcsa-deploy failed; see $LOGDIR. Delete the half-made appliance '$NAME' in the
+  ESXi host client (https://$ESXI_HOST/ui) before running $PROG again"
+fi
+
+# ---- Add the ESXi host to vCenter ------------------------------------------------
+add_host() {
+    local vc="https://$IP" sess dcfolder dc hostfolder out
+    local -a H
+    sess=$(curl -sk -X POST -u "administrator@$VCSA_SSO_DOMAIN:$VCSA_PASSWORD" "$vc/api/session" | jq -r 'strings')
+    [[ -n $sess ]] || { info "warning: can't log in to the vCenter API to add the host"; return 1; }
+    H=(-H "vmware-api-session-id: $sess" -H "Content-Type: application/json")
+    dc=$(curl -sk "${H[@]}" "$vc/api/vcenter/datacenter?names=$VCSA_DATACENTER" | jq -r '.[0].datacenter // empty')
+    if [[ -z $dc ]]; then
+        dcfolder=$(curl -sk "${H[@]}" "$vc/api/vcenter/folder?type=DATACENTER" | jq -r '.[0].folder')
+        dc=$(curl -sk "${H[@]}" -X POST "$vc/api/vcenter/datacenter" \
+             -d "$(jq -n --arg n "$VCSA_DATACENTER" --arg f "$dcfolder" '{name: $n, folder: $f}')" | jq -r 'strings')
+    fi
+    [[ $dc == datacenter-* ]] || { info "warning: couldn't create datacenter $VCSA_DATACENTER"; return 1; }
+    hostfolder=$(curl -sk "${H[@]}" "$vc/api/vcenter/folder?type=HOST&datacenters=$dc" | jq -r '.[0].folder')
+    out=$(curl -sk "${H[@]}" -X POST "$vc/api/vcenter/host" -d "$(jq -n --arg h "$ESXI_HOST" \
+          --arg p "$ESXI_PASSWORD" --arg f "$hostfolder" '{hostname: $h, user_name: "root",
+          password: $p, folder: $f, thumbprint_verification: "NONE", force_add: true}')")
+    [[ $(jq -r 'strings' <<<"$out" 2>/dev/null) == host-* ]] || { info "warning: couldn't add $ESXI_HOST: $out"; return 1; }
+    curl -sk "${H[@]}" -X DELETE "$vc/api/session" >/dev/null || true
+    info "added $ESXI_HOST to datacenter $VCSA_DATACENTER"
+}
+if $ADD_HOST; then add_host || true; fi
+
+info "vCenter is up:"
+echo "  https://$SYSTEM_NAME/ui      administrator@$VCSA_SSO_DOMAIN / VCSA_PASSWORD"
+echo "  https://$SYSTEM_NAME:5480    appliance management, root / VCSA_PASSWORD"
+echo "  ssh root@$IP"
+# The vCenter login redirects to its name: this host must resolve it too
+if [[ $SYSTEM_NAME != "$IP" ]] && ! getent hosts "$SYSTEM_NAME" >/dev/null; then
+    bridge=$(virsh net-info "$NET" 2>/dev/null | awk '/^Bridge:/ {print $2}')
+    info "this host can't resolve $SYSTEM_NAME, which the vCenter login needs. Either, until reboot:"
+    echo "  sudo resolvectl dns ${bridge:-virbr0} $DNS; sudo resolvectl domain ${bridge:-virbr0} '~${FQDN#*.}'"
+    echo "or for good:"
+    echo "  echo '$IP $SYSTEM_NAME' | sudo tee -a /etc/hosts"
+fi

@@ -1,0 +1,69 @@
+# idm.lab - Red Hat Identity Management (IdM, FreeIPA) on RHEL 8: a server with
+# integrated DNS and CA, a host ready to become a replica, an enrolled client and one
+# left for you to enrol. Packages from the RHEL DVD (idm:DL1), or Red Hat if RHSM_* is set.
+# IDM_SMALL=1: only the server (ipa1) and the enrolled client (client1).
+source "$LAB_DIR/include/rhel.sh"
+IDM_SMALL=${IDM_SMALL:-}
+if [[ -n $IDM_SMALL ]]; then
+    LAB_DESC="Red Hat IdM (IPA) on RHEL 8: server and an enrolled client (IDM_SMALL)"
+    IDM_VMS="ipa1 client1"
+else
+    LAB_DESC="Red Hat IdM (IPA) on RHEL 8: server, replica-to-be, 2 clients"
+    IDM_VMS="ipa1 ipa2 client1 client2"
+fi
+LAB_PREFIX=idm
+N=${IDM_NET:-10.84.0}
+IDM_ISO=${IDM_ISO:-rhel-8}
+IPA_DOMAIN=$LAB_VM_DOMAIN
+IPA_REALM=${IPA_DOMAIN^^}
+
+# The network sends the IdM domain to the IdM DNS (for the host and VMs not using it yet)
+lab_net lan nat $N.0/24 dhcp=$N.100-$N.199 domain=$IPA_DOMAIN dnsfwd=$IPA_DOMAIN@$N.10
+lab_password IPA_PASSWORD "IdM admin and Directory Manager password (8+ characters)"
+lab_vm ipa1    "$IDM_ISO" -D -c 2 -m 3072 -d 20 -N "lan,ip=$N.10/24"
+lab_vm client1 "$IDM_ISO" -D -c 1 -m 1536 -d 12 -N "lan,ip=$N.21/24"
+if [[ -z $IDM_SMALL ]]; then
+    lab_vm ipa2    "$IDM_ISO" -D -c 2 -m 3072 -d 20 -N "lan,ip=$N.11/24"
+    lab_vm client2 "$IDM_ISO" -D -c 1 -m 1536 -d 12 -N "lan,ip=$N.22/24"
+fi
+
+lab_step repos "package repos"
+repos() { rhel_repos "$IDM_VMS"; }
+lab_step server "IdM server"
+server() {
+    lab_script ipa1 ipa-server.sh IPA_PASSWORD IPA_DOMAIN IPA_REALM IPA_FORWARDER="$N.1"
+}
+lab_step clients "replica host and clients"
+clients() {
+    local v=(IPA_SERVER="ipa1.$IPA_DOMAIN" IPA_SERVER_IP="$N.10" IPA_DOMAIN IPA_REALM IPA_PASSWORD)
+    local p1 p2
+    if [[ -n $IDM_SMALL ]]; then lab_script client1 ipa-client.sh "${v[@]}" ENROL=1; return; fi
+    lab_ready ipa2; lab_ready client2
+    ( lab_script ipa2 ipa-client.sh "${v[@]}" REPLICA=1 ENROL=0 ) & p1=$!
+    ( lab_script client2 ipa-client.sh "${v[@]}" ENROL=0 ) & p2=$!
+    lab_script client1 ipa-client.sh "${v[@]}" ENROL=1
+    wait $p1 && wait $p2 || die "preparing ipa2 or client2 failed"
+}
+
+if [[ -n $IDM_SMALL ]]; then
+    MORE="(IDM_SMALL: no ipa2 and client2; 'mklab up idm' without it adds them)"
+else
+    MORE="  ipa2.$IPA_DOMAIN     $N.11  server packages installed, not configured: make it a replica
+  client2.$IPA_DOMAIN  $N.22  ipa-client installed, not enrolled"
+fi
+lab_info <<X
+IdM lab: realm $IPA_REALM, DNS domain $IPA_DOMAIN, network $N.0/24 (RHEL 8)
+  ipa1.$IPA_DOMAIN     $N.10  IdM server: DNS (forwarder $N.1), CA, web UI https://ipa1.$IPA_DOMAIN/
+  client1.$IPA_DOMAIN  $N.21  enrolled client
+$MORE
+Logins: admin / IPA_PASSWORD ('kinit admin' on ipa1); 'mklab ssh idm ipa1'.
+All hosts use ipa1 for DNS. For the web UI from this host: add to /etc/hosts
+  $N.10 ipa1.$IPA_DOMAIN
+
+Exercises (RH362 / EX362): enrol client2 (ipa-client-install), make ipa2 a replica with
+  DNS and CA (ipa-replica-install --setup-dns --setup-ca), check topology and replication,
+  users, groups, password policies, HBAC rules and sudo rules, host groups, automount
+  (NFS home directories), certificates (ipa cert-request, certmonger), DNS records and
+  zones, SSSD and Kerberos troubleshooting, backup/restore (ipa-backup), an AD trust
+  (needs a Windows Server VM).
+X

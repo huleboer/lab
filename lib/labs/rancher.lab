@@ -1,0 +1,66 @@
+# rancher.lab - SUSE Rancher on an RKE2 cluster on RHEL 8: 3 controllers (etcd, control
+# plane) and 3 workers. RKE2 comes from the official RPMs (rpm.rancher.io, with
+# rke2-selinux); cert-manager and Rancher are Helm charts, installed by RKE2's own Helm
+# controller. Other RHEL packages come from the RHEL DVD, or Red Hat if RHSM_* is set.
+source "$LAB_DIR/include/rhel.sh"
+LAB_DESC="SUSE Rancher on RKE2 (official RPMs) on RHEL 8: 3 controllers + 3 workers"
+LAB_PREFIX=rancher
+N=${RANCHER_NET:-10.83.0}
+RANCHER_ISO=${RANCHER_ISO:-rhel-8}
+RKE2_MINOR=${RKE2_MINOR:-36}               # Rancher 2.16 accepts Kubernetes < 1.38
+RANCHER_VERSION=${RANCHER_VERSION:-}       # chart version; empty = newest stable
+CERT_MANAGER_VERSION=${CERT_MANAGER_VERSION:-}
+RANCHER_HOSTNAME=rancher.$LAB_VM_DOMAIN
+CP_MEM=${RANCHER_CP_MEMORY:-3072}
+W_MEM=${RANCHER_WORKER_MEMORY:-3072}
+
+lab_net lan nat $N.0/24 dhcp=$N.100-$N.199
+lab_password RANCHER_PASSWORD "Rancher bootstrap password (first login as admin)"
+for i in 1 2 3; do lab_vm cp$i "$RANCHER_ISO" -D -c 2 -m "$CP_MEM" -d 40 -N "lan,ip=$N.1$i/24"; done
+for i in 1 2 3; do lab_vm w$i  "$RANCHER_ISO" -D -c 2 -m "$W_MEM"  -d 40 -N "lan,ip=$N.2$i/24"; done
+
+lab_step repos "package repos"
+repos() { rhel_repos "cp1 cp2 cp3 w1 w2 w3"; }
+
+lab_step cgroups "cgroup v2 (Kubernetes 1.35+ won't run on RHEL 8's default v1)"
+cgroups() { rhel_cgroup2 "cp1 cp2 cp3 w1 w2 w3"; }
+
+lab_step rke2 "RKE2 1.$RKE2_MINOR cluster"
+rke2() {
+    local token san="cp1.$LAB_VM_DOMAIN cp2.$LAB_VM_DOMAIN cp3.$LAB_VM_DOMAIN $N.11 $N.12 $N.13"
+    local srv="https://cp1.$LAB_VM_DOMAIN:9345"
+    lab_script cp1 rke2.sh RKE2_ROLE=server RKE2_MINOR LAB_USER="$VM_USER" RKE2_TOKEN="$(openssl rand -hex 24)" \
+        RKE2_SAN="$san" RKE2_TAINT=1
+    token=$(lab_ssh cp1 cat /var/lib/rancher/rke2/server/node-token)
+    # etcd members join one at a time; the workers all at once
+    for cp in cp2 cp3; do
+        lab_script $cp rke2.sh RKE2_ROLE=server RKE2_MINOR LAB_USER="$VM_USER" RKE2_SERVER="$srv" RKE2_TOKEN="$token" \
+            RKE2_SAN="$san" RKE2_TAINT=1
+    done
+    lab_scripts "w1 w2 w3" rke2.sh RKE2_ROLE=agent RKE2_MINOR RKE2_SERVER="$srv" RKE2_TOKEN="$token"
+}
+
+lab_step rancher "cert-manager and Rancher"
+rancher() {
+    # The workers run the ingress controller: the Rancher name points at the first one
+    lab_dns lan "$RANCHER_HOSTNAME" "$(lab_ip w1)"
+    lab_script cp1 rancher.sh RANCHER_HOSTNAME RANCHER_PASSWORD RANCHER_VERSION \
+        RANCHER_REPLICAS=3 CERT_MANAGER_VERSION
+}
+
+lab_info <<X
+Rancher lab: RKE2 1.$RKE2_MINOR on RHEL 8 (SELinux enforcing), network $N.0/24
+  cp1-3.$LAB_VM_DOMAIN  $N.11-13  servers (etcd + control plane; tainted CriticalAddonsOnly)
+  w1-3.$LAB_VM_DOMAIN   $N.21-23  agents (workloads, ingress)
+  kubectl on the servers: 'mklab ssh rancher cp1', then kubectl / k
+
+Rancher: https://$RANCHER_HOSTNAME/  (admin, RANCHER_PASSWORD; it asks for a new one)
+  The name resolves inside the lab. For a browser on this host, add to /etc/hosts:
+    $N.21 $RANCHER_HOSTNAME
+  (or point the host's DNS for $LAB_VM_DOMAIN at $N.1: sudo resolvectl dns <bridge> $N.1)
+
+Exercises: put a load balancer / VIP in front of the servers (it is cp1 now), upgrade RKE2
+  (dnf, server by server), etcd snapshots (rke2 etcd-snapshot), import or create downstream
+  clusters, RBAC and projects, Fleet (GitOps), monitoring and logging apps, backups
+  (rancher-backup), CIS scans, Longhorn storage.
+X

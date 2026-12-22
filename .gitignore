@@ -1,0 +1,6 @@
+# Per host/user, never in git
+*.local.conf
+*.bak.*
+*.orig
+lib/iso/*.iso
+__pycache__/

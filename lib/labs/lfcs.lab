@@ -1,0 +1,41 @@
+# lfcs.lab - Linux Foundation Certified System Administrator practice: plain Ubuntu
+# Server VMs, as on the exam, with spare disks (LVM, RAID, filesystems, swap, quotas)
+# and a second network without DHCP (static addresses, routing, firewalling, NFS).
+# Nothing is set up for you: the exam is about doing that.
+LAB_DESC="LFCS: 2 Ubuntu servers with spare disks and a second network"
+LAB_PREFIX=lfcs
+N=${LFCS_NET:-10.90.0}
+P=${LFCS_PRIV_NET:-10.90.1}
+LFCS_ISO=${LFCS_ISO:-live-server}
+
+lab_net lan  nat      $N.0/24 dhcp=$N.100-$N.199
+lab_net priv isolated $P.0/24
+for i in 1 2; do
+    lab_vm srv$i "$LFCS_ISO" -c 2 -m 2048 -d 20 -e 5 -e 5 -e 5 -N "lan,ip=$N.1$i/24" -N priv
+done
+lab_step nics "second NIC optional at boot"
+nics() { lab_scripts "srv1 srv2" netplan-optional.sh; }
+
+lab_info <<X
+LFCS lab: Ubuntu Server, network $N.0/24 (NAT, DHCP, DNS) and $P.0/24 (isolated, no DHCP)
+  srv1.$LAB_VM_DOMAIN  $N.11   'mklab ssh lfcs srv1' (sudo works), root: 'mklab ssh lfcs root@srv1'
+  srv2.$LAB_VM_DOMAIN  $N.12
+  Each has a 20 GiB system disk (vda, LVM) and three empty 5 GiB disks: vdb, vdc, vdd.
+  The second NIC (on $P.0/24) has no address: give srv1 $P.11 and srv2 $P.12 with netplan.
+
+Exercises (LFCS domains):
+  operations: systemd units and timers, cron, journald, processes and priorities,
+      packages (apt, a .deb, a PPA), kernel parameters (sysctl), SELinux/AppArmor,
+      containers (install podman or docker: run, build, volumes), virtual machines
+      (qemu-kvm/libvirt: virsh define/start/console)
+  networking: netplan static addresses on the second NIC, routes, srv1 as a router
+      for srv2 (ip_forward + NAT with nftables/ufw), firewall rules, sshd hardening and
+      keys, port redirection, a reverse proxy/load balancer (nginx, haproxy), time sync
+  storage: partitions (fdisk/parted), LVM (pv/vg/lv, extend a filesystem), RAID 1/5
+      with mdadm on vdb-vdd, ext4/xfs, fstab with UUIDs, swap file and partition,
+      NFS export on srv1 mounted on srv2 (and autofs), quotas
+  essential commands: find, grep/sed/awk, tar/gzip, links, permissions and ACLs, git,
+      SSL certificates (openssl), searching logs
+  users and groups: users, groups, sudo, password ageing, limits (limits.conf),
+      skeleton files, LDAP client (optional)
+X

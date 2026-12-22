@@ -1,0 +1,72 @@
+# platform.lab - platform engineering practice (CNPE, CNPA) and the Argo, GitOps and
+# Kyverno associates (CAPA, CGOA, KCA): a kubeadm cluster on Ubuntu with Gitea (a git
+# server in the lab), Argo CD, Rollouts, Workflows and Events, Flux, Kyverno,
+# Crossplane, cert-manager and kube-prometheus-stack. Leave parts out with PLATFORM_PARTS.
+source "$LAB_DIR/include/k8s.sh"
+LAB_DESC="CNPE, CNPA, CAPA, CGOA, KCA: kubeadm $K8S_VERSION + Argo, Flux, Kyverno, Crossplane, Gitea, Prometheus"
+LAB_PREFIX=platform
+N=${PLATFORM_NET:-10.94.0}
+PLATFORM_PARTS=${PLATFORM_PARTS:-gitea argocd argo-rollouts argo-workflows argo-events flux kyverno crossplane cert-manager prometheus}
+ARGOCD_VERSION=${ARGOCD_VERSION:-v3.6.6}
+ARGO_ROLLOUTS_VERSION=${ARGO_ROLLOUTS_VERSION:-v1.11.0}
+ARGO_WORKFLOWS_VERSION=${ARGO_WORKFLOWS_VERSION:-v4.1.7}
+ARGO_EVENTS_VERSION=${ARGO_EVENTS_VERSION:-v1.9.13}
+FLUX_VERSION=${FLUX_VERSION:-v2.10.2}
+KYVERNO_CHART=${KYVERNO_CHART:-3.10.0} KYVERNO_VERSION=${KYVERNO_VERSION:-v1.20.0}   # chart, CLI
+CROSSPLANE_CHART=${CROSSPLANE_CHART:-2.5.0}
+CERT_MANAGER_CHART=${CERT_MANAGER_CHART:-v1.21.3}
+PROMETHEUS_CHART=${PROMETHEUS_CHART:-95.0.0}        # kube-prometheus-stack
+GITEA_CHART=${GITEA_CHART:-12.7.0}
+W_MEM=${PLATFORM_WORKER_MEMORY:-5120}
+K8S_LB_RANGE=$N.200-$N.250
+ARGOCD_IP=$N.201 GITEA_IP=$N.202 GRAFANA_IP=$N.203 WORKFLOWS_IP=$N.204 PROMETHEUS_IP=$N.205
+GITEA_HOST=gitea.$LAB_VM_DOMAIN
+
+lab_net lan nat $N.0/24 dhcp=$N.100-$N.199
+lab_vm cp1 "$K8S_ISO" -c 4 -m "${PLATFORM_CP_MEMORY:-6144}" -d 20 -N "lan,ip=$N.10/24"
+lab_vm w1  "$K8S_ISO" -c 2 -m "$W_MEM" -d 30 -N "lan,ip=$N.21/24"
+lab_vm w2  "$K8S_ISO" -c 2 -m "$W_MEM" -d 30 -N "lan,ip=$N.22/24"
+lab_step cluster "kubeadm cluster"
+cluster() { k8s_cluster cp1 "w1 w2" "metrics-server local-path helm metallb gateway-api"; }
+lab_step platform "platform tools"
+platform() {
+    local h
+    for h in argocd:$ARGOCD_IP gitea:$GITEA_IP grafana:$GRAFANA_IP workflows:$WORKFLOWS_IP prometheus:$PROMETHEUS_IP; do
+        lab_dns lan "${h%%:*}.$LAB_VM_DOMAIN" "${h#*:}"
+    done
+    lab_script cp1 platform.sh PARTS="$PLATFORM_PARTS" ARGOCD_VERSION ARGO_ROLLOUTS_VERSION \
+        ARGO_WORKFLOWS_VERSION ARGO_EVENTS_VERSION FLUX_VERSION KYVERNO_CHART KYVERNO_VERSION \
+        CROSSPLANE_CHART CERT_MANAGER_CHART PROMETHEUS_CHART GITEA_CHART \
+        ARGOCD_IP GITEA_IP GRAFANA_IP PROMETHEUS_IP WORKFLOWS_IP GITEA_HOST
+}
+
+lab_info <<X
+Platform lab: Kubernetes $K8S_VERSION (kubeadm, Calico, MetalLB) on Ubuntu, network $N.0/24
+  cp1.$LAB_VM_DOMAIN  $N.10   control plane   mklab ssh platform cp1
+                               (kubectl, k, helm, argocd, kubectl argo rollouts, argo, flux, kyverno)
+  w1, w2              $N.21, $N.22   workers
+  Passwords: 'lab-passwords' on cp1.
+  Argo CD         https://$ARGOCD_IP/          (argocd.$LAB_VM_DOMAIN; admin)
+  Gitea           http://$GITEA_IP:3000/       (gitea.$LAB_VM_DOMAIN; in the cluster:
+                                                http://gitea-http.gitea.svc:3000/)
+  Argo Workflows  https://$WORKFLOWS_IP:2746/  (no login)
+  Grafana         http://$GRAFANA_IP/          Prometheus http://$PROMETHEUS_IP:9090/
+  Also: Argo Rollouts (kubectl argo rollouts), Argo Events (EventBus 'default'),
+  Flux (flux check), Kyverno, Crossplane (core, no providers yet), cert-manager
+  (ClusterIssuer 'selfsigned'), Gateway API CRDs. Parts: $PLATFORM_PARTS
+
+Exercises:
+  GitOps (CGOA, CNPE): a repo in Gitea with manifests; an Argo CD Application (sync
+      policies, self-heal, prune, sync waves, app-of-apps, ApplicationSet); the same with
+      Flux (GitRepository + Kustomization, HelmRelease); drift and rollback
+  Argo (CAPA): Rollouts canary and blue-green with analysis (Prometheus), Workflows
+      (DAG, steps, artifacts, WorkflowTemplate, CronWorkflow), Events (webhook
+      EventSource + Sensor that submits a workflow)
+  policy (KCA, CNPE): Kyverno validate/mutate/generate/verifyImages policies, audit vs
+      enforce, PolicyExceptions, policy reports, 'kyverno apply' and 'kyverno test' offline
+  platform APIs and self-service (CNPE): CRDs and operators, Crossplane
+      (install provider-kubernetes or provider-helm, a CompositeResourceDefinition +
+      Composition, then claim it), namespaces-as-a-service with quotas and RBAC
+  observability (CNPE): ServiceMonitors, PrometheusRules, Grafana dashboards, SLOs
+  security (CNPE): cert-manager certificates, Pod Security Admission, RBAC, secrets
+X

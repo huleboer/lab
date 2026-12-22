@@ -1,0 +1,741 @@
+#!/bin/bash
+# mkvm - quickly create a KVM guest with an unattended install over serial console.
+#
+# Supports RHEL 8/9/10 (kickstart), Ubuntu Server 22.04+ (autoinstall), Kali Linux
+# (Debian installer preseed), VMware ESXi 8/9 (kickstart, nested) and pfSense CE
+# (Netgate Installer, driven over the console): see 'mkvm -V'. This is the local KVM (libvirt) version; labs (mklab)
+# call it, and other hypervisors are meant to get their own mkvm with the same
+# options (see AGENTS.md).
+# Settings: ~/etc/mkvm.conf (+ ~/etc/mkvm.local.conf)   Templates and ISOs: ~/lib/iso
+# Run 'mkvm -h' for usage.
+
+set -euo pipefail
+shopt -u patsub_replacement 2>/dev/null || true   # '&' in ${var//x/y} is literal
+
+export LIBVIRT_DEFAULT_URI="${LIBVIRT_DEFAULT_URI:-qemu:///system}"
+PROG=$(basename "$0")
+LIBDIR=$(dirname "$(readlink -f "$0")")/../lib/mkvm
+
+die()  { echo "$PROG: $*" >&2; exit 1; }
+info() { echo "$PROG: $*"; }
+
+# ---- Built-in defaults (normally set in the config file) ---------------------
+ISO_DIR="$HOME/lib/iso"
+INSTALL_DIR="$HOME/lib/iso"
+POOL="default"
+NETWORK="network=default"
+VCPUS=2
+MEMORY=4096
+DISK=25
+DEFAULT_ISO="rhel-8.10"
+DOMAIN=""
+VM_USER="$USER"
+VM_FULLNAME=""
+VM_PASSWORD_HASH=""
+VM_ROOT_PASSWORD_HASH=""
+VM_SSH_KEY_FILE=""
+VM_KEYBOARD="us"
+VM_TIMEZONE="UTC"
+VM_LOCALE="en_US.UTF-8"
+ESXI_VCPUS=4
+ESXI_MEMORY=20480
+ESXI_DISK=250
+ESXI_PASSWORD=""
+LAB_DOMAIN="lab.internal"
+PFSENSE_VCPUS=1
+PFSENSE_MEMORY=1024
+PFSENSE_DISK=10
+PFSENSE_PASSWORD=""
+PFSENSE_VERSION=""
+STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/mkvm"
+
+# Supported variants: name|ISO file name (glob)|answer file|what
+VARIANTS=(
+    "rhel8|rhel-8*.iso|rhel8-ks.cfg|RHEL 8, kickstart"
+    "rhel9|rhel-9*.iso|rhel9-ks.cfg|RHEL 9, kickstart"
+    "rhel10|rhel-10*.iso|rhel10-ks.cfg|RHEL 10, kickstart"
+    "ubuntu|ubuntu-*-live-server-*.iso|ubuntu-user-data.yaml|Ubuntu Server 22.04+, autoinstall"
+    "kali|kali-linux-*-installer-*amd64.iso|kali-preseed.cfg|Kali Linux (installer or netinst ISO), preseed"
+    "esxi|VMware-VMvisor-Installer-*.iso|esxi-ks.cfg|VMware ESXi 8/9, kickstart; nested, then mkvcsa for vCenter"
+    "pfsense|netgate-installer-*.iso*|(console + installer API)|pfSense CE from the Netgate Installer (online)"
+)
+
+# The config file can be chosen with -C, so look for it before the other options
+CONF="${MKVM_CONF:-$HOME/etc/mkvm.conf}"
+for ((i = 1; i <= $#; i++)); do
+    [[ ${!i} == -C ]] && { j=$((i + 1)); CONF=${!j:-}; }
+done
+if [[ -f $CONF ]]; then
+    # shellcheck source=/dev/null
+    source "$CONF"
+elif [[ $CONF != "$HOME/etc/mkvm.conf" ]]; then
+    die "config file not found: $CONF"
+fi
+# Host/user-specific overrides (passwords etc.), kept out of git
+LOCAL_CONF="${CONF%.conf}.local.conf"
+# shellcheck source=/dev/null
+[[ -f $LOCAL_CONF ]] && source "$LOCAL_CONF"
+# shellcheck source=../lib/mkvm/net.sh
+source "$LIBDIR/net.sh"
+
+usage() {
+    cat <<EOF
+Usage: $PROG [options] <name> [iso]
+
+  <name>   VM name, also the guest hostname (plus DOMAIN, if set in the config)
+  [iso]    ISO path, part of a filename in $ISO_DIR, or a variant name
+           (esxi, pfsense, pfsense-2.8 ...; default: $DEFAULT_ISO). The variant is
+           detected from the ISO name: see -V
+
+Options:
+  -c VCPUS     vCPUs                        (default: $VCPUS, ESXi: $ESXI_VCPUS, pfSense: $PFSENSE_VCPUS)
+  -m MEMORY    memory in MiB                (default: $MEMORY, ESXi: $ESXI_MEMORY, pfSense: $PFSENSE_MEMORY)
+  -d SIZE      disk size in GiB             (default: $DISK, ESXi: $ESXI_DISK, pfSense: $PFSENSE_DISK)
+  -e SIZE      add an empty data disk of SIZE GiB after the install (repeat for
+               more; vdb, vdc, ...; Linux variants), e.g. for LVM/RAID practice
+  -u USER      user to create in the guest  (default: $VM_USER)
+  -H FQDN      guest hostname, if not the VM name
+  -k FILE      answer-file template to use, or 'none' for an interactive install
+               (default: $INSTALL_DIR/<distro><major>-ks.cfg, ubuntu-user-data.yaml,
+               kali-preseed.cfg or esxi-ks.cfg)
+  -o VARIANT   force os-variant (default: detected from the ISO name)
+  -n NET       network spec                 (default: $NETWORK)
+  -N NIC       add a NIC (repeat, in order), instead of one on -n NET.
+               Linux VMs get a fixed address (ip=, or the next free one) and
+               DNS name in libvirt networks that run DHCP:
+                 NET[,ip=ADDR/PREFIX|dhcp][,gw=GW][,dhcp=FROM-TO][,descr=NAME][,mac=MAC]
+               NET is a libvirt network name (or network=NAME / bridge=BR).
+               pfSense uses the rest: NIC 1 is WAN (DHCP with Internet while
+               installing), 2 is LAN, then OPT1...; dhcp= runs a DHCP server there
+  -C FILE      config file                  (default: $HOME/etc/mkvm.conf)
+  -a           don't attach to the console; still wait until the install is done
+               (for scripts; add & to run it in the background)
+  -D           keep the install ISO in the VM as a CD (RHEL: a package repo
+               without a subscription; mklab's rhel-repos.sh uses it)
+  -l           list available ISOs and templates
+  -V           list the supported variants
+  -h           show this help
+
+Examples:
+  $PROG web01                         # $DEFAULT_ISO with defaults
+  $PROG -c 4 -m 8192 -d 50 db01 rhel-9
+  $PROG app01 rhel-10
+  $PROG -u admin u01 ubuntu-26.04
+  $PROG -c 2 -m 4096 -d 60 attacker kali
+  $PROG esx01 esxi                    # ESXi; then 'mkvcsa vc01 esx01' for vCenter
+  $PROG -N default -N lan1,ip=10.1.1.1/24,dhcp=10.1.1.100-10.1.1.199 fw1 pfsense
+  mklab up pfsense                    # several VMs and networks: see mklab
+EOF
+}
+
+list() {
+    echo "Config:    $CONF"; [[ -f $LOCAL_CONF ]] && echo "Local:     $LOCAL_CONF"
+    echo "ISOs in $ISO_DIR:"
+    find "$ISO_DIR" -maxdepth 1 -iname '*.iso' -printf '  %f\n' 2>/dev/null | sort -V
+    echo "Templates in $INSTALL_DIR:"
+    find "$INSTALL_DIR" -maxdepth 1 \( -name '*-ks.cfg' -o -name '*user-data*' \) -printf '  %f\n' 2>/dev/null | sort -V
+}
+
+list_variants() {
+    local v name glob answer what n
+    printf '%-8s %-32s %-26s %s\n' VARIANT "ISO ($ISO_DIR)" "ANSWER FILE" WHAT
+    for v in "${VARIANTS[@]}"; do
+        IFS='|' read -r name glob answer what <<<"$v"
+        n=$(find "$ISO_DIR" -maxdepth 1 -iname "$glob" 2>/dev/null | wc -l)
+        printf '%-8s %-32s %-26s %s%s\n' "$name" "$glob" "$answer" "$what" "$( ((n)) || echo '  [no ISO]')"
+    done
+}
+
+# ---- Options ------------------------------------------------------------------
+ANSWER=""
+OS_VARIANT=""
+FQDN=""
+NOAUTOCONSOLE=()
+SET_VCPUS="" SET_MEMORY="" SET_DISK=""
+EXTRA_DISKS=()
+NICS=()
+KEEP_DVD=""
+while getopts ":c:m:d:e:u:H:k:o:n:N:C:aDlVh" opt; do
+    case $opt in
+        c) VCPUS=$OPTARG; SET_VCPUS=1 ;;
+        m) MEMORY=$OPTARG; SET_MEMORY=1 ;;
+        d) DISK=$OPTARG; SET_DISK=1 ;;
+        e) EXTRA_DISKS+=("$OPTARG") ;;
+        u) VM_USER=$OPTARG ;;
+        H) FQDN=$OPTARG ;;
+        k) ANSWER=$OPTARG ;;
+        o) OS_VARIANT=$OPTARG ;;
+        n) NETWORK=$OPTARG ;;
+        N) NICS+=("$OPTARG") ;;
+        C) ;;                                   # handled above
+        a) NOAUTOCONSOLE=(--noautoconsole --wait -1) ;;
+        D) KEEP_DVD=1 ;;
+        l) list; exit 0 ;;
+        V) list_variants; exit 0 ;;
+        h) usage; exit 0 ;;
+        :) die "option -$OPTARG requires an argument" ;;
+        *) die "unknown option -$OPTARG (see -h)" ;;
+    esac
+done
+shift $((OPTIND - 1))
+[[ $# -ge 1 && $# -le 2 ]] || { usage >&2; exit 1; }
+NAME=$1
+ISO_ARG=${2:-$DEFAULT_ISO}
+
+[[ $NAME =~ ^[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?$ ]] \
+    || die "invalid name '$NAME' (use letters, digits and '-', as in a hostname)"
+for n in "$VCPUS" "$MEMORY" "$DISK" "${EXTRA_DISKS[@]}"; do
+    [[ $n =~ ^[0-9]+$ ]] || die "'$n' is not a number"
+done
+[[ $VM_USER =~ ^[a-z_][a-z0-9_-]*$ ]] || die "invalid username '$VM_USER'"
+FQDN_ARG=$FQDN
+if [[ -z $FQDN ]]; then
+    FQDN=$NAME${DOMAIN:+.$DOMAIN}
+fi
+[[ $FQDN =~ ^[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?$ ]] || die "invalid hostname '$FQDN'"
+[[ ${#NICS[@]} -gt 0 ]] || NICS=("$NETWORK")
+
+# NIC spec: NET[,key=value...] -> nic_net: the virt-install --network part; nic_opt: a key
+nic_net() {
+    local net=${1%%,*} kv mac=""
+    [[ $net == *=* ]] || net="network=$net"
+    for kv in ${1//,/ }; do [[ $kv == mac=* ]] && mac=",$kv"; done
+    echo "$net$mac"
+}
+nic_opt() {
+    local kv
+    for kv in ${1//,/ }; do [[ $kv == "$2"=* ]] && { echo "${kv#*=}"; return; }; done
+    return 0
+}
+
+# ---- Find the ISO -------------------------------------------------------------
+if [[ -f $ISO_ARG ]]; then
+    ISO=$(realpath "$ISO_ARG")
+else
+    pattern=$ISO_ARG
+    # ESXi ISOs are named VMware-VMvisor-Installer-<ver>...: 'esxi' and 'esxi-9.1' work too
+    [[ ${pattern,,} =~ ^esxi-?(.*)$ ]] && pattern="VMvisor-Installer${BASH_REMATCH[1]:+-${BASH_REMATCH[1]}}"
+    # pfSense: 'pfsense' or 'pfsense-2.8' (the version to install) -> the Netgate Installer
+    if [[ ${pattern,,} =~ ^pfsense-?(.*)$ ]]; then
+        [[ -n ${BASH_REMATCH[1]} ]] && PFSENSE_VERSION=${BASH_REMATCH[1]}
+        pattern="netgate-installer"
+    fi
+    shopt -s nullglob nocaseglob
+    matches=("$ISO_DIR"/*"$pattern"*.iso)
+    if [[ ${#matches[@]} -eq 0 ]]; then
+        # Only compressed (e.g. netgate-installer-*.iso.gz): unpack it next to it, once
+        gz=("$ISO_DIR"/*"$pattern"*.iso.gz)
+        if [[ ${#gz[@]} -eq 1 ]]; then
+            info "unpacking ${gz[0]##*/}"
+            gunzip -k "${gz[0]}" && matches=("${gz[0]%.gz}")
+        fi
+    fi
+    shopt -u nullglob nocaseglob
+    case ${#matches[@]} in
+        0) die "no ISO matching '$ISO_ARG' in $ISO_DIR (see '$PROG -l')" ;;
+        1) ISO=${matches[0]} ;;
+        *) printf '  %s\n' "${matches[@]##*/}" >&2
+           die "'$ISO_ARG' matches several ISOs, be more specific" ;;
+    esac
+fi
+[[ -r $ISO ]] || die "cannot read ISO: $ISO"
+ISO_BASE=$(basename "$ISO")
+
+# ---- Detect distro / version / os-variant ---------------------------------------
+shopt -s nocasematch
+if [[ $ISO_BASE =~ rhel-?([0-9]+)(\.([0-9]+))? ]]; then
+    DISTRO=rhel
+    MAJOR=${BASH_REMATCH[1]}
+    VER="$MAJOR${BASH_REMATCH[3]:+.${BASH_REMATCH[3]}}"
+elif [[ $ISO_BASE =~ ubuntu-([0-9]+)\.([0-9]+) ]]; then
+    DISTRO=ubuntu
+    MAJOR=${BASH_REMATCH[1]}
+    VER="$MAJOR.${BASH_REMATCH[2]}"
+    [[ $ISO_BASE == *desktop* ]] \
+        && die "Ubuntu desktop ISOs can't install unattended over serial; use the live-server ISO"
+elif [[ $ISO_BASE =~ kali-linux-([0-9]+)\.([0-9]+) ]]; then
+    DISTRO=kali
+    MAJOR=${BASH_REMATCH[1]}
+    VER="$MAJOR.${BASH_REMATCH[2]}"
+    if [[ -z $OS_VARIANT ]]; then     # Kali is Debian testing: the newest Debian osinfo knows
+        OS_VARIANT=$(virt-install --osinfo list 2>/dev/null | tr ',' '\n' | tr -d ' ' \
+                     | grep -E '^debian[0-9]+$' | sort -V | tail -1 || true)
+        OS_VARIANT=${OS_VARIANT:-linux2024}
+    fi
+elif [[ $ISO_BASE =~ VMvisor-Installer-([0-9]+)\.([0-9]+) ]]; then
+    DISTRO=esxi
+    MAJOR=${BASH_REMATCH[1]}
+    VER="$MAJOR.${BASH_REMATCH[2]}"
+    OS_VARIANT=${OS_VARIANT:-generic}    # not in the osinfo database; devices are set explicitly
+    [[ -n $SET_VCPUS ]] || VCPUS=$ESXI_VCPUS
+    [[ -n $SET_MEMORY ]] || MEMORY=$ESXI_MEMORY
+    [[ -n $SET_DISK ]] || DISK=$ESXI_DISK
+    # vCenter needs FQDNs that resolve both ways: use a lab domain if there is none
+    [[ -z $FQDN_ARG && -z $DOMAIN ]] && FQDN=$NAME.$LAB_DOMAIN
+elif [[ $ISO_BASE =~ netgate-installer-v?([0-9]+)\.([0-9]+) ]]; then
+    DISTRO=pfsense
+    MAJOR=${BASH_REMATCH[1]}
+    VER="$MAJOR.${BASH_REMATCH[2]}"
+    [[ -n $SET_VCPUS ]] || VCPUS=$PFSENSE_VCPUS
+    [[ -n $SET_MEMORY ]] || MEMORY=$PFSENSE_MEMORY
+    [[ -n $SET_DISK ]] || DISK=$PFSENSE_DISK
+    [[ -z $FQDN_ARG && -z $DOMAIN ]] && FQDN=$NAME.$LAB_DOMAIN
+    if [[ -z $OS_VARIANT ]]; then     # pfSense is FreeBSD: the newest FreeBSD osinfo knows
+        OS_VARIANT=$(virt-install --osinfo list 2>/dev/null | tr ',' '\n' | tr -d ' ' \
+                     | grep -E '^freebsd[0-9]+(\.[0-9]+)?$' | sort -V | tail -1 || true)
+        OS_VARIANT=${OS_VARIANT:-generic}
+    fi
+else
+    die "can't detect the variant from '$ISO_BASE' (see '$PROG -V')"
+fi
+shopt -u nocasematch
+
+if [[ -z $OS_VARIANT ]]; then
+    known=$(virt-install --osinfo list 2>/dev/null | tr ',' '\n' | tr -d ' ')
+    newest() { grep -E "$1" <<<"$known" | grep -v unknown | sort -V | tail -1 || true; }
+    if grep -qx "$DISTRO$VER" <<<"$known"; then
+        OS_VARIANT=$DISTRO$VER
+    else
+        # Not in the osinfo database yet: use the newest known release of that major, or of the distro
+        OS_VARIANT=$(newest "^$DISTRO$MAJOR(\\.|$)")
+        [[ -z $OS_VARIANT ]] && OS_VARIANT=$(newest "^$DISTRO[0-9]")
+        [[ -z $OS_VARIANT ]] && OS_VARIANT=linux2024
+        info "os-variant $DISTRO$VER isn't known to osinfo yet, using $OS_VARIANT"
+    fi
+fi
+
+# ---- Pre-flight checks --------------------------------------------------------
+for n in "$VCPUS" "$MEMORY" "$DISK"; do
+    [[ $n =~ ^[0-9]+$ ]] || die "'$n' is not a number"
+done
+virsh dominfo "$NAME" &>/dev/null && die "a VM named '$NAME' already exists"
+virsh vol-info --pool "$POOL" "$NAME.qcow2" &>/dev/null \
+    && die "volume $NAME.qcow2 already exists in pool '$POOL'"
+
+# QEMU runs as its own user: make sure it can reach the ISO (traverse-only ACLs)
+QEMU_USER=libvirt-qemu
+if id "$QEMU_USER" &>/dev/null; then
+    d=$(dirname "$ISO")
+    while [[ $d != / ]]; do
+        if [[ -O $d ]] && ! getfacl -p "$d" 2>/dev/null | grep -q "^user:$QEMU_USER:..x"; then
+            # Only add x if 'other' can't already traverse it
+            [[ $(stat -c %A "$d") == *x ]] || {
+                setfacl -m "u:$QEMU_USER:x" "$d" && info "gave $QEMU_USER traverse access to $d"
+            }
+        fi
+        d=$(dirname "$d")
+    done
+fi
+
+# ---- Fill in the answer-file template ---------------------------------------------
+if [[ -z $ANSWER ]]; then
+    if [[ $DISTRO == rhel ]]; then
+        ANSWER="$INSTALL_DIR/rhel$MAJOR-ks.cfg"
+    elif [[ $DISTRO == kali ]]; then
+        ANSWER="$INSTALL_DIR/kali-preseed.cfg"
+    elif [[ $DISTRO == esxi ]]; then
+        ANSWER="$INSTALL_DIR/esxi$MAJOR-ks.cfg"
+        [[ -f $ANSWER ]] || ANSWER="$INSTALL_DIR/esxi-ks.cfg"
+    else
+        ANSWER="$INSTALL_DIR/ubuntu$VER-user-data.yaml"
+        [[ -f $ANSWER ]] || ANSWER="$INSTALL_DIR/ubuntu-user-data.yaml"
+    fi
+fi
+
+TMP=$(mktemp -d)
+trap 'rm -rf "$TMP"' EXIT
+
+# The guest gets the user's own public key: VM_SSH_KEY_FILE, or the first default key found
+if [[ -z $VM_SSH_KEY_FILE ]]; then
+    for k in "$HOME/.ssh/id_ed25519.pub" "$HOME/.ssh/id_ecdsa.pub" "$HOME/.ssh/id_rsa.pub"; do
+        [[ -r $k ]] && { VM_SSH_KEY_FILE=$k; break; }
+    done
+fi
+if [[ -z $VM_SSH_KEY_FILE || ! -r $VM_SSH_KEY_FILE ]]; then
+    echo "warning: no SSH public key found (${VM_SSH_KEY_FILE:-~/.ssh/id_*.pub}): the guest gets none," \
+         "and mklab needs one. Create one with: ssh-keygen -t ed25519" >&2
+fi
+
+render() {   # render <template> <output>
+    local text sshkey="" domain
+    text=$(<"$1")
+    [[ -n $VM_SSH_KEY_FILE && -r $VM_SSH_KEY_FILE ]] && sshkey=$(head -1 "$VM_SSH_KEY_FILE")
+    if [[ -z $sshkey ]]; then
+        text=$(grep -v '@SSH_KEY@' <<<"$text" || true)
+    fi
+    text=${text//@HOSTNAME@/$FQDN}
+    text=${text//@HOST@/${FQDN%%.*}}
+    domain=""; [[ $FQDN == *.* ]] && domain=${FQDN#*.}
+    text=${text//@DOMAIN@/$domain}
+    text=${text//@USERNAME@/$VM_USER}
+    text=${text//@FULLNAME@/$VM_FULLNAME}
+    text=${text//@PASSWORD_HASH@/$VM_PASSWORD_HASH}
+    text=${text//@ROOT_PASSWORD_HASH@/$VM_ROOT_PASSWORD_HASH}
+    text=${text//@SSH_KEY@/$sshkey}
+    text=${text//@KEYBOARD@/$VM_KEYBOARD}
+    text=${text//@TIMEZONE@/$VM_TIMEZONE}
+    text=${text//@LOCALE@/$VM_LOCALE}
+    printf '%s\n' "$text" > "$2"
+    if grep -q '@[A-Z_]*@' "$2"; then
+        die "unknown placeholder(s) in $1: $(grep -o '@[A-Z_]*@' "$2" | sort -u | tr '\n' ' ')"
+    fi
+}
+
+ask_hash() {   # ask_hash <prompt> -> prints a SHA-512 crypt hash
+    local p1 p2
+    read -rsp "$1: " p1 </dev/tty; echo >&2
+    read -rsp "Again: " p2 </dev/tty; echo >&2
+    [[ $p1 == "$p2" && -n $p1 ]] || die "passwords are empty or don't match"
+    openssl passwd -6 -stdin <<<"$p1"
+}
+
+# ---- ESXi -----------------------------------------------------------------------
+# ESXi runs as a nested hypervisor: UEFI, host CPU (with VT-x/AMD-V), SATA disk and a
+# vmxnet3 NIC, which ESXi has drivers for. The kickstart goes on a per-VM copy of
+# the installer ISO, whose boot menu is changed to use it. The CD-ROM is on USB:
+# ESXi's AHCI driver can't read QEMU's SATA CD-ROM.
+
+esxi_keyboard() {   # xkb layout -> ESXi keyboard name
+    case ${1%%[(,]*} in
+        no) echo Norwegian ;;      se) echo Swedish ;;  dk) echo Danish ;;
+        fi) echo Finnish ;;        de) echo German ;;   fr) echo French ;;
+        gb|uk) echo "United Kingdom" ;;                 es) echo Spanish ;;
+        it) echo Italian ;;        pl) echo Polish ;;   pt) echo Portuguese ;;
+        ch) echo "Swiss German" ;; be) echo Belgian ;;  is) echo Icelandic ;;
+        *) echo "US Default" ;;
+    esac
+}
+
+ask_password() {   # ask_password <prompt> -> prints the password
+    local p1 p2
+    read -rsp "$1: " p1 </dev/tty; echo >&2
+    read -rsp "Again: " p2 </dev/tty; echo >&2
+    [[ $p1 == "$p2" && -n $p1 ]] || die "passwords are empty or don't match"
+    printf '%s' "$p1"
+}
+
+wait_for_esxi() {   # wait_for_esxi <ip> <timeout-seconds>: until the host client answers
+    local ip=$1 end=$((SECONDS + $2)) code
+    while ((SECONDS < end)); do
+        code=$(curl -sk -o /dev/null -w '%{http_code}' --max-time 5 "https://$ip/ui/" || true)
+        [[ $code == 200 ]] && return 0
+        printf '\r%s: waiting for ESXi on %s ... %dm%02ds ' "$PROG" "$ip" $((SECONDS / 60)) $((SECONDS % 60))
+        sleep 10
+    done
+    return 1
+}
+
+create_esxi() {
+    local nested net ip="" mac vol="" cache build cdrom f
+    nested=$(cat /sys/module/kvm_intel/parameters/nested /sys/module/kvm_amd/parameters/nested 2>/dev/null || true)
+    [[ $nested == *[Yy1]* ]] || die "nested virtualization is off in KVM; turn it on with:
+  echo 'options kvm_intel nested=1' | sudo tee /etc/modprobe.d/kvm-nested.conf   (kvm_amd on AMD)
+  and reload the module (or reboot)"
+    ((MEMORY >= 8192)) || info "warning: ESXi needs at least 8192 MiB of memory"
+    ((DISK >= 180)) || info "warning: ESXi keeps up to 128 GiB of the disk for itself; with ${DISK} GiB there is little or no datastore1"
+    INSTALL_ARGS=()
+
+    if [[ $ANSWER == none ]]; then
+        INSTALL_ARGS+=(--disk "path=$ISO,device=cdrom,bus=usb,boot.order=2")
+    else
+        [[ -r $ANSWER ]] || die "template not found: $ANSWER (use -k FILE, or -k none for an interactive install)"
+        command -v xorriso >/dev/null || die "xorriso is needed for ESXi installs: sudo apt install xorriso"
+        [[ -n $ESXI_PASSWORD ]] || ESXI_PASSWORD=$(ask_password "ESXi root password")
+        VM_ROOT_PASSWORD_HASH=$(openssl passwd -6 -stdin <<<"$ESXI_PASSWORD")
+        VM_KEYBOARD=$(esxi_keyboard "$VM_KEYBOARD")
+        render "$ANSWER" "$TMP/ks.cfg"
+
+        # Boot menus (BIOS and UEFI): use the kickstart
+        xorriso -osirrox on -indev "$ISO" -extract /BOOT.CFG "$TMP/boot.cfg" \
+            -extract /EFI/BOOT/BOOT.CFG "$TMP/efi-boot.cfg" &>/dev/null \
+            || die "no BOOT.CFG and EFI/BOOT/BOOT.CFG in $ISO_BASE; is it an ESXi installer ISO?"
+        for f in "$TMP/boot.cfg" "$TMP/efi-boot.cfg"; do
+            sed -Ei 's|^(kernelopt=.*)|\1 ks=cdrom:/KS.CFG|' "$f"
+            grep -q 'ks=cdrom:/KS.CFG' "$f" || die "no kernelopt line in BOOT.CFG of $ISO_BASE"
+        done
+
+        # Build the ISO on disk (/tmp may be in RAM), upload it into the pool, delete it
+        cache=${XDG_CACHE_HOME:-$HOME/.cache}/mkvm
+        mkdir -p "$cache"
+        build=$cache/$NAME-install.iso
+        rm -f "$build"
+        info "building $NAME-install.iso (installer + kickstart)"
+        if ! xorriso -indev "$ISO" -outdev "$build" -boot_image any replay -rockridge off \
+                -map "$TMP/ks.cfg" /KS.CFG -map "$TMP/boot.cfg" /BOOT.CFG \
+                -map "$TMP/efi-boot.cfg" /EFI/BOOT/BOOT.CFG &>"$TMP/xorriso.log"; then
+            cat "$TMP/xorriso.log" >&2; rm -f "$build"; die "could not build the install ISO"
+        fi
+        vol=$NAME-install.iso
+        virsh -q vol-delete --pool "$POOL" "$vol" &>/dev/null || true
+        virsh -q vol-create-as "$POOL" "$vol" "$(stat -c %s "$build")" --format raw >/dev/null
+        virsh -q vol-upload --pool "$POOL" "$vol" "$build"
+        rm -f "$build"
+        INSTALL_ARGS+=(--disk "vol=$POOL/$vol,device=cdrom,bus=usb,boot.order=2")
+    fi
+
+    # A fixed IP (and DNS name) on libvirt networks, so vCenter can rely on it
+    mac=$(net_random_mac)
+    net=$(net_name "$(nic_net "${NICS[0]}")")
+    if [[ -n $net ]]; then
+        ip=$(net_pick_ip "$net")
+        net_reserve "$net" "$NAME" "$FQDN" "$mac" "$ip"
+    fi
+
+    info "creating '$NAME' ($FQDN${ip:+, $ip}): $ISO_BASE, ${VCPUS} vCPU, ${MEMORY} MiB, ${DISK} GiB"
+    if ! virt-install \
+            --name "$NAME" \
+            --vcpus "$VCPUS" \
+            --memory "$MEMORY" \
+            --machine q35 \
+            --cpu host-passthrough \
+            --boot uefi,firmware.feature0.name=secure-boot,firmware.feature0.enabled=no,firmware.feature1.name=enrolled-keys,firmware.feature1.enabled=no \
+            --features vmport.state=off \
+            --disk "pool=$POOL,size=$DISK,format=qcow2,bus=sata,boot.order=1" \
+            --check disk_size=off \
+            "${INSTALL_ARGS[@]}" \
+            --network "$(nic_net "${NICS[0]}"),model=vmxnet3,mac=$mac" \
+            --os-variant "$OS_VARIANT" \
+            --graphics vnc \
+            --video vga \
+            --serial pty \
+            --controller usb,model=qemu-xhci \
+            --tpm none \
+            --import \
+            --noautoconsole; then
+        [[ -n $net ]] && net_unreserve "$net" "$NAME" >/dev/null
+        [[ -n $vol ]] && virsh -q vol-delete --pool "$POOL" "$vol" &>/dev/null
+        die "virt-install failed"
+    fi
+
+    info "installing; watch it with: virt-viewer $NAME   (or virt-manager)"
+    cdrom=$(virsh domblklist "$NAME" --details | awk '$2 == "cdrom" {print $3; exit}')
+    if [[ -z $ip || $ANSWER == none ]]; then
+        [[ -n $vol ]] && info "when the install is done, remove the install ISO with:
+  virsh change-media $NAME $cdrom --eject --live --config; virsh vol-delete --pool $POOL $vol"
+        [[ -n $ip ]] && info "then ESXi is at https://$ip/ui (root)"
+        return 0
+    fi
+    info "this takes 5-15 minutes; Ctrl+C stops waiting, not the install"
+    if ! wait_for_esxi "$ip" 2700; then
+        echo; die "ESXi didn't answer on https://$ip/ui within 45 minutes; check the console: virt-viewer $NAME"
+    fi
+    echo
+    virsh -q change-media "$NAME" "$cdrom" --eject --live --config >/dev/null
+    virsh -q vol-delete --pool "$POOL" "$vol" >/dev/null
+    info "ESXi is up (install ISO removed):"
+    echo "  https://$ip/ui    root / ESXI_PASSWORD     ssh root@$ip"
+    [[ $FQDN != "$NAME" ]] && echo "  DNS name in network '$net': $FQDN"
+    echo "  vCenter on it:   mkvcsa vc01 $NAME"
+}
+
+# ---- pfSense ----------------------------------------------------------------------
+# The Netgate Installer has no answer file; lib/mkvm/pfsense.py drives it over the
+# serial console (see there). It boots from a copy of the ISO with the serial
+# console on, made once per installer version and kept in the pool.
+
+create_pfsense() {
+    local vol spec nic n=0 nets=() log ip lanip="" cdrom
+    [[ ${#NICS[@]} -ge 2 ]] || die "pfSense needs at least two NICs (WAN with Internet, LAN), e.g.
+  $PROG -N default -N mylan,ip=10.1.1.1/24 $NAME pfsense    (or use mklab)"
+    command -v xorriso >/dev/null || die "xorriso is needed: sudo apt install xorriso"
+    [[ -n $PFSENSE_PASSWORD ]] || PFSENSE_PASSWORD=$(ask_password "pfSense admin password")
+
+    vol="${ISO_BASE%.iso}-serial.iso"
+    mkdir -p "$STATE_DIR"
+    exec 9>"$STATE_DIR/serial-iso.lock"
+    flock 9                       # mklab installs firewalls in parallel: make it once
+    if ! virsh vol-info --pool "$POOL" "$vol" &>/dev/null; then
+        info "making $vol (installer with the serial console on, once)"
+        python3 -B "$LIBDIR/pfsense.py" serial-iso "$ISO" "$STATE_DIR/$vol" || die "could not make $vol"
+        virsh -q vol-create-as "$POOL" "$vol" "$(stat -c %s "$STATE_DIR/$vol")" --format raw >/dev/null
+        virsh -q vol-upload --pool "$POOL" "$vol" "$STATE_DIR/$vol"
+        rm -f "$STATE_DIR/$vol"
+    fi
+    exec 9>&-
+
+    for nic in "${NICS[@]}"; do
+        nets+=(--network "$(nic_net "$nic"),model=virtio")
+    done
+    info "creating '$NAME' ($FQDN): pfSense from $ISO_BASE, ${VCPUS} vCPU, ${MEMORY} MiB, ${DISK} GiB, ${#NICS[@]} NICs"
+    virt-install \
+        --name "$NAME" \
+        --vcpus "$VCPUS" \
+        --memory "$MEMORY" \
+        --disk "pool=$POOL,size=$DISK,format=qcow2,bus=virtio,boot.order=1" \
+        --disk "vol=$POOL/$vol,device=cdrom,boot.order=2" \
+        "${nets[@]}" \
+        --os-variant "$OS_VARIANT" \
+        --graphics none \
+        --video none \
+        --serial pty \
+        --import \
+        --noautoconsole >/dev/null || die "virt-install failed"
+
+    # The spec for pfsense.py: interfaces in NIC order
+    mkdir -p "$STATE_DIR"
+    spec=$TMP/pfsense.json
+    log=$STATE_DIR/$NAME-console.log
+    {
+        printf '{"vm": "%s", "hostname": "%s", "domain": "%s", "fs": "UFS", "log": "%s",\n' \
+            "$NAME" "${FQDN%%.*}" "$( [[ $FQDN == *.* ]] && echo "${FQDN#*.}" || echo "$LAB_DOMAIN")" "$log"
+        printf ' "version": "%s", "password": %s,\n "nics": [' "$PFSENSE_VERSION" \
+            "$(python3 -c 'import json,sys; print(json.dumps(sys.argv[1]))' "$PFSENSE_PASSWORD")"
+        for nic in "${NICS[@]}"; do
+            ((n)) && printf ','
+            printf '\n  {"descr": "%s", "ip": "%s", "gw": "%s", "dhcp": "%s"}' \
+                "$(nic_opt "$nic" descr)" "$(nic_opt "$nic" ip)" "$(nic_opt "$nic" gw)" "$(nic_opt "$nic" dhcp)"
+            n=$((n + 1))
+        done
+        printf ']}\n'
+    } > "$spec"
+
+    info "installing over the serial console (5-15 minutes); log: $log"
+    : > "$log"
+    if ! python3 -B "$LIBDIR/pfsense.py" install "$spec"; then
+        die "the pfSense install failed; see $log and 'virsh console $NAME' (delete with: rmvm $NAME)"
+    fi
+    cdrom=$(virsh domblklist "$NAME" --details | awk '$2 == "cdrom" {print $3; exit}')
+    [[ -n $cdrom ]] && virsh -q change-media "$NAME" "$cdrom" --eject --live --config >/dev/null 2>&1 || true
+
+    info "pfSense $NAME is up: admin / PFSENSE_PASSWORD (GUI, SSH and console: virsh console $NAME)"
+    n=0
+    for nic in "${NICS[@]}"; do
+        ip=$(nic_opt "$nic" ip)
+        printf '  %-5s %-12s %-20s %s\n' "$( ((n == 0)) && echo WAN || { ((n == 1)) && echo LAN || echo "OPT$((n - 1))"; })" \
+            "${nic%%,*}" "${ip:-none}" "$(nic_opt "$nic" descr)"
+        ((n == 1)) && lanip=${ip%%/*}
+        n=$((n + 1))
+    done
+    [[ -n $lanip && $lanip != dhcp ]] && echo "  GUI: https://$lanip/ (from the LAN side)"
+    return 0
+}
+
+if [[ $DISTRO == esxi ]]; then
+    create_esxi
+    exit 0
+fi
+if [[ $DISTRO == pfsense ]]; then
+    create_pfsense
+    exit 0
+fi
+
+EXTRA_ARGS="console=ttyS0,115200n8"
+INSTALL_ARGS=()
+SEED_VOL=""
+
+if [[ $ANSWER != none ]]; then
+    [[ -r $ANSWER ]] || die "template not found: $ANSWER (use -k FILE, or -k none for an interactive install)"
+    if [[ -z $VM_FULLNAME ]]; then
+        VM_FULLNAME=$( (getent passwd "$VM_USER" || true) | cut -d: -f5 | cut -d, -f1)
+        VM_FULLNAME=${VM_FULLNAME:-$VM_USER}
+    fi
+    [[ -n $VM_PASSWORD_HASH ]] || VM_PASSWORD_HASH=$(ask_hash "Password for $VM_USER in the guest")
+    if [[ $DISTRO == rhel && -z $VM_ROOT_PASSWORD_HASH ]] && grep -q '@ROOT_PASSWORD_HASH@' "$ANSWER"; then
+        VM_ROOT_PASSWORD_HASH=$(ask_hash "Root password in the guest")
+    fi
+
+    if [[ $DISTRO == rhel ]]; then
+        render "$ANSWER" "$TMP/ks.cfg"
+        # A template without @HOSTNAME@ still gets the right hostname
+        if ! grep -q '@HOSTNAME@' "$ANSWER"; then
+            sed -Ei 's/[[:space:]]+--hostname(=|[[:space:]]+)[^[:space:]]+//' "$TMP/ks.cfg"
+            printf '\n# added by mkvm\nnetwork --hostname=%s\n' "$FQDN" >> "$TMP/ks.cfg"
+        fi
+        INSTALL_ARGS+=(--initrd-inject="$TMP/ks.cfg")
+        EXTRA_ARGS+=" inst.ks=file:/ks.cfg"
+    elif [[ $DISTRO == kali ]]; then
+        # The Debian installer reads /preseed.cfg from its initrd by itself
+        render "$ANSWER" "$TMP/preseed.cfg"
+        INSTALL_ARGS+=(--initrd-inject="$TMP/preseed.cfg")
+        # net.ifnames=0: Kali names the NIC eth0 once installed, so the installer must too
+        EXTRA_ARGS+=" auto=true priority=critical net.ifnames=0"
+    else
+        render "$ANSWER" "$TMP/user-data"
+        grep -q '@HOSTNAME@' "$ANSWER" \
+            || sed -Ei "s/^([[:space:]]*hostname:).*/\1 $FQDN/" "$TMP/user-data"
+        printf 'instance-id: %s\nlocal-hostname: %s\n' "$NAME" "$FQDN" > "$TMP/meta-data"
+        command -v xorriso >/dev/null || die "xorriso is needed for Ubuntu installs: sudo apt install xorriso"
+        xorriso -as mkisofs -quiet -V cidata -J -r -o "$TMP/seed.iso" \
+            "$TMP/user-data" "$TMP/meta-data" 2>/dev/null
+        # Upload the seed into the storage pool so QEMU can read it
+        SEED_VOL="$NAME-seed.iso"
+        virsh -q vol-delete --pool "$POOL" "$SEED_VOL" &>/dev/null || true
+        virsh -q vol-create-as "$POOL" "$SEED_VOL" "$(stat -c %s "$TMP/seed.iso")" --format raw >/dev/null
+        virsh -q vol-upload --pool "$POOL" "$SEED_VOL" "$TMP/seed.iso"
+        INSTALL_ARGS+=(--disk "vol=$POOL/$SEED_VOL,device=cdrom")
+        EXTRA_ARGS+=" autoinstall"
+    fi
+fi
+
+if [[ $DISTRO == ubuntu ]]; then
+    LOCATION="$ISO,kernel=casper/vmlinuz,initrd=casper/initrd"
+elif [[ $DISTRO == kali ]]; then
+    LOCATION="$ISO,kernel=install.amd/vmlinuz,initrd=install.amd/initrd.gz"
+else
+    LOCATION="$ISO"
+fi
+
+# ---- Go -----------------------------------------------------------------------
+# A fixed address and DNS name (FQDN, short name) in each libvirt network that hands
+# out addresses: ip= from -N, or the next free one. rmvm removes them again.
+NETS=() RESERVED=()
+for nic in "${NICS[@]}"; do
+    spec=$(nic_net "$nic") net=$(net_name "$(nic_net "$nic")") ip=$(nic_opt "$nic" ip)
+    if [[ -n $net && $ip != dhcp && -n $(net_attr "$net" '//ip/dhcp/range/@start') ]]; then
+        mac=$(nic_opt "$nic" mac); mac=${mac:-$(net_name_mac "$NAME" "$net")}
+        ip=${ip%/*}; ip=${ip:-$(net_pick_ip "$net")}
+        net_reserve "$net" "$NAME" "$FQDN" "$mac" "$ip"
+        RESERVED+=("$net")
+        info "address $ip in network $net"
+        [[ $spec == *mac=* ]] || spec+=",mac=$mac"
+    fi
+    NETS+=(--network "$spec,model=virtio")
+done
+unreserve() { local n; for n in "${RESERVED[@]}"; do net_unreserve "$n" "$NAME" >/dev/null; done; }
+[[ -n $KEEP_DVD ]] && INSTALL_ARGS+=(--disk "path=$ISO,device=cdrom,readonly=on")
+info "creating '$NAME' ($FQDN): $ISO_BASE as $OS_VARIANT, ${VCPUS} vCPU, ${MEMORY} MiB, ${DISK} GiB"
+[[ $ANSWER != none ]] && info "template $(basename "$ANSWER"), user $VM_USER"
+if [[ ${#NOAUTOCONSOLE[@]} -eq 0 ]]; then
+    info "detach from the console with Ctrl+]"
+else
+    info "installing without a console (watch it with: virsh console $NAME)"
+fi
+
+virt-install \
+    --name "$NAME" \
+    --vcpus "$VCPUS" \
+    --memory "$MEMORY" \
+    --location "$LOCATION" \
+    --disk "pool=$POOL,size=$DISK,format=qcow2,bus=virtio" \
+    "${NETS[@]}" \
+    --os-variant "$OS_VARIANT" \
+    --nographics \
+    "${INSTALL_ARGS[@]}" \
+    --extra-args "$EXTRA_ARGS" \
+    "${NOAUTOCONSOLE[@]}" || { unreserve; die "virt-install failed"; }
+
+if [[ -n $SEED_VOL && ${#NOAUTOCONSOLE[@]} -gt 0 ]]; then
+    # -a waited for the install: the seed ISO isn't needed any more
+    dev=$(virsh domblklist "$NAME" | awk -v v="$SEED_VOL" '$0 ~ v {print $1}')
+    [[ -n $dev ]] && virsh -q detach-disk "$NAME" "$dev" --config >/dev/null 2>&1 || true
+    virsh -q vol-delete --pool "$POOL" "$SEED_VOL" >/dev/null 2>&1 || true
+elif [[ -n $SEED_VOL ]]; then
+    info "when the install is done, remove the seed ISO with:"
+    echo "  virsh detach-disk $NAME \$(virsh domblklist $NAME | awk '/$SEED_VOL/{print \$1}') --config && virsh vol-delete --pool $POOL $SEED_VOL"
+fi
+
+# Data disks (-e): added after the install, so the installer only ever sees the system disk
+letters=(b c d e f g h i j k l m n o p)
+for i in "${!EXTRA_DISKS[@]}"; do
+    vol="$NAME-data$((i + 1)).qcow2" dev="vd${letters[i]}"
+    virsh -q vol-info --pool "$POOL" "$vol" &>/dev/null \
+        || virsh -q vol-create-as "$POOL" "$vol" "${EXTRA_DISKS[i]}G" --format qcow2 >/dev/null
+    path=$(virsh vol-path --pool "$POOL" "$vol")
+    # -a: the install is done and the VM runs; else it may still be installing
+    how=--config when=" (from the next power-on)"
+    [[ ${#NOAUTOCONSOLE[@]} -gt 0 ]] && how=--persistent when=""
+    virsh domblklist "$NAME" | grep -q "$vol" \
+        || virsh -q attach-disk "$NAME" "$path" "$dev" --driver qemu --subdriver qcow2 --targetbus virtio $how >/dev/null \
+        || die "couldn't attach $vol as $dev"
+    info "data disk $dev: ${EXTRA_DISKS[i]} GiB$when"
+done

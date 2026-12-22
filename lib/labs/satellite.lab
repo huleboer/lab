@@ -1,0 +1,80 @@
+# satellite.lab - systems management as in Red Hat Satellite, with two client hosts.
+#   SAT_PRODUCT=foreman (default): Foreman + Katello, the upstream of Satellite, from
+#     yum.theforeman.org on RHEL 9; RHEL packages from the DVD, no subscription needed.
+#   SAT_PRODUCT=satellite: Red Hat Satellite; needs a Red Hat account with a Satellite
+#     subscription: RHSM_ORG + RHSM_ACTIVATION_KEY (or RHSM_USER + RHSM_PASSWORD) in
+#     ~/etc/mkvm.local.conf. Satellite 6.17 and later run on RHEL 9 only; for RHEL 8
+#     use SAT_ISO=rhel-8 SAT_VERSION=6.16.
+source "$LAB_DIR/include/rhel.sh"
+SAT_PRODUCT=${SAT_PRODUCT:-foreman}
+SAT_ISO=${SAT_ISO:-rhel-9}
+SAT_VERSION=${SAT_VERSION:-6.18}            # satellite
+FOREMAN_VERSION=${FOREMAN_VERSION:-5.0}     # foreman (and Katello)
+OPENVOX_MAJOR=${OPENVOX_MAJOR:-8}           # foreman: OpenVox (Puppet) for the installer
+LAB_PREFIX=sat
+N=${SAT_NET:-10.85.0}
+SAT_ORG=${SAT_ORG:-Lab}
+SAT_LOCATION=${SAT_LOCATION:-Home}
+# Installer size profile: 'development' (1 core, 6 GB) is enough for a lab; 'default'
+# needs SAT_MEMORY=20480 and SAT_CPUS=4 or more
+SAT_TUNING=${SAT_TUNING:-development}
+case $SAT_PRODUCT in
+    foreman)   PRODUCT="Foreman $FOREMAN_VERSION + Katello" ;;
+    satellite) PRODUCT="Red Hat Satellite $SAT_VERSION" ;;
+    *)         die "satellite.lab: SAT_PRODUCT must be foreman or satellite, not '$SAT_PRODUCT'" ;;
+esac
+LAB_DESC="$PRODUCT on RHEL ${SAT_ISO#rhel-} + RHEL 8 and 9 clients"
+if [[ $SAT_PRODUCT == satellite ]]; then LAB_DESC+=" (needs a subscription)"; fi
+
+if [[ $SAT_PRODUCT == satellite ]]; then
+    lab_step check "Red Hat registration settings"
+    check() {
+        [[ -n ${RHSM_ORG:-} && -n ${RHSM_ACTIVATION_KEY:-} ]] || [[ -n ${RHSM_USER:-} && -n ${RHSM_PASSWORD:-} ]] \
+            || die "Satellite needs Red Hat's repos: set RHSM_ORG and RHSM_ACTIVATION_KEY (or RHSM_USER and RHSM_PASSWORD) in ~/etc/mkvm.local.conf, or use SAT_PRODUCT=foreman"
+    }
+fi
+lab_net lan nat $N.0/24 dhcp=$N.100-$N.199
+lab_password SAT_PASSWORD "$PRODUCT admin password"
+# Foreman uses the RHEL DVD as its repo (-D) unless RHSM_* is set.
+lab_vm sat1    "$SAT_ISO" -D -c "${SAT_CPUS:-2}" -m "${SAT_MEMORY:-8192}" -d "${SAT_DISK:-60}" -N "lan,ip=$N.10/24"
+lab_vm client8 rhel-8 -D -c 1 -m 1536 -d 12 -N "lan,ip=$N.21/24"
+lab_vm client9 rhel-9 -D -c 1 -m 1536 -d 12 -N "lan,ip=$N.22/24"
+
+lab_step repos "package repos"
+repos() {
+    if [[ $SAT_PRODUCT == satellite ]]; then rhel_repos sat1 NEED_RHSM=1; else rhel_repos sat1; fi
+    lab_scripts "client8 client9" rhel-repos.sh     # registering them to sat1 is the exercise
+}
+lab_step server "$PRODUCT"
+server() {
+    if [[ $SAT_PRODUCT == satellite ]]; then
+        lab_script sat1 satellite.sh SAT_VERSION SAT_ORG SAT_LOCATION SAT_PASSWORD SAT_TUNING
+    else
+        lab_script sat1 foreman.sh FOREMAN_VERSION OPENVOX_MAJOR SAT_ORG SAT_LOCATION SAT_PASSWORD SAT_TUNING
+    fi
+}
+
+if [[ $SAT_PRODUCT == satellite ]]; then
+    FIRST="First: export a subscription manifest for '$SAT_ORG' from the Red Hat Hybrid Cloud Console
+and upload it (Content > Subscriptions), then enable and sync repos (on-demand downloads)."
+    TOOLS="a Capsule server, hammer CLI, backups (satellite-maintain backup)"
+else
+    FIRST="Foreman has no Red Hat content: make products and repos yourself (e.g. AlmaLinux or
+Rocky BaseOS/AppStream, or Red Hat's after importing a manifest), download policy On Demand.
+What you learn carries over to Satellite; Satellite's own names: Capsule = Smart Proxy."
+    TOOLS="a Smart Proxy with content, hammer CLI, backups (foreman-maintain backup)"
+fi
+lab_info <<X
+$PRODUCT lab: network $N.0/24 (SAT_PRODUCT=foreman or satellite)
+  sat1.$LAB_VM_DOMAIN     $N.10  $PRODUCT: https://sat1.$LAB_VM_DOMAIN/ (admin / SAT_PASSWORD)
+                                    organization '$SAT_ORG', location '$SAT_LOCATION'
+  client8.$LAB_VM_DOMAIN  $N.21  RHEL 8, DVD repos, not registered
+  client9.$LAB_VM_DOMAIN  $N.22  RHEL 9, DVD repos, not registered
+For the web UI from this host, add to /etc/hosts:  $N.10 sat1.$LAB_VM_DOMAIN
+
+$FIRST
+Exercises (RH403 / EX403): products and repos, sync plans, lifecycle environments,
+  content views (filters, composite), activation keys, register client8/client9 (global
+  registration), errata and remote execution, host groups, Ansible roles, provisioning,
+  $TOOLS.
+X

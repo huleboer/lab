@@ -1,0 +1,75 @@
+# pfsense.lab - pfSense practice lab for the Netgate pfSense Fundamentals and Practical
+# Application certification: HA pair with two WANs at site A, single firewall at site B,
+# a client on each LAN. Topics: firewall/NAT, services, multi-WAN, HA (CARP, pfsync,
+# XMLRPC), site-to-site and remote-access VPN (IPsec, OpenVPN, WireGuard), shaping.
+#
+# The firewalls are installed and addressed, nothing more: HA, VPNs, multi-WAN etc. are
+# the exercises (see 'mklab info pfsense').
+# Addresses: PFLAB_NET (default 10.81) in ~/etc/mkvm.local.conf if 10.81.x is taken.
+
+LAB_DESC="pfSense certification practice: HA pair + 2 WANs, second site, VPN between them"
+LAB_PREFIX=pf
+N=${PFLAB_NET:-10.81}
+CLIENT=${PFLAB_CLIENT_ISO:-rhel-10}
+
+# "Internet": the host routes (NATs) these to the real Internet; it is .1 on both
+lab_net isp1 nat      $N.1.0/24  dhcp=$N.1.100-$N.1.199
+lab_net isp2 nat      $N.2.0/24  dhcp=$N.2.100-$N.2.199
+# Inside: this host is .250 on the LANs, to reach the web GUIs
+lab_net alan isolated $N.10.0/24 host=$N.10.250
+lab_net sync isolated $N.99.0/24
+lab_net blan isolated $N.20.0/24 host=$N.20.250
+
+# NIC order = pfSense interfaces: WAN, LAN, OPT1, OPT2
+lab_vm fw-a1 pfsense \
+    -N "isp1,ip=$N.1.11/24,gw=$N.1.1,descr=WAN" \
+    -N "alan,ip=$N.10.2/24,dhcp=$N.10.100-$N.10.199,descr=LAN" \
+    -N "sync,ip=$N.99.1/24,descr=SYNC" \
+    -N "isp2,ip=$N.2.11/24,gw=$N.2.1,descr=WAN2"
+lab_vm fw-a2 pfsense \
+    -N "isp1,ip=$N.1.12/24,gw=$N.1.1,descr=WAN" \
+    -N "alan,ip=$N.10.3/24,descr=LAN" \
+    -N "sync,ip=$N.99.2/24,descr=SYNC" \
+    -N "isp2,ip=$N.2.12/24,gw=$N.2.1,descr=WAN2"
+lab_vm fw-b1 pfsense \
+    -N "isp1,ip=$N.1.21/24,gw=$N.1.1,descr=WAN" \
+    -N "blan,ip=$N.20.1/24,dhcp=$N.20.100-$N.20.199,descr=LAN"
+lab_wait
+# Clients get DHCP (and Internet) from the firewalls, so they come after them
+lab_vm client-a "$CLIENT" -c 1 -m 2048 -d 12 -N alan
+lab_vm client-b "$CLIENT" -c 1 -m 2048 -d 12 -N blan
+
+lab_info <<EOF
+pfSense lab (pfSense CE; the certification is for Plus, the GUI and features are the same)
+
+            Internet (through this host)
+                |                        |
+      isp1 $N.1.0/24 (host .1)    isp2 $N.2.0/24 (host .1)
+       |         |          |            |         |
+     WAN .11   WAN .12   WAN .21     WAN2 .11  WAN2 .12
+   [pf-fw-a1] [pf-fw-a2] [pf-fw-b1]  (a1, a2)
+     LAN .2    LAN .3     LAN .1
+     SYNC .1   SYNC .2      |
+       |   sync $N.99.0/24  |
+     alan $N.10.0/24      blan $N.20.0/24
+   (host .250, DHCP        (host .250, DHCP
+    from fw-a1)             from fw-b1)
+   [pf-client-a]           [pf-client-b]
+
+Logins: admin / PFSENSE_PASSWORD on the firewalls (web GUI, SSH, 'virsh console pf-fw-a1');
+        your user on the clients (ssh from the host, or 'virsh console pf-client-a').
+GUIs from this host: https://$N.10.2 (fw-a1)  https://$N.10.3 (fw-a2)  https://$N.20.1 (fw-b1)
+
+Exercises (the addresses are free for them):
+  First:     SYNC and WAN2 (OPT interfaces) block everything until you add rules:
+             pass rule on SYNC on both a1 and a2 (needed for pfsync and XMLRPC)
+  HA:        CARP VIPs WAN $N.1.10, LAN $N.10.1, WAN2 $N.2.10; pfsync + XMLRPC sync over
+             SYNC to $N.99.2; then point LAN DHCP (gateway, DNS) at $N.10.1 and outbound NAT at the VIPs
+  Multi-WAN: gateway group WAN + WAN2 (failover, load balancing, policy routing)
+  VPN:       site A ($N.10.0/24, via the WAN VIP) <-> site B ($N.20.0/24) with IPsec, then
+             OpenVPN and WireGuard; remote access to site A from this host (it is $N.1.1 on isp1)
+  Firewall/NAT/services: port forward to a client, 1:1 NAT, aliases, DNS resolver, DHCP
+             static mappings, traffic shaper and limiters, logs and monitoring
+Test from the clients: ping/ssh across the VPN, curl out through the WANs.
+WAN blocks private networks by default; this lab turns that off, as isp1/isp2 are private.
+EOF

@@ -1,0 +1,80 @@
+# artifactory.lab - JFrog certifications (Artifactory Associate, Security Associate,
+# Artifactory HA & DR): JFrog Artifactory from JFrog's apt repos, with the JFrog CLI.
+# Without licences it is Artifactory OSS on one node. JFROG_LICENSE_FILE (in
+# ~/etc/mkvm.local.conf; a trial will do): Artifactory Pro. ARTIFACTORY_HA=1 (needs an
+# Enterprise licence per node, one after another in that file): two nodes behind an
+# nginx load balancer, PostgreSQL and an NFS filestore on db1, and a third node, dr1,
+# as the DR site (replication / federation target).
+# Xray, Curation and Advanced Security (the Security Associate exam) are not
+# installed: use a JFrog cloud trial for those.
+ARTIFACTORY_HA=${ARTIFACTORY_HA:-}
+LAB_DESC="JFrog Artifactory (OSS, or Pro/HA with licences) + JFrog CLI"
+[[ -n $ARTIFACTORY_HA ]] && LAB_DESC="JFrog Artifactory HA: 2 nodes, LB, PostgreSQL, NFS, DR node"
+# (Artifactory 7.1xx runs on PostgreSQL only: every node or cluster has one)
+LAB_PREFIX=jfrog
+N=${ARTIFACTORY_NET:-10.71.0}
+ARTIFACTORY_ISO=${ARTIFACTORY_ISO:-live-server}
+ARTIFACTORY_VERSION=${ARTIFACTORY_VERSION:-7.161.26}
+ARTIFACTORY_APT_SUITE=${ARTIFACTORY_APT_SUITE:-noble}
+ARTIFACTORY_PG_MAJOR=${ARTIFACTORY_PG_MAJOR:-17}
+JFROG_LICENSE_FILE=${JFROG_LICENSE_FILE:-}
+ARTIFACTORY_EDITION=oss
+[[ -n $JFROG_LICENSE_FILE || -n $ARTIFACTORY_HA ]] && ARTIFACTORY_EDITION=pro
+
+lab_net lan nat $N.0/24 dhcp=$N.100-$N.199
+lab_vm art1 "$ARTIFACTORY_ISO" -c 2 -m 6144 -d 40 -N "lan,ip=$N.11/24"
+if [[ -n $ARTIFACTORY_HA ]]; then
+    lab_vm db1  "$ARTIFACTORY_ISO" -c 2 -m 2048 -d 40 -N "lan,ip=$N.10/24"
+    lab_vm art2 "$ARTIFACTORY_ISO" -c 2 -m 4096 -d 30 -N "lan,ip=$N.12/24"
+    lab_vm dr1  "$ARTIFACTORY_ISO" -c 2 -m 6144 -d 40 -N "lan,ip=$N.21/24"
+fi
+
+lab_step artifactory "Artifactory"
+artifactory() {
+    local v=(EDITION="$ARTIFACTORY_EDITION" VERSION="$ARTIFACTORY_VERSION" APT_SUITE="$ARTIFACTORY_APT_SUITE")
+    local lic=0 vm d=$LAB_VM_DOMAIN
+    if [[ -n $JFROG_LICENSE_FILE ]]; then
+        for vm in art1 ${ARTIFACTORY_HA:+art2 dr1}; do lab_copy $vm "$JFROG_LICENSE_FILE" /root/jfrog.lic; done
+        lic=1
+    fi
+    local MASTER_KEY JOIN_KEY DB_PASSWORD
+    if [[ -z $ARTIFACTORY_HA ]]; then      # PostgreSQL on the node itself
+        jfrog_secrets art1
+        lab_script art1 artifactory.sh ROLE=db PG_MAJOR="$ARTIFACTORY_PG_MAJOR" DB_PASSWORD
+        lab_script art1 artifactory.sh ROLE=node "${v[@]}" LICENSES=$lic DB_PASSWORD
+        return
+    fi
+    jfrog_secrets db1
+    lab_script db1 artifactory.sh ROLE=db PG_MAJOR="$ARTIFACTORY_PG_MAJOR" DB_PASSWORD NODES="art1.$d art2.$d"
+    v+=(LICENSES=$lic)
+    lab_script art1 artifactory.sh ROLE=node "${v[@]}" HA=1 DB_HOST="db1.$d" DB_PASSWORD MASTER_KEY JOIN_KEY
+    lab_script art2 artifactory.sh ROLE=node "${v[@]}" HA=1 DB_HOST="db1.$d" DB_PASSWORD MASTER_KEY JOIN_KEY
+    jfrog_secrets dr1
+    lab_script dr1 artifactory.sh ROLE=db PG_MAJOR="$ARTIFACTORY_PG_MAJOR" DB_PASSWORD
+    lab_script dr1 artifactory.sh ROLE=node "${v[@]}" DB_PASSWORD
+}
+# The keys and the database password: made once, kept on the VM (jfrog_secrets VM)
+jfrog_secrets() {
+    lab_ssh "$1" 'f=/root/jfrog-secrets.env; [[ -s $f ]] || { printf "MASTER_KEY=%s\nJOIN_KEY=%s\nDB_PASSWORD=%s\n" $(openssl rand -hex 32) $(openssl rand -hex 32) $(openssl rand -hex 12) > $f; chmod 600 $f; }'
+    eval "$(lab_ssh "$1" cat /root/jfrog-secrets.env)"
+}
+
+lab_info <<X
+JFrog lab: Ubuntu, Artifactory $ARTIFACTORY_EDITION $ARTIFACTORY_VERSION, network $N.0/24
+  art1.$LAB_VM_DOMAIN  $N.11  Artifactory http://art1.$LAB_VM_DOMAIN:8082/ (admin/password at
+                      first login), JFrog CLI 'jf' (jf c add, jf rt ping), PostgreSQL
+                      $ARTIFACTORY_PG_MAJOR on the node (with HA: on db1)
+  ARTIFACTORY_HA=1 also:
+  db1.$LAB_VM_DOMAIN   $N.10  load balancer http://db1.$LAB_VM_DOMAIN/ (nginx), PostgreSQL
+                      $ARTIFACTORY_PG_MAJOR, the shared filestore /srv/filestore (NFS)
+  art2.$LAB_VM_DOMAIN  $N.12  second cluster node
+  dr1.$LAB_VM_DOMAIN   $N.21  a separate Artifactory: the DR site
+  Licences: JFROG_LICENSE_FILE (Pro; for HA one Enterprise licence per node).
+
+Exercises: local, remote and virtual repositories (Maven, npm, PyPI, Docker, Helm,
+  Generic), resolving and deploying with jf (jf mvn/npm/docker, jf rt upload/download,
+  file specs), build info and promotion, properties and AQL, users, groups, permission
+  targets and access tokens, cleanup policies, system backups. HA & DR: node health
+  (api/system/ping, api/system/status), take a node out of the load balancer, push and
+  pull replication or Federated repositories to dr1, restore from a backup, upgrades.
+X
