@@ -42,7 +42,8 @@ rest up. When a command fails, `claude --help`, `copilot help`, `agy --help` win
 | 22 | [Certifications](22-certifications.md) | pick one that says something about use | ½ h |
 
 **[Still to try](still-to-try.md)** is a checklist of what was not tested when the course was written (everything that needs
-a login or a GPU: the cloud tools, VS Code, Gmail, Outlook), and of the certifications to look into.
+a login or a GPU: the cloud tools, VS Code, Gmail, Outlook), of cloud topics that are
+missing and the access needed to write them, and of the certifications to look into.
 
 In a hurry: 1, 2, 4, 6, 8, 14 and 15 are the core. No programming: 1, 2, 3, 8, 13, 18 and 19.
 

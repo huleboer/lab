@@ -59,6 +59,43 @@ Tick them off as you go. When something is different, correct the module: that i
 - [ ] GitHub: an issue to Copilot's cloud agent, and the automatic review; GitLab Duo ([module 16](16-sdlc.md))
 - [ ] a song, a picture and a short video ([module 19](19-music-images-video.md))
 
+## Not in the course yet: the cloud side
+
+The course covers the cloud tools you *use* (chat, CLI, editor, office). It leaves out, or only mentions, the cloud
+platforms you *build on* and *administer*. To be written when there is an account to test with. The names below are from
+general knowledge and were not looked up; they change often.
+
+| Missing | What a module would cover | Access needed |
+|---|---|---|
+| ☐ **The model APIs**: Claude, OpenAI, Gemini | a first call, tools, structured output, streaming, caching, batches, cost per call. Now only mentioned as a way to pay | an API key for each, with a spending limit |
+| ☐ **Agent SDKs** and agents hosted by the vendor | your own agent in code, where it runs, what it costs. The course has only CrewAI | the same keys |
+| ☐ **Google Cloud**: AI Studio, Vertex AI | models, agents, search in your own documents, access rights, logs | a project of its own, with billing and a budget alert |
+| ☐ **Microsoft Azure**: Foundry | the same on Azure | a resource group of its own, in a test subscription |
+| ☐ **AWS**: Bedrock, SageMaker | the same on AWS; Claude through Bedrock | a separate account or a limited role, with a budget |
+| ☐ **Copilot Studio, Power Automate** | an agent without code, with company data. Now one line each | a Microsoft 365 *test* tenant with the licence |
+| ☐ **Administering Microsoft 365 Copilot** | who gets it, what it can find, sharing, logging, data protection | administrator in the same test tenant |
+| ☐ **Administering Gemini in Workspace** | switches per group, data regions, logs | administrator in a Workspace test domain |
+| ☐ **Agents in the vendor's cloud**: Claude Code on the web, Codex cloud, Copilot's cloud agent, Jules | start, follow and review a job; secrets and network. Now only mentioned | the plan, and a test repository on GitHub |
+| ☐ **GitLab Duo** in practice | a flow from issue to merge request. Now only described | a GitLab.com test group with Duo |
+| ☐ **Rented GPUs**, Colab and Kaggle | run a large model for an hour, measure it, and delete it again | an account with prepaid credit |
+| ☐ **Hugging Face's hosted models** | call a model without running it yourself | a token with few rights |
+| ☐ **Quality and operations**: evaluation, tracing, cost control | how you know that a new model or prompt is better | one of the API keys |
+
+### Giving an agent access, on the day
+
+Never paste a password or a key into the chat, and never put one in this repository: it is public. Instead:
+
+1. **Log in yourself**, on the lab VM: `claude`, `codex login --device-auth`, `copilot login`, `agy`, `gh auth login`, and
+   for the clouds `gcloud auth login`, `az login --use-device-code`, `aws configure sso` (the last three must be installed first).
+   The agent then uses the session, and never sees the password.
+2. **API keys**: make a new one for this only, and put it in a file on the VM with an editor, `~/.config/ai-course.env`, `chmod 600`.
+   Tell the agent the file's *name*, and that it must load it without printing it.
+3. **Make it small**: a test project or test tenant, never the company's or your private mail; as few rights as possible.
+4. **Set the limit first**. A budget *alert* in the big clouds only warns. It doesn't stop anything. Prepaid credit does.
+5. **Afterwards**: delete the resources, revoke the keys, log out.
+
+Start with one API key and the GitHub test repository: cheapest, and they open the most rows.
+
 ## Needs hardware
 
 ([module 10](10-hardware.md); the graphics card speeds there are other people's measurements)
