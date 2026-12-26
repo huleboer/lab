@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Lab shop</title>
+<style>body{font:16px sans-serif;max-width:30em;margin:3em auto}label{display:block;margin:.8em 0}</style>
+<h1>Lab shop</h1>
+<form id="order">
+  <label>Name <input id="name" required></label>
+  <label>Disks (100 each) <input id="count" type="number" min="1" value="1"></label>
+  <label><input id="express" type="checkbox"> Express delivery (+50)</label>
+  <button>Order</button>
+</form>
+<p id="result" role="status"></p>
+<script>
+  document.getElementById('order').addEventListener('submit', e => {
+    e.preventDefault();
+    const count = document.getElementById('count').value;
+    const express = document.getElementById('express').checked;
+    // 10% off from 10 disks
+    const goods = count > 10 ? count * 100 * 0.9 : count * 100;
+    const total = goods + (express ? 50 : 0);
+    document.getElementById('result').textContent =
+      `Thank you, ${document.getElementById('name').value}! Total: ${total}`;
+  });
+</script>
+</html>

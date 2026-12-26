@@ -1,0 +1,73 @@
+# 21. Capstone and cheat sheet
+
+## Capstone: one thing, all the way
+
+Make something small that you will really use, with everything you have learnt. Suggestions: a status page for your
+lab; a tool that checks backups, certificates or disk space and explains what it finds; a triage of your own mail or
+tickets. About four hours. In `~/ai-course/capstone` on the VM.
+
+| # | Step | Module | Leaves behind |
+|---|---|---|---|
+| 1 | Be interviewed, and write the specification | 1, 14 | `SPEC.md` |
+| 2 | Vibe a prototype in Canvas, Artifacts or Sites. Learn from it. Throw it away | 3, 14 | what you changed in `SPEC.md` |
+| 3 | `AGENTS.md`: how to test, what is forbidden | 6 | `AGENTS.md` |
+| 4 | Plan mode. Correct the plan | 5 | `PLAN.md` |
+| 5 | Build in steps, tests first, a commit per step, in a sandbox | 4, 8 | code, `tests/`, git history |
+| 6 | A skill for something you do again and again | 6 | `.agents/skills/<name>/SKILL.md` |
+| 7 | A hook that stops a mistake you fear | 6 | `.claude/settings.json` or similar |
+| 8 | Review by *another* model in a new session. Fix what is real | 7, 15 | `REVIEW.md` |
+| 9 | One part that uses a model itself, local or by API, with a limit | 9, 12 | |
+| 10 | Let it run on a schedule, with a message when it fails | 13 | |
+| 11 | One page: what it does, which data, what can go wrong, how it is stopped | 17 | `README.md` |
+
+You are done when a colleague can use it from the README, and you can answer: *what does it cost per month, what happens
+when the model is wrong, and which part of the code do you not understand?*
+
+Then go through the [checklist](README.md#do-you-know-ai-now-a-checklist).
+
+## Other tools you will meet
+
+You now know the pattern, so a new tool takes an hour. Ask it: which model, which harness, what may it do without asking,
+where are its files, what does it cost, where does my data go?
+
+| | What | Like |
+|---|---|---|
+| **Cursor**, **Windsurf** | editors built on VS Code, with agents | module 5 |
+| **JetBrains AI**, Junie | the same in IntelliJ, PyCharm | module 5 |
+| **OpenCode**, **Aider**, **Goose** | open-source agents, any model, also local | module 4 |
+| **NotebookLM** (Gemini Notebook) | answers *from your sources*, with references; audio overviews | module 3 |
+| **Perplexity** | search with sources | module 3 |
+| **Microsoft 365 Copilot** | in Word, Excel, Outlook, Teams | module 3 |
+| **Mistral** (Le Chat, Vibe) | European supplier; open models as well | modules 3, 4, 9 |
+| **Lovable, Bolt, v0, Replit** | apps from a description | module 14 |
+| **LM Studio**, **Jan** | local models with a window | module 9 |
+| **ComfyUI** | images on your own GPU | module 10 |
+| **OpenRouter**, **LiteLLM** | one API in front of many models | module 2 |
+
+## Cheat sheet
+
+**A request**: goal · context · limits · done means. **A job**: explore → plan → build → check → commit → `/clear`.
+
+| I want to … | Do |
+|---|---|
+| change something in several files | plan mode first |
+| have it remember a rule | `AGENTS.md` |
+| have it *never* do something | hook, deny rule, or take away the access |
+| have it do a task the same way each time | a skill |
+| give it a new system | a command-line tool if there is one, otherwise MCP |
+| let it work alone | sandbox or VM, tests, a cap |
+| have it checked | new session, another model, "find what is wrong" |
+| use less | shorter sessions, smaller model, fewer MCP servers |
+| have it out of the cloud | Ollama; 24 GB of VRAM for real agent work |
+| get out of a circle | stop, new session, ask for the cause |
+| have it run every day | a script the agent wrote, not the agent |
+
+**Never**: secrets in a prompt · "no brakes" on your own machine · merge what you don't understand · trust a link or a number
+you haven't opened.
+
+## Staying up to date
+
+Half an hour a month is enough: the release notes of the *two* tools you use
+([Claude Code](https://code.claude.com/docs/en/changelog), [Codex](https://learn.chatgpt.com/docs/changelog),
+[Copilot](https://github.blog/changelog/label/copilot/), [Antigravity](https://antigravity.google/changelog)), and one task you
+failed at last time, tried again. What didn't work in the spring often works in the autumn.

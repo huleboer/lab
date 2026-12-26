@@ -1,0 +1,75 @@
+# ai.lab - learn to use AI tools (docs/courses/ai/): one Ubuntu VM with the coding agents
+# (Claude Code, GitHub Copilot CLI, Codex CLI, Antigravity CLI), local models (Ollama, llama.cpp,
+# Open WebUI), n8n and CrewAI, and the course's exercise projects. The VM is also the
+# outer sandbox: let agents loose here, not on your own machine.
+# Nothing is logged in: use your own accounts, or only the local models (free).
+LAB_DESC="AI course: Claude Code, Copilot CLI, Codex, Antigravity, Ollama, llama.cpp, n8n, CrewAI"
+LAB_PREFIX=ai
+N=${AI_NET:-10.96.0}
+AI_ISO=${AI_ISO:-live-server}
+AI_VCPUS=${AI_VCPUS:-6}
+AI_MEMORY=${AI_MEMORY:-10240}                # MiB
+AI_DISK=${AI_DISK:-35}                      # GiB (thin); more for bigger models
+AI_MODELS=${AI_MODELS:-qwen3.5:2b qwen3.5:0.8b nomic-embed-text:latest}
+AI_CONTEXT=${AI_CONTEXT:-32768}              # tokens; coding agents need a lot, and it costs RAM
+CLAUDE_CHANNEL=${CLAUDE_CHANNEL:-stable}
+COPILOT_VERSION=${COPILOT_VERSION:-1.0.129}
+CODEX_VERSION=${CODEX_VERSION:-0.180.0}
+SRT_VERSION=${SRT_VERSION:-0.0.84}
+UV_VERSION=${UV_VERSION:-0.14.0}
+AI_NODE_MAJOR=${AI_NODE_MAJOR:-24}
+CREWAI_VERSION=${CREWAI_VERSION:-1.15.54}
+AI_TORCH_VERSION=${AI_TORCH_VERSION:-2.16.0}
+AI_ST_VERSION=${AI_ST_VERSION:-6.3.0}        # sentence-transformers
+AI_PLAYWRIGHT_VERSION=${AI_PLAYWRIGHT_VERSION:-1.66.1}
+AI_PLAYWRIGHT_MCP_VERSION=${AI_PLAYWRIGHT_MCP_VERSION:-0.0.88}
+# the -rocm image runs on the CPU just as well and is half the size (no CUDA libraries)
+AI_OLLAMA_IMAGE=${AI_OLLAMA_IMAGE:-docker.io/ollama/ollama:0.40.26-rocm}
+AI_OPENWEBUI_IMAGE=${AI_OPENWEBUI_IMAGE:-ghcr.io/open-webui/open-webui:v0.14.3-slim}
+N8N_IMAGE=${N8N_IMAGE:-docker.io/n8nio/n8n:3.7.6}
+LLAMACPP_IMAGE=${LLAMACPP_IMAGE:-ghcr.io/ggml-org/llama.cpp@sha256:0bdbfe8a95b3dfb83830697b688eaf14dbd2ca890eab3eb88626d7d42e28d1e9}
+AI_GGUF_URL=${AI_GGUF_URL:-https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/resolve/f6d5376be1edb4d416d56da11e5397a961aca8ae/Qwen3.5-2B-Q4_K_M.gguf}
+AI_GGUF_SHA256=${AI_GGUF_SHA256:-aaf42c8b7c3cab2bf3d69c355048d4a0ee9973d48f16c731c0520ee914699223}
+
+lab_net lan nat $N.0/24 dhcp=$N.100-$N.199
+lab_vm ai1 "$AI_ISO" -c "$AI_VCPUS" -m "$AI_MEMORY" -d "$AI_DISK" -N "lan,ip=$N.10/24"
+
+lab_step tools "coding agents and sandboxing tools"
+tools() {
+    lab_script ai1 ai-tools.sh NODE_MAJOR="$AI_NODE_MAJOR" UV_VERSION COPILOT_VERSION CODEX_VERSION SRT_VERSION \
+        PLAYWRIGHT_MCP_VERSION="$AI_PLAYWRIGHT_MCP_VERSION" CLAUDE_CHANNEL LAB_USER="$VM_USER"
+}
+lab_step models "local models (Ollama, Open WebUI)"
+models() {
+    lab_script ai1 ai-lab.sh OLLAMA_IMAGE="$AI_OLLAMA_IMAGE" OPENWEBUI_IMAGE="$AI_OPENWEBUI_IMAGE" \
+        OLLAMA_MODELS="$AI_MODELS" OLLAMA_CONTEXT_LENGTH="$AI_CONTEXT"
+}
+lab_step services "n8n and llama.cpp"
+services() {
+    lab_script ai1 ai-services.sh N8N_IMAGE LLAMACPP_IMAGE GGUF_URL="$AI_GGUF_URL" \
+        GGUF_SHA256="$AI_GGUF_SHA256" N8N_URL="http://$N.10:5678/" LAB_USER="$VM_USER"
+}
+lab_step course "exercise projects (CrewAI, PyTorch, Playwright)"
+course() {
+    lab_ready ai1
+    tar -C "$LAB_DIR/files/ai" -chf - . | lab_ssh ai1 'rm -rf /root/ai-course && mkdir /root/ai-course && tar -C /root/ai-course --no-same-owner -xf -'
+    lab_script ai1 ai-course.sh CREWAI_VERSION TORCH_VERSION="$AI_TORCH_VERSION" \
+        ST_VERSION="$AI_ST_VERSION" PLAYWRIGHT_VERSION="$AI_PLAYWRIGHT_VERSION" LAB_USER="$VM_USER"
+}
+
+lab_info <<X
+AI lab: ai1.$LAB_VM_DOMAIN ($N.10), Ubuntu, 'mklab ssh ai ai1'
+  Coding agents:  claude, copilot, codex, agy (log in with your own account, see the course)
+  Ollama API:     http://$N.10:11434   models: $AI_MODELS
+  Open WebUI:     http://$N.10:3000    (the first account made becomes its admin)
+  n8n:            http://$N.10:5678    (the first account made becomes its owner);
+                  its Ollama credential: base URL http://host.docker.internal:11434
+  llama.cpp:      off; on ai1 'docker compose -f /opt/ai-services/compose.yaml --profile
+                  llamacpp up -d llamacpp', then http://$N.10:8080
+  Exercises:      ~/ai-course/ (tasks, mcp, crew, ml, browser, n8n, sandbox, injection), git repos
+  VS Code:        on your own machine, with Remote-SSH to $VM_USER@$N.10
+
+Course: docs/courses/ai/README.md in the repo. Check your work:
+  mklab ssh ai ai1 'bash -s' < docs/courses/ai/verify.sh
+CPU only: a local 2B model is for learning how things work, not for real coding.
+X

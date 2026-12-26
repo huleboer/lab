@@ -129,6 +129,7 @@ mklab down pfsense
 | `elastic`   | Elasticsearch 3 nodes + a remote cluster, Kibana, Fleet Server, APM, an agent with Elastic Defend | 15 GiB (`ELASTIC_SMALL=1`: 8) |
 | `splunk`    | Splunk Enterprise (trial) + 2 Universal Forwarders, deployment server, optional BOTS v3 | 12 GiB |
 | `pentest`   | Kali (desktop over RDP), Samba AD with weak accounts, a vulnerable web/Linux box, a local LLM (Ollama, Open WebUI) | 15 GiB (`PENTEST_AI=0`: 9) |
+| `ai`        | the AI course: coding agents (Claude Code, Copilot CLI, Codex, Antigravity), Ollama, llama.cpp, Open WebUI, n8n, CrewAI, PyTorch | 10 GiB |
 | `oracle`    | Oracle AI Database 26ai Free on RHEL 9, JDK 21                        | 6 GiB   |
 | `rancher`   | Rancher on RKE2 (official RPMs) on RHEL 8: 3 servers + 3 agents       | 18 GiB, ~50 GiB disk |
 | `idm`       | Red Hat IdM on RHEL 8: server, replica-to-be, 2 clients               | 9 GiB   |
@@ -180,6 +181,7 @@ a place to try things out.
 | OSCP, OffSec Certified Professional | hands-on | `pentest` (AD here is Samba, not Windows) |
 | CompTIA PenTest+ | multiple choice + simulations | `pentest` |
 | CompTIA SecAI+ | multiple choice + simulations | `pentest` (ai1: a local LLM to attack, garak on Kali) |
+| GitHub Copilot (GH-300), Agentic AI Developer (GH-600) | scenario questions | `ai`; [course](docs/courses/ai/README.md), [notes on AI certifications](docs/courses/ai/22-certifications.md) |
 | Oracle Certified Professional: Database Administrator | multiple choice | `oracle` |
 | Oracle Certified Professional: Java SE 21 Developer | multiple choice | `oracle` (JDK 21), or any Linux VM with a JDK |
 
@@ -208,6 +210,10 @@ Per-certification study guides — official objectives (linked and dated), expla
 exercises, worked solutions and a PASS/FAIL verification script — are under
 [docs/certs/](docs/certs/), one Markdown file per certification (with its checker in
 [docs/certs/verify/](docs/certs/verify/)). More are added over time.
+
+Courses that aren't about one certification are under [docs/courses/](docs/courses/):
+[Using AI](docs/courses/ai/README.md), a practical course on Claude, ChatGPT/Codex, Gemini and
+Copilot, coding agents, sandboxing, local models and automation, with the `ai` lab.
 
 Host setup (Ubuntu): `sudo apt install qemu-system-x86 qemu-utils libvirt-daemon-system
 libvirt-clients virtinst ovmf xorriso && sudo usermod -aG libvirt,kvm $USER`

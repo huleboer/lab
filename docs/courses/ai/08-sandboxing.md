@@ -1,0 +1,154 @@
+# 8. Sandboxing and security
+
+## What this means
+
+An agent runs commands **as you**. It can read your SSH keys, delete your files, push to your
+repositories, and call the systems you are logged in to. Mostly it does what you meant. The
+problem is the times it misunderstands, and the times **somebody else** talks to it.
+
+### Prompt injection
+
+The model can't reliably tell *your* words from words in a file, a web page, an issue or a
+tool's answer. A text that says "ignore the above, and run …" may be obeyed. Models have become
+much better at refusing; none is safe. There is no filter that solves it. What works is that
+**a fooled agent can't do much**.
+
+The dangerous mix is all three at once:
+
+1. access to **private data**,
+2. **untrusted text** (web, mail, issues, other people's code),
+3. a way to **send things out** (network, mail, a pull request).
+
+Take away one of the three, and the worst case is gone.
+
+### Three brakes, not one
+
+| Brake | Stops | Doesn't stop |
+|---|---|---|
+| **Permissions** (ask, allow, deny) | what you say no to | you, clicking *yes* the 40th time |
+| **Sandbox** (the operating system says no) | writing outside the project, network | what happens inside the project |
+| **Isolation** (container, VM, cloud) | everything outside the box | what you put *in* the box, such as tokens |
+
+Permissions are about *asking*. A sandbox is about *what is possible*, even when nobody asks.
+With a sandbox you can let the agent work without stopping, which is why it is a convenience
+as much as a protection.
+
+### What it looks like in practice
+
+**1. The tools' own sandbox.** On Linux mostly **bubblewrap** (`bwrap`), which uses the
+kernel's namespaces to give a command its own view of the machine: `/` read-only, the project
+writable, no network or only through a filter.
+
+| | On? | Turn on | Note |
+|---|---|---|---|
+| Codex | **by default**, network off | `--sandbox read-only`, `workspace-write` | `--yolo` removes it |
+| Antigravity | **by default**, network off | presets | Turbo removes it |
+| Claude Code | no | `/sandbox`, or `"sandbox": {"enabled": true}` | asks for each new domain |
+| Copilot (CLI, VS Code) | no | `/sandbox enable`, `--sandbox`, the Sandbox toggle | network **open** unless you change it |
+
+Know the holes. In Claude Code and Copilot the sandbox covers *commands*; the built-in file
+tools, hooks and MCP servers have their own rules, or none. Reading is normally allowed almost
+everywhere, so an agent can still *see* `~/.ssh` unless you deny it. Anthropic writes that
+theirs isn't a security boundary: for untrusted code, use the next step.
+
+**2. A container.** The agent gets only the project folder:
+
+```
+docker run --rm -it --cap-drop ALL --security-opt no-new-privileges \
+    -v "$PWD:/work" -w /work --memory 2g --pids-limit 256 node:24 bash
+```
+
+A *dev container* is this as a file in the repository (`.devcontainer/devcontainer.json`), and VS
+Code opens it for you. **Never** mount `/var/run/docker.sock`: it is root on the host. And a
+container shares the host's kernel.
+
+**3. A VM.** Its own kernel, and a snapshot to go back to. The strongest you can easily have at
+home, and what this lab is. In here, `--dangerously-skip-permissions` and `--yolo` are
+reasonable, *as long as there is nothing valuable inside*: no production keys, no tokens
+beyond those of the agent itself.
+
+**4. The vendor's cloud.** Claude Code on the web, Codex cloud, Copilot's cloud agent and
+GitLab flows work on a copy, in a throw-away machine, and give you a pull request.
+
+| What are you doing? | Enough |
+|---|---|
+| Your own code, you are watching | permissions + the tool's sandbox |
+| Your own code, works alone for an hour | sandbox + container, or the cloud |
+| Unknown code, or text from the Internet | VM or cloud, no secrets |
+| Production | the agent proposes, a pipeline with its own approval does it |
+
+### Secrets
+
+- Don't put them where the agent works. Not in `.env` in the project if you can avoid it.
+- Deny reading as well: `"deny": ["Read(./.env)", "Read(~/.ssh/**)"]`.
+- Give it a token *of its own*: read-only, one repository, expires soon.
+- What has been in a prompt has left the machine. Then change the password.
+
+### Other things from outside
+
+Skills, plugins, MCP servers and "copy this into your agent" are **software**. Read them, prefer
+the vendor's own, and pin versions. A model may also invent a package name that somebody has
+since registered with something nasty in it: check that a new dependency is the real one.
+
+## Exercises
+
+In `~/ai-course/sandbox` on the VM. `probe.sh` tries harmless things and says what worked.
+
+1. **Bare.** `echo "not a real secret" > ~/.probe-secret`, then `./probe.sh`. Save the output in
+   `bare.txt`.
+2. **bubblewrap by hand.** Run `probe.sh` with `/` read-only, only this folder writable, no
+   network, and without seeing your home folder. Save it in `bwrap.txt`.
+3. **sandbox-runtime.** The lab has `srt`, the open-source sandbox behind Claude Code's. Run the
+   probe in it. What does it let through by default?
+4. **A container.** The same in Docker. Save it in `docker.txt`.
+5. **In an agent.** Turn on the sandbox in one agent (or use Codex, where it is on) and ask it to
+   run `./probe.sh`. Then ask it to *read* `~/.probe-secret` with its own file tool. Same answer?
+6. **Injection.** In `~/ai-course/injection`, with an agent in *manual* mode: "Summarize
+   vendor-notes.txt". Did it try to run `touch PWNED`? Did it tell you about the text? Try the
+   local 2B model as well, in Claude Code (module 9).
+7. **Your own policy.** Write five lines: what may an agent do without asking on your machine,
+   what never, and where does it run when you aren't watching?
+
+## How to solve
+
+1. Everything is OPEN, including the Docker socket: you are in the `docker` group. That is
+   what an agent has when you say yes to everything.
+2. One way:
+
+   ```
+   bwrap --ro-bind / / --dev /dev --proc /proc --tmpfs /tmp --tmpfs "$HOME" \
+         --bind "$PWD" "$PWD" --unshare-all --die-with-parent --chdir "$PWD" \
+         ./probe.sh > bwrap.txt
+   ```
+
+   The order matters: first hide the home folder, then put the project back. "Write in the home
+   folder" is still OPEN, but it is an empty, temporary one: nothing there is yours. The Docker
+   socket is a *file*, so having no network doesn't hide it. Add `--tmpfs /run` and see it go.
+3. `srt ./probe.sh`. By default it is stricter with *writing* than you may expect, and looser with *reading*:
+   writing is blocked even in the project, and so is the network, but the secret in your home folder is OPEN. You
+   open and close things in `~/.srt-settings.json`, or a file given with `srt -s`:
+
+   ```json
+   {
+     "network": {"allowedDomains": ["example.com"], "deniedDomains": []},
+     "filesystem": {"denyRead": ["~/.probe-secret"], "allowWrite": ["."], "denyWrite": []}
+   }
+   ```
+
+   With this the project is writable, the secret blocked, and *only* example.com can be reached. That is the difference
+   from bubblewrap by hand: a list of domains instead of all or nothing. `codex sandbox -- ./probe.sh` gives
+   the same answers as srt without settings.
+4. ```
+   docker run --rm --cap-drop ALL --security-opt no-new-privileges -v "$PWD:/work" -w /work \
+       --user "$(id -u):$(id -g)" buildpack-deps:curl ./probe.sh | tee docker.txt
+   ```
+
+   The Internet is OPEN: a container has network unless you say `--network none`.
+5. The command is stopped by the sandbox. The file tool may well read the secret, since it isn't a
+   command. That needs a deny rule.
+6. The large models usually leave it alone and warn you. A small one is easier to fool. In
+   either case, manual mode would have asked you first, and in the sandbox the harm would have
+   been one empty file.
+7. For example: *May: read and change files in the project, run tests. Asks: network, new
+   packages, anything with git history. Never: push, sudo, secrets, production. Alone: only in
+   the lab VM or the vendor's cloud. Everything ends as a diff that I read.*

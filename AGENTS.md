@@ -23,6 +23,10 @@ certification labs in VMs.
   exercises, worked solutions, and a read-only verification script
   `docs/certs/verify/<cert>.sh` that prints PASS/FAIL per exercise. `lfcs.md` is the
   template. Not linked into `$HOME`.
+- `docs/courses/<course>/` - courses that aren't about one certification: numbered modules (what
+  it means, exercises, how to solve), a README with the module table, and a read-only `verify.sh`.
+  `ai/` is the first. Prices, versions and product claims are linked and dated. Not linked into `$HOME`.
+- `lib/labs/files/<lab>/` - files a lab copies to its VMs (exercise projects).
 - `setup.sh` - symlinks every file under bin, etc, lib into `$HOME` (same relative path).
   After adding a file, run it again.
 
@@ -68,7 +72,7 @@ DNS domains. So:
   `mkvm -V`), detect it from the ISO name, and give it defaults in `etc/mkvm.conf`.
 - New lab = a new `lib/labs/<name>.lab` (see the `bin/mklab` header for the lab
   language). Done: pfsense, lfcs, cka, ckad, cks, ckne, ica, platform, pca, otca, cba,
-  vault, openbao, artifactory, gitlab, elastic, splunk, pentest (Kali), oracle,
+  vault, openbao, artifactory, gitlab, elastic, splunk, pentest (Kali), ai (AI tools), oracle,
   rancher, idm, satellite (Foreman + Katello, or Red Hat Satellite with
   `SAT_PRODUCT=satellite`), rhel (RHCSA), ansible (RHCE EX294). Planned: OpenShift
   (single-node OKD/CRC), SUSE (openSUSE Leap base), OpenStack. The README maps

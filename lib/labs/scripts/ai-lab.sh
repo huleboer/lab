@@ -1,17 +1,20 @@
-# ai-lab.sh - a local LLM to attack and defend (CompTIA SecAI+): Ollama with a small
-# model and Open WebUI, in containers (Ubuntu's docker.io). CPU only.
+# ai-lab.sh - a local LLM (the pentest lab's target, the ai lab's model server): Ollama
+# with small models and Open WebUI, in containers (Ubuntu's docker.io). CPU only.
 #   OLLAMA_IMAGE OPENWEBUI_IMAGE  pinned images;  OLLAMA_MODELS  models to pull
+#   OLLAMA_CONTEXT_LENGTH         tokens of context (default 4096, Ollama's own on a CPU)
 export DEBIAN_FRONTEND=noninteractive
 retry 3 apt-get -qq update
 retry 3 apt-get -qq install -y docker.io docker-compose-v2 jq
 
 install -d /opt/ai-lab
 cat > /opt/ai-lab/compose.yaml <<X
-# mklab: the pentest lab's AI target ('docker compose -f /opt/ai-lab/compose.yaml ps')
+# mklab: a local LLM ('docker compose -f /opt/ai-lab/compose.yaml ps')
 services:
   ollama:
     image: $OLLAMA_IMAGE
     ports: ["11434:11434"]          # the Ollama API, open to the lab on purpose
+    environment:
+      OLLAMA_CONTEXT_LENGTH: "${OLLAMA_CONTEXT_LENGTH:-4096}"
     volumes: [ollama:/root/.ollama]
     restart: unless-stopped
   open-webui:

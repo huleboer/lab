@@ -10,7 +10,8 @@ and exercises of a lab; this file is the rest.
   and `kvm` groups. Nested virtualization only for ESXi.
 - **ISOs** in `~/var/lib/iso/` (`mkvm -V` shows which variants have one):
   - Ubuntu Server (`ubuntu-*-live-server-amd64.iso`): lfcs, cka, ckad, cks, ckne, ica,
-    platform, pca, otca, cba, vault, openbao, artifactory, gitlab, elastic, splunk, pentest
+    platform, pca, otca, cba, vault, openbao, artifactory, gitlab, elastic, splunk, pentest,
+    ai
   - RHEL 8 DVD (`rhel-8.*-x86_64-dvd.iso`): rancher, idm, satellite clients
   - RHEL 9 DVD: satellite, oracle; RHEL 10 DVD: pfsense clients
   - Kali installer or netinst (`kali-linux-*-installer-*amd64.iso`, cdimage.kali.org): pentest
@@ -469,6 +470,39 @@ cron job. ai1 runs Ollama with a small model and Open WebUI, CPU only.
   target needs a Windows variant in mkvm (not there yet).
 - Spoilers: `/root/corp-accounts.txt` on dc1.
 - Kali's metapackages are a few GB: the attacker step takes 15-30 minutes.
+
+### ai: using AI tools (a course, not one certification)
+
+The machine for the course in [docs/courses/ai/](courses/ai/README.md). ai1 (Ubuntu) has the
+coding agents Claude Code, GitHub Copilot CLI, Codex CLI and Antigravity CLI; bubblewrap and
+Anthropic's sandbox-runtime (`srt`); Ollama with two small models, Open WebUI, and llama.cpp
+(off until asked for); n8n; and in `~/ai-course` the exercise projects, each a git repo, with
+CrewAI, PyTorch and Playwright in virtualenvs. Everything runs on the CPU.
+
+| var | default | |
+|---|---|---|
+| `AI_MODELS` | qwen3.5:2b qwen3.5:0.8b nomic-embed-text:latest | models for Ollama |
+| `AI_CONTEXT` | 32768 | Ollama's context length in tokens; more takes more RAM |
+| `AI_VCPUS`, `AI_MEMORY`, `AI_DISK` | 6, 10240, 35 | raise them for bigger models |
+| `CLAUDE_CHANNEL` | stable | Claude Code's apt channel (or latest) |
+| `COPILOT_VERSION`, `CODEX_VERSION`, `SRT_VERSION`, `UV_VERSION`, `CREWAI_VERSION`, `AI_TORCH_VERSION`, `AI_ST_VERSION`, `AI_PLAYWRIGHT_VERSION`, `AI_PLAYWRIGHT_MCP_VERSION`, `AI_NODE_MAJOR` | pinned | |
+| `AI_OLLAMA_IMAGE`, `AI_OPENWEBUI_IMAGE`, `N8N_IMAGE`, `LLAMACPP_IMAGE`, `AI_GGUF_URL`, `AI_GGUF_SHA256` | pinned | |
+| `AI_NET`, `AI_ISO` | 10.96.0, live-server | |
+
+- **Logins are yours.** Nothing is signed in, and no key is copied to the VM. The local models need no account.
+- **Disk:** the VM uses about 28 GB. mkvm refuses a disk larger than the free space in the pool, and a host
+  that runs full pauses its VMs.
+- The Ollama image is the `-rocm` one: it runs on the CPU just as well, and is half the size of
+  the one with CUDA libraries. With an NVIDIA GPU passed through, use the ordinary tag.
+- Ubuntu's own AppArmor profile for `bwrap` stops the sandbox of Claude Code (and `srt`). The lab
+  replaces it with the one from Claude Code's documentation, which lets any program get a user
+  namespace through `bwrap`: fine here, think about it on a shared server.
+- CrewAI doesn't support Ubuntu 26.04's Python 3.14, so the virtualenvs get Python 3.13 from uv.
+- Ollama, Open WebUI and n8n listen on the lab network without TLS, and Ollama has no login. Whoever
+  opens Open WebUI and n8n first becomes the administrator: do it right away.
+- The lab's user is in the `docker` group, which is the same as root on this VM.
+- Existing files in `~/ai-course` are never overwritten. For a fresh start of one project, delete it and run
+  `mklab setup ai`.
 
 ### oracle: Oracle Certified Professional (DBA, Java SE)
 

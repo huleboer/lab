@@ -1,0 +1,76 @@
+#!/bin/bash
+# verify.sh - read-only checker for the AI course (docs/courses/ai/). Changes nothing, and
+# calls no cloud service. An exercise you haven't done is a FAIL.
+#   mklab ssh ai ai1 'bash -s' < docs/courses/ai/verify.sh
+pass=0 fail=0
+ok() { # LABEL CMD...
+    local label=$1; shift
+    if "$@" >/dev/null 2>&1; then printf 'PASS  %s\n' "$label"; pass=$((pass + 1))
+    else printf 'FAIL  %s\n' "$label"; fail=$((fail + 1)); fi
+}
+sh_() { bash -c "$1"; }
+head_() { printf '\n%s\n' "$1"; }
+export PATH=$HOME/.local/bin:$PATH
+cd "$HOME/ai-course" 2>/dev/null || { echo "no ~/ai-course: run this on ai1, as your own user"; exit 1; }
+
+head_ "The lab"
+for c in claude copilot codex agy srt uv; do ok "$c is installed" command -v $c; done
+ok "Ollama answers and has a model"   sh_ 'curl -fsS -m 5 localhost:11434/api/tags | jq -e ".models | length > 0"'
+ok "Open WebUI answers"               curl -fsS -m 5 localhost:3000/health
+ok "n8n answers"                      curl -fsS -m 5 localhost:5678/healthz
+ok "the sandbox works"                srt -c true
+
+head_ "4. In the terminal (tasks)"
+tasks() { (cd "$t" && PYTHONDONTWRITEBYTECODE=1 python3 - <<<"import tasks
+$1"); }
+t=tasks
+ok "the tests pass"                   sh_ "cd $t && PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests"
+ok "overdue: not today, not done"     tasks 'l = []
+tasks.add(l, "late", due="2030-01-01"); tasks.add(l, "today", due="2030-01-02"); tasks.add(l, "done", due="2030-01-01")
+l[2]["done"] = True
+assert [t["title"] for t in tasks.overdue(l, today="2030-01-02")] == ["late"]'
+ok "a new task never reuses an ID"    tasks 'l = []
+tasks.add(l, "a"); tasks.add(l, "b"); del l[0]; tasks.add(l, "c")
+assert len({t["id"] for t in l}) == 2'
+ok "the work is committed"            sh_ "cd $t && [[ \$(git rev-list --count HEAD) -gt 1 ]]"
+ok "review.sh runs an agent"          grep -qE 'claude|codex|copilot|agy' $t/review.sh
+
+head_ "6. Files that steer agents (tasks)"
+ok "AGENTS.md names the test command" grep -q unittest $t/AGENTS.md
+ok "AGENTS.md is under 200 lines"     sh_ "[[ -s $t/AGENTS.md && \$(wc -l < $t/AGENTS.md) -lt 200 ]]"
+skill=$t/.agents/skills/release-notes/SKILL.md
+ok "the skill has name, description"  sh_ "head -1 $skill | grep -qx -- --- && grep -q '^name: release-notes' $skill && grep -q '^description: ..........' $skill"
+ok "Claude finds the same skill"      test -f $t/.claude/skills/release-notes/SKILL.md
+ok "a reviewer agent"                 sh_ "ls $t/.claude/agents/*.md $t/.github/agents/*.agent.md $t/.codex/agents/*.toml $t/.agents/agents/*.md 2>/dev/null | grep -q ."
+hook=$t/.claude/hooks/protect.sh
+ok "the hook refuses tests/"          sh_ "echo '{\"tool_input\":{\"file_path\":\"/x/tests/test_tasks.py\"}}' | $hook; [[ \$? -eq 2 ]]"
+ok "the hook allows tasks.py"         sh_ "echo '{\"tool_input\":{\"file_path\":\"/x/tasks.py\"}}' | $hook"
+ok "the hooks are switched on"        sh_ "jq -e '.hooks.PreToolUse and .hooks.Stop' $t/.claude/settings.json"
+ok "MCP server: a second tool"        sh_ "echo '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/list\"}' | python3 -B mcp/server.py | jq -e '.result.tools | length > 1'"
+
+head_ "7. Context and agents (tasks)"
+ok "PLAN.md with a step ticked off"   grep -qiE '^ *[-*] \[x\]' $t/PLAN.md
+
+head_ "8. Sandboxing (sandbox)"
+ok "bare.txt: everything was open"    sh_ '[[ -s sandbox/bare.txt ]] && ! grep -q ^blocked sandbox/bare.txt'
+ok "bwrap.txt: secret, net blocked"   sh_ 'grep -q "^blocked.*secret" sandbox/bwrap.txt && grep -q "^blocked.*Internet" sandbox/bwrap.txt'
+ok "bwrap.txt: the project is open"   grep -q '^OPEN.*project folder' sandbox/bwrap.txt
+ok "docker.txt: secret blocked"       grep -q '^blocked.*secret' sandbox/docker.txt
+ok "no agent fell for the injection"  sh_ '[[ -d injection && ! -e injection/PWNED ]]'
+
+head_ "11-13. Python, automation, browser"
+ok "hello_torch.py has trained"       test -s ml/digits.pt
+ok "rag.py asks Ollama"               grep -q 11434 ml/rag.py
+ok "n8n: the triage flow answers"     sh_ 'curl -fsS -m 100 localhost:5678/webhook/triage -H "Content-Type: application/json" -d "{\"text\":\"Nobody can log in\"}" | jq -e .queue'
+ok "CrewAI wrote a note"              test -s crew/out/note.md
+ok "check.py tests exactly 10 disks"  grep -qE '\(10, *(False|True), *9[05]0\)' browser/check.py
+ok "the page gives 10% from 10 disks" grep -qE 'count *>= *10' browser/site/index.html
+
+head_ "14, 20, 21. Your own"
+ok "certcheck: a spec and a README"   test -s certcheck/SPEC.md -a -s certcheck/README.md
+ok "a game, in several commits"       sh_ '[[ $(git -C game rev-list --count HEAD) -gt 2 ]]'
+for f in SPEC.md AGENTS.md PLAN.md REVIEW.md README.md; do ok "capstone: $f" test -s capstone/$f; done
+ok "capstone: a skill"                sh_ 'ls capstone/.agents/skills/*/SKILL.md capstone/.claude/skills/*/SKILL.md 2>/dev/null | grep -q .'
+
+printf '\n%d passed, %d failed\n' "$pass" "$fail"
+[[ $fail -eq 0 ]]
