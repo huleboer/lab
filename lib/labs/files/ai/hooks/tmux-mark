@@ -1,0 +1,18 @@
+#!/bin/bash
+# tmux-mark - a hook that shows in tmux's window list what the agent in this window is doing.
+#   tmux-mark working|waiting|done|clear [--agy]
+# Sets the window option @agent (tmux.conf here gives it a colour) and rings the bell for waiting
+# and done. Never in the agent's way: outside tmux, or when something fails, it does nothing.
+cat >/dev/null                          # the event on stdin isn't needed
+[[ ${2:-} != --agy ]] || echo '{}'      # Antigravity wants JSON back
+[[ -n ${TMUX_PANE:-} ]] || exit 0
+{
+    case ${1:-} in
+        working|waiting|done) tmux set -w -t "$TMUX_PANE" @agent "$1" ;;
+        clear)                tmux set -wu -t "$TMUX_PANE" @agent ;;
+    esac
+    case ${1:-} in
+        waiting|done) printf '\a' >"$(tmux display -p -t "$TMUX_PANE" '#{pane_tty}')" ;;
+    esac
+} >/dev/null 2>&1
+exit 0

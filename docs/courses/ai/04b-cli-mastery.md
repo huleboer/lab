@@ -3,7 +3,7 @@
 ## What this means
 
 Module 4 gets you going. This one is about the rest: the flags, commands, hooks and remote control that make the difference
-between asking a program and running it. The [reference](cli-reference.md) lists *everything*; nobody knows it all by heart. Learn it in four rounds,
+between asking a program and running it. The [reference](cli-reference.md) lists *everything*; nobody knows it all by heart. Learn it in five rounds,
 and use each round for a week before the next.
 
 > The flags and commands were taken from the programs in the lab. The hooks were run there in Claude Code and Codex, with a local model.
@@ -137,6 +137,100 @@ Copilot, in `.github/hooks/guard.json`, and Antigravity, in `.agents/hooks.json`
 
 **A guard on text is a seat belt, not a wall.** `python3 -c "import shutil; …"` goes past it. The wall is the sandbox (module 8) and accounts with few rights.
 
+### Round 5: tmux, and knowing when it is done
+
+Outside tmux you see it at once: the title of the tab changes, a progress bar runs, a notification pops up. Inside tmux, much of it seems to be gone. It isn't the agent's fault: **the programs tell their
+terminal, and inside tmux the terminal is tmux.** What happens to each signal:
+
+| The program sends | Outside tmux | Inside tmux, with no set-up |
+|---|---|---|
+| a **title** ("✳ Fix the login") | the name of the tab | kept as the *pane title*: seen at the far right of the status line, and only for the window you are in |
+| a **notification** (OSC 9, 777, 99) | a message on the desktop | thrown away, unless `allow-passthrough` is on |
+| **progress** (OSC 9;4) | a bar or a spinner on the tab | the same |
+| a **bell** (`\a`) | a sound, or a mark on the tab | **works**: tmux marks the window with `!` and passes the bell on, also over SSH |
+| **focus** (are you looking?) | known | unknown, unless `focus-events` is on |
+
+So the bell is the signal to build on. But most of them don't ring until you ask.
+
+**1. Turn on the signal in the agent**
+
+| | Where | What | From the start |
+|---|---|---|---|
+| Claude Code | `~/.claude/settings.json`, or `/config` | `"preferredNotifChannel": "terminal_bell"` | desktop notifications in Ghostty, Kitty and iTerm2, **nothing in other terminals** |
+| Codex | `~/.codex/config.toml` | `[tui]`, `notifications = true`, `notification_method = "bel"`, `notification_condition = "always"` | only when the terminal says it has lost focus |
+| Copilot | `~/.copilot/settings.json` | `"beep": true` (and `"notifications": true` for the desktop) | both off |
+| Antigravity | `/settings`, or `~/.gemini/antigravity-cli/settings.json` | `"notifications": true`: bell *and* desktop | off |
+
+Claude Code waits before it disturbs you: about 6 seconds when it needs a yes, about 60 when it has finished. A hook tells you at once. We measured it in the lab, with the agent in a tmux window nobody was looking at:
+
+| | Bell when it was done |
+|---|---|
+| Claude Code, no set-up | never (in 75 s) |
+| Claude Code, `terminal_bell` | after 60 s |
+| Codex, no set-up | never (in 75 s) |
+| Codex, with the three lines above | at once |
+| both, with the hook in step 3 | at once, also when they waited for a yes |
+
+Copilot and Antigravity need a login for this, so their lines are from the documentation. See the documentation for
+[Claude Code](https://code.claude.com/docs/en/terminal-config), [Codex](https://learn.chatgpt.com/docs/config-file/config-reference) and [Antigravity](https://antigravity.google/docs/cli/settings/); for Copilot, `copilot help config`.
+
+**2. Let tmux pass it on.** In `~/.tmux.conf`:
+
+```
+set -g allow-passthrough on      # notifications to the terminal outside; "all" also from windows you aren't looking at
+set -g focus-events on           # the agent can see whether you are looking
+set -s extended-keys on          # Shift+Enter gives a new line
+set -as terminal-features 'xterm*:extkeys'
+set -g mouse on                  # the wheel scrolls
+set -g history-limit 50000
+```
+
+Then `tmux source-file ~/.tmux.conf`, detach, attach, and restart the agent. Passing through means that what runs in the pane can speak directly to your terminal. That is why it is off to begin with, and why `on` is a better choice than `all`.
+
+**3. Better than a bell: a mark in the window list.** `~/ai-course/hooks/tmux-mark` is a hook that says what each agent is doing, and `tmux.conf` beside it gives it a colour:
+
+```
+[work]  1:docs ~    2:api ? !    3:infra ok       ~ works   ? waits for you   ok done
+```
+
+In Claude Code (`~/.claude/settings.json`) and Codex (`~/.codex/hooks.json`, then approve it in `/hooks`) it is the same:
+
+```json
+{ "hooks": {
+  "UserPromptSubmit":  [ { "hooks": [ { "type": "command", "command": "~/ai-course/hooks/tmux-mark working" } ] } ],
+  "PermissionRequest": [ { "hooks": [ { "type": "command", "command": "~/ai-course/hooks/tmux-mark waiting" } ] } ],
+  "PostToolUse":       [ { "hooks": [ { "type": "command", "command": "~/ai-course/hooks/tmux-mark working" } ] } ],
+  "Stop":              [ { "hooks": [ { "type": "command", "command": "~/ai-course/hooks/tmux-mark done" } ] } ],
+  "SessionEnd":        [ { "hooks": [ { "type": "command", "command": "~/ai-course/hooks/tmux-mark clear" } ] } ]
+} }
+```
+
+Copilot understands the same event names, in its own file form (above). Antigravity has `PreInvocation` for *working* and `Stop` for *done* (add `--agy`), and none for *waiting*: there, `notifications` does that job.
+
+The script is ten lines, and three of them are worth stealing: `$TMUX_PANE` says which pane the agent is in, `tmux set -w @agent …` stores a value on the window, and the bell is written to the pane's own terminal, since a hook's output
+goes to the agent and not to the screen.
+
+**4. When the program can't tell you anything**, tmux can watch it from outside. This works with *everything*, also a long `terraform apply`:
+
+| You want | Do |
+|---|---|
+| a sign when it has gone **quiet** for 30 s | `Ctrl+B :` then `setw monitor-silence 30` (0 = off). Quiet is usually *done or asking* |
+| a sign when something **happens** in a window | `setw monitor-activity on`. Not for agents: the spinner is activity |
+| a look at all of them | `Ctrl+B w`: a list with a live picture of each. Or `Ctrl+B` and `%`, side by side |
+| the last lines, from a script | `tmux capture-pane -p -t work:api \| tail -15` |
+| to be told when a one-off job ends | `claude -p "…" > out.md; printf '\a'` |
+| one script that waits for another window | `tmux wait-for -S api-done` in the one, `tmux wait-for api-done` in the other |
+
+And if nobody sits there at all: a message to the phone from the `Notification` or `Stop` hook (`curl` to [ntfy](https://docs.ntfy.sh), Slack, …). Send "api: waiting for you", not what the conversation is about.
+
+**Small stones in the shoe**
+
+- **Ctrl+B is taken**: tmux uses it, and in Claude Code it moves a command to the background. Press it twice, or give tmux another: `set -g prefix C-a`, `bind C-a send-prefix`.
+- **Name the windows** (`Ctrl+B ,`) after the job, not the program. Five windows called `claude` help nobody.
+- Claude Code can make worktree and tmux session in one: `claude -w api --tmux`.
+- `claude agents`, `codex agents` and `agy agentview` show who waits for you without any of this, for their own agents. The mark in tmux covers all brands, and all machines you have in the window list.
+- An agent in a *background* session (`--bg`) doesn't live in the window you started it from. Follow it with `claude agents`, not with the mark.
+
 ### Trouble: is it me or the program?
 
 | Question | Claude Code | Codex | Copilot | Antigravity |
@@ -181,6 +275,8 @@ On the lab VM, in `~/ai-course/tasks` unless it says otherwise.
 7. **A log of everything.** A `PostToolUse` hook that appends time, tool and command to `~/ai-course/hooks/audit.jsonl`. Work for ten minutes, and read it.
 8. **Remote.** *(needs a login)* Start remote control on the VM in `tmux`, go for a walk, and approve something from the phone. Switch it off afterwards.
 9. **Your own set.** Write three aliases you will really use, in `~/.bash_aliases`.
+10. **What does it say?** Start your agent in tmux, give it a task of a minute, and go to another window (`Ctrl+B n`). What tells you that it is done? Turn on the bell (step 1 above), and do it again.
+11. **Three at once.** Put `tmux.conf` and `tmux-mark` to use. Three windows with names, an agent in each, one of which must ask for permission. Manage all three from the window list alone.
 
 ## How to solve
 
@@ -202,3 +298,7 @@ On the lab VM, in `~/ai-course/tasks` unless it says otherwise.
    Commands can contain passwords: `chmod 600`, and think about who reads it.
 8. If it dies when you close the laptop, it wasn't in `tmux`. Permission questions should show up on both devices; the first answer counts.
 9. Good ones save you from *thinking*, not from typing: the plan mode, the read-only mode, the cheap model.
+10. Without set-up: usually nothing. With the bell, a `!` behind the window's name, and a sound or a mark from your own terminal. If you hear nothing, try `printf '\a'` in a window: when that is silent too, it is the *terminal*
+    outside that has turned the bell off, not the agent.
+11. `cat ~/ai-course/hooks/tmux.conf >> ~/.tmux.conf`, `tmux source-file ~/.tmux.conf`, and the hooks in the settings of the agent. No mark? In this order: `tmux show -w @agent` (did the hook run?), `/hooks` (is it loaded, and approved?), and
+    `echo $TMUX_PANE` in the window. If you stop an agent with Esc, the mark may stay on *working* until the next prompt: it shows the last event, not the truth.

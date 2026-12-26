@@ -22,7 +22,7 @@ rest up. When a command fails, `claude --help`, `copilot help`, `agy --help` win
 | 2 | [Plans and costs](02-plans-and-costs.md) | choose what to pay for, and cap it | 1 h |
 | 3 | [In the browser](03-web-apps.md) | use Projects, Artifacts, Canvas, Deep Research; build an app without an editor | 2 h |
 | 4 | [In the terminal](04-cli-agents.md) | work with Claude Code, Codex, Copilot CLI and Antigravity CLI; script them | 3 h |
-| 4b | [Really good at the command line](04b-cli-mastery.md) | steer, run in the background, remote control, hooks in all four; [full reference](cli-reference.md) | 4 h |
+| 4b | [Really good at the command line](04b-cli-mastery.md) | steer, run in the background, remote control, hooks in all four, tmux and "is it done?"; [full reference](cli-reference.md) | 4 h |
 | 5 | [In the editor](05-editors.md) | plan, review and steer agents in VS Code and Antigravity | 3 h |
 | 6 | [Files that steer agents](06-steering-files.md) | write AGENTS.md, CLAUDE.md, skills, custom agents, hooks; add MCP servers | 4 h |
 | 7 | [Context, memory, many agents](07-context-and-agents.md) | keep a session sharp; decide between one agent and several | 2 h |

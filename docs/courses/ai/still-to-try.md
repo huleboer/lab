@@ -28,6 +28,7 @@ Tick them off as you go. When something is different, correct the module: that i
 
 - [ ] remote control: `/remote-control` in Claude Code and Antigravity, `/remote on` in Copilot, `codex remote-control` (experimental)
 - [ ] background agents: `claude --bg`, `claude agents`, `attach`; `codex agents`; `agy agentview`
+- [ ] bell and `tmux-mark` in Copilot and Antigravity (settings from their documentation, not run)
 - [ ] the guard hook in Copilot and Antigravity (run here in Claude Code and Codex; for these two only by hand, in their formats)
 
 **Operations** ([module 16b](16b-operations.md))

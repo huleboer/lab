@@ -55,6 +55,7 @@ ok "the guard refuses rubbish"        sh_ "echo rubbish | python3 -B $guard; [[ 
 ok "the guard allows git status"      sh_ "echo '{\"tool_input\":{\"command\":\"git status\"}}' | python3 -B $guard"
 ok "you closed a way round it"        sh_ "[[ \$(git -C hooks log --oneline -- guard.py | wc -l) -gt 1 ]] || ! git -C hooks diff --quiet -- guard.py"
 ok "audit.jsonl has entries"          sh_ 'jq -es "length > 3" hooks/audit.jsonl'
+ok "tmux-mark is one of your hooks"   grep -qs tmux-mark ~/.claude/settings.json ~/.codex/hooks.json ~/.copilot/hooks/*.json ~/.gemini/config/hooks.json
 
 head_ "7. Context and agents (tasks)"
 ok "PLAN.md with a step ticked off"   grep -qiE '^ *[-*] \[x\]' $t/PLAN.md
