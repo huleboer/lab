@@ -39,6 +39,17 @@ On keys1, as root:
 | `sandbox stop` | closes the gate and deletes the agent's key |
 | `sandbox start`, then `mklab setup sandbox` | opens it again, with a new key |
 
+### A desktop
+
+`SANDBOX_DESKTOP=1 mklab setup sandbox` adds VS Code (with the Claude and Codex extensions), Chrome and a screen to agent1. See it with
+`ssh -L 5901:127.0.0.1:5901 USER@10.98.0.11` and a VNC viewer on `localhost:5901`. VNC listens on the VM only and has no password, so
+every user and agent on agent1 sees the screen, and can type on it. Sign in there with sandbox accounts only.
+
+For VS Code's Copilot chat, add a *Custom Endpoint* ([module 5](courses/ai/05-editors.md)) with `http://10.98.0.10:4000/v1/responses`
+(OpenAI) or `/v1/messages` (Claude). The key is in `~/.config/sandbox.env`, and changes at every `mklab setup sandbox`.
+
+### The budget
+
 The budget is `SANDBOX_BUDGET` (20 USD per 30 days) for all agents together. A new key doesn't reset it. LiteLLM starts a `30d` period on the first of the month.
 
 ## The accounts
@@ -86,6 +97,11 @@ twice as high: it didn't know the newest models' prices. Trust `sandbox status` 
 OpenAI (two models, and Codex) works as well. Gemini's free tier works too, but Gemini 3.8 Flash
 took three minutes for one word that day, or timed out; 3.5 Flash-Lite took half a second. `sandbox status` counts free calls at the paid
 price. Not tested yet: the price of the providers' own tools (web search).
+
+Claude Code with a window (`claude-sandbox` without `-p`, and the VS Code extension) wants credit you have *bought* in the Console.
+With only the API credit that came with a Max plan, both answered "Credit balance is too low", while `claude -p` and the Agent SDK worked.
+
+In VS Code, Copilot's chat, plan mode, inline chat and *Compare models*, and the Codex extension, work through the gateway.
 
 Calls that break off may keep a part of the budget reserved: agents are refused while `sandbox status` shows room.
 `sandbox apply` clears it.

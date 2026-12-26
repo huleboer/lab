@@ -1,6 +1,8 @@
 # 5. In the editor: VS Code and Antigravity
 
-> Written from the vendors' pages, not tried with an account. Tick it off in [Still to try](still-to-try.md).
+> Tried on 2026-12-26 in VS Code, with models through the [sandbox](../../sandbox.md): Copilot (*Ask*, inline chat, plan with a comment,
+> checkpoint, *Compare models*) and the Codex extension. **Not** tried: completion, a task in Claude's extension, Remote-SSH
+> and Antigravity's app. Those parts are from the vendors' pages: see [Still to try](still-to-try.md).
 
 ## What this means
 
@@ -23,13 +25,19 @@ VS Code can hold several agents at once, so know what you are talking to:
 
 | Way in | You need | Install |
 |---|---|---|
-| Copilot in VS Code | GitHub account, Free or up | built in; sign in |
+| Copilot in VS Code | GitHub account, Free or up, **or** a model of your own (below) | built in; sign in |
 | Claude Code extension | Claude plan or API key | "Claude Code" by Anthropic |
 | Codex extension | ChatGPT plan or API key | "Codex" by OpenAI |
 | Antigravity extension | Google account | "Google Antigravity" by Google |
 | Local model | Ollama | the Ollama extension, or "Chat: Manage Language Models" |
 
 Start with one. Docs: <https://code.visualstudio.com/docs/agents/overview>.
+
+**Copilot without a GitHub login.** "Chat: Manage Language Models" > *Add Models* takes a key from Anthropic, OpenAI, Google and
+others, or a *Custom Endpoint* (any address that speaks one of the three common APIs). Chat, plan, inline chat and the Agents
+window then work without signing in. Completion [still needs GitHub](https://code.visualstudio.com/docs/agent-customization/model-providers).
+With a custom endpoint, a file opens where you fill in the model's name and address. If the list shows an empty name
+afterwards, run "Developer: Reload Window".
 
 The **Agents window** is for several sessions at a time: a list of what is running, on which
 branch, and what waits for you. The **Chat view** is for one task beside your code.
@@ -80,6 +88,10 @@ beats much.
   earlier message. Neither undoes what a *command* did. Git does the rest: commit before
   you start.
 
+We tried that last point. An agent changed `tasks.py` with its editing tool and made a new file with a shell command. After
+*Restore Checkpoint* in Copilot, and after *Undo* in Codex, `tasks.py` was back, but the new file was still there. In Copilot
+the message about it was gone from the chat too, so nothing told you. `git status` did.
+
 ### Working on the lab VM from your own VS Code
 
 Install the *Remote - SSH* extension, then "Remote-SSH: Connect to Host". `mklab ssh-config`
@@ -125,9 +137,19 @@ In VS Code, over Remote-SSH, in `~/ai-course/tasks`.
    status bar)?
 2. *Reject* in the inline chat, or Ctrl+Z.
 3. Typical: a list of strings in each task, or `#tags` in the title. Good answers mention old files.
+   We asked *Ask* to add a line to a file as well: it answered that it was in read-only mode, and the file was unchanged.
 4. Old tasks have no `tags` key: the code must use `t.get("tags", [])`, and there must be a test
-   with an old file. That is the thing to look for in the plan.
+   with an old file. That is the thing to look for in the plan. When we tried, Copilot with Sonnet 5.6 first asked two
+   questions (one tag or several? does case matter?). Our comment, "Ignore case when filtering. Do not change README.md", gave a
+   new plan with exactly that, and the result followed it: 28 seconds of work, 6 tests passed. Look at the commands it asks to
+   run, too: it changed its own plan file with a small Python script.
 5. Worktree: choose *New Worktree* in the Agents window, or `git worktree add ../tasks-b -b b`.
    Keep one with `git merge`, remove the other with `git worktree remove`.
+   *Compare models* is the scales icon in the model list, in the Agents window only. The project needs a commit and a git
+   remote; a bare clone on the same disk is enough. Our task was "Add a command: remove ID. It deletes one task and must not make
+   later IDs collide." GPT-6.2 Sol (23 s) and Sonnet 5.6 (14 s) found the same solution, highest ID plus one. Both therefore
+   reuse the number if you remove the *last* task. Only Sonnet said so. The diffs were equally good; the difference was in what
+   they told you.
 6. Usually yes, and often the answer is "a different, smaller thing".
-7. `git restore .` for changed files, `git clean -n` (then `-f`) for new ones.
+7. `git restore .` for changed files, `git clean -n` (then `-f`) for new ones. The checkpoint asks twice before it does anything:
+   *Discard Edits*, and then a dialog.

@@ -516,6 +516,7 @@ nginx, counts the cost and stops at a budget. The design, the accounts to make a
 | `SANDBOX_KEY_DAYS` | 7 | life of the agent's gateway key; `mklab setup sandbox` makes a new one |
 | `SANDBOX_MODELS` | see the lab file | `provider/model`, only these work; each must be in the price list |
 | `SANDBOX_PRICES` | pinned | commit of LiteLLM's price list; a newer one for newer models |
+| `SANDBOX_DESKTOP` | 0 | 1: VS Code, Chrome and a screen (VNC through SSH) on agent1; see sandbox.md |
 | `SANDBOX_ALLOW` | empty | private networks agent1 may reach, e.g. another lab's `10.70.0.0/24` |
 | `SANDBOX_MEMORY`, `SANDBOX_DISK` | 6144, 30 | agent1 |
 | `SANDBOX_LITELLM_IMAGE`, `SANDBOX_POSTGRES_IMAGE`, `SANDBOX_NGINX_IMAGE` | pinned | |

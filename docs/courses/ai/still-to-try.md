@@ -49,9 +49,12 @@ Tick them off as you go. When something is different, correct the module: that i
 **VS Code and Antigravity** ([module 5](05-editors.md))
 
 - [ ] VS Code to the lab VM over Remote-SSH
-- [ ] Copilot: completion, inline chat, `/plan` with comments in the plan, *Restore Checkpoint*
-- [ ] the Claude and Codex extensions
-- [ ] the Agents window: the same task to two agents, each in its own worktree
+- [x] Copilot: *Ask*, inline chat, `/plan` with a comment on the plan, *Restore Checkpoint*. Without a GitHub login, with models of our own
+- [ ] Copilot: completion (needs a GitHub login)
+- [x] the Codex extension: fixed the failing test in 7 seconds, and *Undo*
+- [ ] the Claude extension: it opens and shows its modes, but a task stopped at "Credit balance is too low". The API account had only
+      credit that came with a plan; `claude -p` works with that, the extension didn't. Log in with the plan, or buy a little credit
+- [x] the Agents window: *Compare models* gave the same task to two models, each in its own worktree
 - [ ] Antigravity: `/grill-me`, comments on an artifact, `/browser`
 
 **Files that steer, and safety** ([module 6](06-steering-files.md), [module 8](08-sandboxing.md))
