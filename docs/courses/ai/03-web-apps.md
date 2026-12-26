@@ -1,5 +1,7 @@
 # 3. In the browser
 
+> Written from the vendors' pages, not tried with an account. Tick it off in [Still to try](still-to-try.md).
+
 ## What this means
 
 The web and phone apps are the quickest way in, and enough for most writing, analysis and

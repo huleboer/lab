@@ -10,7 +10,7 @@ The course is about **use**, not about training models. Each module has a short
 explanation, exercises you do for real, and solutions.
 
 **Everything here was checked against the vendors' own pages on 2026-12-26** unless a line
-says otherwise. This field changes monthly: prices, model names and menu labels above all.
+says otherwise. Read is not the same as tried: see [Still to try](still-to-try.md). This field changes monthly: prices, model names and menu labels above all.
 The ideas (context, permissions, checks, sandboxes) change slowly: learn those, look the
 rest up. When a command fails, `claude --help`, `copilot help`, `agy --help` win over this text.
 
@@ -41,6 +41,9 @@ rest up. When a command fails, `claude --help`, `copilot help`, `agy --help` win
 | 21 | [Capstone and cheat sheet](21-capstone.md) | do it all once, end to end; find your way in tools not covered | 4 h |
 | 22 | [Certifications](22-certifications.md) | pick one that says something about use | ½ h |
 
+**[Still to try](still-to-try.md)** is a checklist of what was not tested when the course was written (everything that needs
+a login or a GPU: the cloud tools, VS Code, Gmail, Outlook), and of the certifications to look into.
+
 In a hurry: 1, 2, 4, 6, 8, 14 and 15 are the core. No programming: 1, 2, 3, 8, 13, 18 and 19.
 
 ## The lab
@@ -53,9 +56,11 @@ mklab info ai            # addresses and URLs
 mklab ssh ai ai1
 ```
 
+If the VM exists but is off, start it: `virsh -c qemu:///system start <name>` (`virsh -c qemu:///system list --all` shows the name).
+
 Needs about 10 GB of RAM and 28 GB of disk while it runs; see [docs/labs.md](../../labs.md).
 The VM is not only convenient: it is the outer sandbox. Agents run commands, and in here
-the worst they can do is ruin a VM you can rebuild (`mklab rm ai`, `mklab up ai`).
+the worst they can do is ruin a VM you can rebuild (`mklab down ai`, `mklab up ai`).
 
 You need accounts for the cloud tools. The cheapest way through the course:
 
@@ -75,7 +80,7 @@ agy
 gh auth login     # for the GitHub exercises
 ```
 
-A login leaves a token on the VM. `mklab rm ai` deletes it with the VM; also revoke it in the
+A login leaves a token on the VM. `mklab down ai` deletes it with the VM; also revoke it in the
 account's settings if you lend the machine to anybody.
 
 ## Checking your work

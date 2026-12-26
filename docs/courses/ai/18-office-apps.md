@@ -1,5 +1,7 @@
 # 18. Mail, calendar and documents: Google and Microsoft
 
+> Written from the vendors' pages, not tried with an account. Tick it off in [Still to try](still-to-try.md).
+
 ## What this means
 
 AI has moved into the programs where the work already is. The point isn't that it writes, but that it *can see your mail, your calendar and

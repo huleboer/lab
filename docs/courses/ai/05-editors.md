@@ -1,5 +1,7 @@
 # 5. In the editor: VS Code and Antigravity
 
+> Written from the vendors' pages, not tried with an account. Tick it off in [Still to try](still-to-try.md).
+
 ## What this means
 
 In the editor you see the code while the agent works, and approve changes line by line. Three
