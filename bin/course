@@ -1,0 +1,861 @@
+#!/usr/bin/env -S python3 -B
+"""course - keep track of the courses and certification guides: read, done, checked.
+
+  course                        overview of what you have started, and what is next
+  course list                   every course and certification guide there is
+  course show TRACK             modules and exercises, with what is done
+  course next [TRACK]           the next thing to read or do
+  course open TRACK MODULE      read a module here in the terminal
+  course read TRACK MODULE...   tick modules as read              (course read containers 6)
+  course done TRACK ID...       tick exercises, -m "a note"       (course done containers 6.4)
+  course undo TRACK ID...       untick
+  course check TRACK            run its verify script in the lab, and remember what passed
+  course exam TRACK DATE        the day of the exam, YYYY-MM-DD ('-' removes it)
+  course anki [TRACK...|all]    make a file of flash cards for Anki (default: what you have started)
+  course sync                   commit, pull and push the progress
+  course init DIR [GIT-URL]     where the progress is kept: a folder of its own, best a private git repo
+
+TRACK is a folder in docs/courses or a file in docs/certs: containers, cka, rhcsa...
+
+The progress is Markdown with tick boxes, one file per track, so you can also tick in Obsidian or
+any editor; 'course' reads the same boxes. It never goes into this repo. DIR is also an Obsidian
+vault: Home.md is the overview, and lab/ is a read-only copy of this repo's docs, renewed by every
+command (Obsidian advises against links out of the vault). See docs/progress.md.
+
+Environment: COURSE_DIR (instead of what 'init' saved).
+"""
+import argparse
+import datetime
+import hashlib
+import html
+import json
+import os
+import re
+import shlex
+import shutil
+import subprocess
+import sys
+import textwrap
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parent.parent
+DOCS = REPO / "docs"
+CONF = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "course.dir"
+TODAY = datetime.date.today().isoformat()
+ITEM = re.compile(r"^- \[(.)\] \*\*([^*]+)\*\* ?(.*)$")
+DATE = re.compile(r"\u2705 ?\d{4}-\d\d-\d\d")
+EXAM = re.compile(r"^Exam: *(\d{4}-\d\d-\d\d)\s*$")
+LAB, GONE = "In the lab", "No longer in the text"
+WORDS = r"Exercises?|Explore|Tour|Practice|Study"
+
+
+def die(msg):
+    sys.exit(f"course: {msg}")
+
+
+# ---- the texts ---------------------------------------------------------------------------
+
+def prose(path):
+    """The lines of a Markdown file, with the code blocks blanked."""
+    code = False
+    for line in path.read_text().splitlines():
+        if line.lstrip().startswith("```"):
+            code = not code
+            yield ""
+        else:
+            yield "" if code else line
+
+
+def short(text):
+    """An exercise's title: its bold start, or its first sentence."""
+    text = " ".join(re.sub(r"(?<=\w)- *\n *(?=[a-z])", "-", text).split())
+    bold = re.match(r"\*\*(.+?\.)\*\*", text)
+    text = bold.group(1) if bold else re.split(r"(?<!e\.g)(?<!i\.e)(?<!etc)[.?](?: |$)", text)[0]
+    text = re.sub(r"\[([^]]*)\]\([^)]*\)", r"\1", text).replace("**", "").strip(" .:")
+    return text if len(text) <= 90 else text[:87].rsplit(" ", 1)[0] + "..."
+
+
+def numbered(lines):
+    """The items of a '1. ...' list."""
+    out = []
+    for line in lines:
+        if re.match(r"\d+\. ", line):
+            out.append(line.split(" ", 1)[1])
+        elif out and line.startswith("  "):
+            out[-1] += "\n" + line
+    return out
+
+
+def inline(text):
+    """The items of '**Exercises.** 1) ... 2) ...'; one without numbers is one item."""
+    out = []
+    for m in re.finditer(rf"\*\*(?:{WORDS})\b([^*]*)\*\*(.*?)(?=\*\*(?:{WORDS})\b|\n\s*\n|\Z)", text, re.S):
+        parts = re.split(r"(?:^|\s)\d+\)\s", m.group(2))
+        out += [p for p in parts[1:]] if len(parts) > 1 else [m.group(2).lstrip(" .:")]
+    return [p for p in out if p.strip()]
+
+
+class Module:
+    def __init__(self, mid, title, path, exercises):
+        self.id, self.title, self.path, self.exercises = mid, title, path, exercises
+
+    def items(self):
+        yield self.id, "Read"
+        for n, title in enumerate(self.exercises, 1):
+            yield f"{self.id}.{n}", title
+
+
+class Track:
+    def __init__(self, name):
+        self.name = name
+        course, cert = DOCS / "courses" / name, DOCS / "certs" / f"{name}.md"
+        if (course / "README.md").is_file():
+            self.kind, self.text = "course", course / "README.md"
+            self.deck = f"Courses::{name}"
+            self.modules = [self.course_module(p) for p in sorted(course.glob("[0-9]*.md"))]
+        elif cert.is_file():
+            self.kind, self.text = "cert", cert
+            self.deck = f"Certs::{name}"
+            self.modules = self.cert_modules(cert)
+        else:
+            die(f"no course or guide called '{name}' (course list)")
+        self.title = next(l[2:] for l in prose(self.text) if l.startswith("# "))
+
+    @staticmethod
+    def names():
+        return (sorted(p.parent.name for p in DOCS.glob("courses/*/README.md"))
+                + sorted(p.stem for p in DOCS.glob("certs/*.md")))
+
+    @staticmethod
+    def course_module(path):
+        lines = list(prose(path))
+        title = next(l[2:] for l in lines if l.startswith("# "))
+        part, on = [], False
+        for line in lines:
+            if line.startswith("## "):
+                on = line.startswith("## Exercises")
+            elif on:
+                part.append(line)
+        mid = path.name.split("-")[0].lstrip("0")
+        return Module(mid, re.sub(r"^\w+\. ", "", title), path, [short(x) for x in numbered(part)])
+
+    @staticmethod
+    def cert_modules(path):
+        out, title, body = [], None, []
+
+        def flush():
+            if title and not title.startswith("Verification"):
+                part, on = [], False
+                for line in body:
+                    if line.startswith("### "):
+                        on = line.startswith("### Exercises")
+                    elif on:
+                        part.append(line)
+                items = numbered(part) or inline("\n".join(body))
+                name = re.sub(r"^\d+\. ", "", title)
+                out.append(Module(str(len(out) + 1), name, path, [short(x) for x in items]))
+        for line in prose(path):
+            if line.startswith("## "):
+                flush()
+                title, body = line[3:], []
+            else:
+                body.append(line)
+        flush()
+        return out
+
+    def module(self, mid):
+        for m in self.modules:
+            if m.id == mid.lstrip("0"):
+                return m
+        die(f"{self.name} has no module {mid} (course show {self.name})")
+
+    def check_command(self):
+        """The 'mklab ssh ... < .../verify/x.sh' line that the guide or the script itself gives."""
+        source = self.text if self.kind == "cert" else self.text.parent / "verify.sh"
+        if source.is_file():
+            m = re.search(r"^(?:# +)?(mklab ssh .*< docs/\S+\.sh)", source.read_text(), re.M)
+            if m:
+                return m.group(1)
+        die(f"{self.name} has no verify script")
+
+
+# ---- the progress ------------------------------------------------------------------------
+
+def folder():
+    path = os.environ.get("COURSE_DIR") or (CONF.read_text().strip() if CONF.is_file() else "")
+    if not path:
+        die("choose where to keep your progress first: course init DIR [GIT-URL]")
+    path = Path(path).expanduser()
+    if not path.is_dir():
+        die(f"{path} doesn't exist (course init DIR [GIT-URL])")
+    return path
+
+
+class Item:
+    def __init__(self, iid, text, done=False, below=None):
+        self.id, self.text, self.done, self.below = iid, text, done, below or []
+
+    def tick(self, done=True):
+        if done and not DATE.search(self.text):
+            self.text = f"{self.text} \u2705 {TODAY}"
+        if not done:
+            self.text = DATE.sub("", self.text).rstrip()
+        self.done = done
+
+    def lines(self):
+        return [f"- [{'x' if self.done else ' '}] **{self.id}** {self.text}"] + self.below
+
+
+class Progress:
+    """progress/TRACK.md: what the text has now, with the ticks, notes and lines of the file."""
+
+    def __init__(self, track, text=None):
+        self.track, self.exam = track, None
+        self.path = folder() / "progress" / f"{track.name}.md"
+        self.started = self.path.is_file()
+        self.old = text if text is not None else self.path.read_text() if self.started else ""
+        sections, name = {"": []}, ""
+        for line in self.old.splitlines():
+            if line.startswith("## "):
+                name = line[3:]
+                sections.setdefault(name, [])
+            else:
+                sections[name].append(line)
+        self.top = []
+        for line in sections.pop(""):
+            if EXAM.match(line):
+                self.exam = EXAM.match(line).group(1)
+            elif line.strip() and not line.startswith("# ") and not line.startswith("[The text]("):
+                self.top.append(line)
+        found, free = [], {}
+        for name, lines in sections.items():
+            free[name] = []
+            item = None
+            for line in lines:
+                m = ITEM.match(line)
+                if m:
+                    item = Item(m.group(2), m.group(3), m.group(1) != " ")
+                    item.section = name
+                    if item.done:
+                        item.tick()
+                    found.append(item)
+                elif item and line[:1] in (" ", "\t") and line.strip():
+                    item.below.append(line)
+                else:
+                    if line.strip():
+                        item = None
+                    if not line.startswith("[Open the text]("):
+                        free[name].append(line)
+        self.checks = [i for i in found if i.id == "check"]
+        found = [i for i in found if i.id != "check"]
+        self.gone = [i for i in found if i.section == GONE]
+        found = [i for i in found if i.section != GONE]
+        titles = {(m.id, t) for m in track.modules for _, t in m.items()}
+        self.items, self.free, used = {}, {}, set()
+
+        def take(want):
+            for i in found:
+                if id(i) not in used and want(i):
+                    used.add(id(i))
+                    return i
+        plan = [(m, iid, t) for m in track.modules for iid, t in m.items()]
+        # by title first, so that a tick follows its exercise when the numbers move
+        for m, iid, t in plan:
+            hit = take(lambda i: i.id.split(".")[0] == m.id and ("." in i.id) == ("." in iid)
+                       and (i.text == t or i.text.startswith(t + " ")))
+            if hit:
+                hit.id = iid
+                self.items[iid] = hit
+        for m, iid, t in plan:
+            if iid not in self.items:
+                hit = take(lambda i: i.id == iid)
+                if hit:
+                    date = DATE.search(hit.text)
+                    self.items[iid] = Item(iid, f"{t} {date.group()}" if date else t, hit.done, hit.below)
+                else:
+                    self.items[iid] = Item(iid, t)
+        self.gone += [i for i in found if id(i) not in used and (i.done or i.below)]
+        for m in track.modules:
+            for name in list(free):
+                if name.split(". ")[0] == m.id and name not in (LAB, GONE):
+                    self.free[m.id] = self.free.get(m.id, []) + free.pop(name)
+        self.lab_free, self.gone_free = free.pop(LAB, []), free.pop(GONE, [])
+        self.rest = free
+
+    def text(self):
+        t = self.track
+
+        def link(path):
+            return f"../lab/{path.relative_to(DOCS)}"
+
+        def block(lines):
+            lines = "\n".join(lines).strip("\n")
+            return [lines, ""] if lines else []
+        out = [f"# {t.title}", "", f"[The text]({link(t.text)})", ""]
+        out += [f"Exam: {self.exam}", ""] if self.exam else []
+        out += block(self.top)
+        for m in t.modules:
+            out += [f"## {m.id}. {m.title}", ""]
+            if t.kind == "course":
+                out += [f"[Open the text]({link(m.path)})", ""]
+            for iid, _ in m.items():
+                out += self.items[iid].lines()
+            out += [""] + block(self.free.get(m.id, []))
+        if self.checks or self.lab_free:
+            out += [f"## {LAB}", ""] + [l for c in self.checks for l in c.lines()] + [""] + block(self.lab_free)
+        if self.gone or self.gone_free:
+            out += [f"## {GONE}", ""] + [l for i in self.gone for l in i.lines()] + [""] + block(self.gone_free)
+        for name, lines in self.rest.items():
+            out += [f"## {name}", ""] + block(lines)
+        return "\n".join(out).rstrip("\n") + "\n"
+
+    def merge(self, base, other):
+        """Take in what 'other' has changed since 'base'."""
+        def one(o, a, b):
+            return b if a == o else a
+
+        def lines(o, a, b):
+            return ([l for l in a if l in b or l not in o or not l.strip()]
+                    + [l for l in b if l.strip() and l not in a and l not in o])
+        self.exam = one(base.exam, self.exam, other.exam)
+        for iid, item in self.items.items():
+            o, b = base.items[iid], other.items[iid]
+            if one(o.done, item.done, b.done) != item.done:
+                item.done, item.text = b.done, b.text
+            item.below = lines(o.below, item.below, b.below)
+        for mine, theirs in ((self.checks, other.checks), (self.gone, other.gone)):
+            have = {DATE.sub("", i.text).strip(): i for i in mine}
+            for i in theirs:
+                twin = have.get(DATE.sub("", i.text).strip())
+                if not twin:
+                    mine.append(i)
+                elif i.done and not twin.done:
+                    twin.done, twin.text = True, i.text
+        self.top = lines(base.top, self.top, other.top)
+        self.lab_free = lines(base.lab_free, self.lab_free, other.lab_free)
+        self.gone_free = lines(base.gone_free, self.gone_free, other.gone_free)
+        for name in ("free", "rest"):
+            o, a, b = getattr(base, name), getattr(self, name), getattr(other, name)
+            for key in list(a) + [k for k in b if k not in a]:
+                a[key] = lines(o.get(key, []), a.get(key, []), b.get(key, []))
+
+    def save(self):
+        text = self.text()
+        if text != self.old:
+            write(self.path, text)
+            self.old, self.started = text, True
+
+    def item(self, iid):
+        iid = iid.lstrip("0")
+        if iid not in self.items:
+            die(f"{self.track.name} has no {iid} (course show {self.track.name})")
+        return self.items[iid]
+
+    def count(self):
+        reads = [i for k, i in self.items.items() if "." not in k]
+        todo = [i for k, i in self.items.items() if "." in k]
+        return (sum(i.done for i in reads), len(reads), sum(i.done for i in todo), len(todo),
+                sum(i.done for i in self.checks), len(self.checks))
+
+    def next(self):
+        for m in self.track.modules:
+            for iid, title in m.items():
+                if not self.items[iid].done:
+                    return m, iid, title
+        return None
+
+
+def write(path, text):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(f".{path.name}.tmp")
+    tmp.write_text(text)
+    tmp.replace(path)
+
+
+def started():
+    names = Track.names()
+    have = {p.stem for p in (folder() / "progress").glob("*.md")}
+    out = [Progress(Track(n)) for n in names if n in have]
+    return sorted(out, key=lambda p: (p.exam is None or p.exam < TODAY, p.exam or ""))
+
+
+def days(exam):
+    n = (datetime.date.fromisoformat(exam) - datetime.date.today()).days
+    return f"in {n} days" if n > 1 else {1: "tomorrow", 0: "today"}.get(n, "passed")
+
+
+def copy_docs():
+    """lab/: a read-only copy of docs, for Obsidian. Only a folder with our mark in it is touched."""
+    to = folder() / "lab"
+    mark = to / ".made-by-course"
+    if to.is_symlink() or (to.exists() and not mark.exists()):
+        return
+    to.mkdir(exist_ok=True)
+    mark.touch()
+    want = {p.relative_to(DOCS): p for p in DOCS.rglob("*") if p.is_file() and p.suffix in (".md", ".sh", ".png", ".svg")}
+    for rel, src in want.items():
+        dst = to / rel
+        if not dst.exists() or dst.read_bytes() != src.read_bytes():
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            tmp = dst.with_name(f".{dst.name}.tmp")
+            tmp.write_bytes(src.read_bytes())
+            tmp.chmod(0o444)
+            tmp.replace(dst)
+    for old in [p for p in to.rglob("*") if p.is_file() and p != mark and p.relative_to(to) not in want]:
+        old.unlink()
+
+
+def home(tracks):
+    """Home.md, the overview for Obsidian (and for GitHub)."""
+    copy_docs()
+    rows = ["# Progress", "", "Made by `course`; what you write here is overwritten. Tick in the files below.", "",
+            "| | Read | Exercises | Passed in the lab | Exam | Next |", "|---|---|---|---|---|---|"]
+    for p in tracks:
+        r, rs, d, ds, c, cs = p.count()
+        nxt = p.next()
+        rows.append(f"| [{p.track.name}](progress/{p.track.name}.md) | {r}/{rs} | {d}/{ds} | "
+                    f"{f'{c}/{cs}' if cs else ''} | {p.exam or ''} | "
+                    f"{(nxt[1] + ' ' + nxt[2] if '.' in nxt[1] else nxt[1] + ' ' + nxt[0].title).replace('|', '/') if nxt else 'finished'} |")
+    text = "\n".join(rows) + "\n"
+    path = folder() / "Home.md"
+    if not path.is_file() or path.read_text() != text:
+        write(path, text)
+
+
+# ---- the commands ------------------------------------------------------------------------
+
+def bar(n, of):
+    full = round(10 * n / of) if of else 0
+    return "#" * full + "." * (10 - full)
+
+
+def overview(_=None):
+    tracks = started()
+    for p in tracks:
+        p.save()
+    home(tracks)
+    if not tracks:
+        print("Nothing started yet. 'course list' shows what there is; 'course next TRACK' starts one.")
+        return
+    width = max(len(p.track.name) for p in tracks)
+    for p in tracks:
+        r, rs, d, ds, c, cs = p.count()
+        line = f"{p.track.name:{width}}  [{bar(r + d, rs + ds)}]  read {r}/{rs}, exercises {d}/{ds}"
+        line += f", lab {c}/{cs}" if cs else ""
+        line += f", exam {p.exam} ({days(p.exam)})" if p.exam else ""
+        print(line)
+        nxt = p.next()
+        if nxt:
+            print(f"{'':{width}}  next: {describe(*nxt)}")
+
+
+def describe(m, iid, title):
+    return f"{iid} {title}" if "." in iid else f"read {iid}. {m.title}"
+
+
+def cmd_list(_):
+    have = {p.stem for p in (folder() / "progress").glob("*.md")} if CONF.is_file() or "COURSE_DIR" in os.environ else ()
+    for name in Track.names():
+        t = Track(name)
+        cards = f", {len(made_cards(t)):3} cards"
+        print(f"{'*' if name in have else ' '} {name:22} {len(t.modules):3} modules, "
+              f"{sum(len(m.exercises) for m in t.modules):3} exercises{cards}  {t.title}")
+
+
+def cmd_show(a):
+    p = Progress(Track(a.track))
+    print(p.track.title + (f"\nExam {p.exam} ({days(p.exam)})" if p.exam else ""))
+    for m in p.track.modules:
+        print(f"\n[{'x' if p.items[m.id].done else ' '}] {m.id}. {m.title}")
+        for iid, _ in list(m.items())[1:]:
+            i = p.items[iid]
+            print(f"    [{'x' if i.done else ' '}] {iid:5} {i.text}")
+            for line in i.below:
+                print(f"            {line.strip()}")
+    if p.checks:
+        print(f"\n{LAB}")
+        for c in p.checks:
+            print(f"    [{'x' if c.done else ' '}] {c.text}")
+
+
+def cmd_next(a):
+    tracks = [Progress(Track(a.track))] if a.track else started()
+    for p in tracks:
+        nxt = p.next()
+        if nxt:
+            p.save()
+            m, iid, _ = nxt
+            print(f"{p.track.name}: {describe(*nxt)}")
+            print(f"  course open {p.track.name} {m.id}\n  course {'done' if '.' in iid else 'read'} {p.track.name} {iid}")
+            return
+    print("Nothing left." if tracks else "Nothing started: course next TRACK (see course list)")
+
+
+def cmd_open(a):
+    t = Track(a.track)
+    m = t.module(a.module)
+    text = m.path.read_text()
+    if t.kind == "cert":
+        name, keep, on = None, [], False
+        code, n = False, 0
+        for line in text.splitlines():
+            code ^= line.lstrip().startswith("```")
+            if line.startswith("## ") and not code:
+                n += 1
+                on = str(n) == m.id
+            if on:
+                keep.append(line)
+        text = "\n".join(keep) + "\n"
+    if not sys.stdout.isatty():
+        sys.stdout.write(text)
+    elif shutil.which("glow"):
+        subprocess.run(["glow", "-p", "-"], input=text, text=True)
+    else:
+        subprocess.run([os.environ.get("PAGER") or "less"], input=text, text=True)
+
+
+def tick(a, done):
+    p = Progress(Track(a.track))
+    for iid in a.ids:
+        item = p.item(iid)
+        item.tick(done)
+        if getattr(a, "message", None):
+            item.below.append(f"  - {TODAY}: {' '.join(a.message.split())}")
+        print(f"[{'x' if done else ' '}] {p.track.name} {item.id} {item.text}")
+    p.save()
+    home(started())
+    nxt = p.next()
+    if done:
+        print(f"next: {describe(*nxt)}" if nxt else "That was the last one.")
+
+
+def cmd_read(a):
+    for iid in a.ids:
+        if "." in iid:
+            die(f"{iid} is an exercise: course done {a.track} {iid}")
+    tick(a, True)
+
+
+def cmd_check(a):
+    p = Progress(Track(a.track))
+    command = p.track.check_command()
+    if not shutil.which("mklab"):
+        die("mklab isn't in PATH: run ./setup.sh")
+    print(f"+ {command}", file=sys.stderr)
+    run = subprocess.run(["bash", "-c", command], cwd=REPO, stdout=subprocess.PIPE, text=True)
+    print(run.stdout, end="")
+    seen = {}
+    for line in run.stdout.splitlines():
+        m = re.match(r"(PASS|FAIL)\s+(.+)", line)
+        if m:
+            label = re.sub(r"\s+", " ", m.group(2)).strip()
+            seen[label] = seen.get(label, True) and m.group(1) == "PASS"
+    if not seen:
+        die(f"no answer from the lab. Is it up? ({command.split()[2]}: mklab up {command.split()[2]})")
+    have = {DATE.sub("", c.text).strip(): c for c in p.checks}
+    new = 0
+    for label, ok in seen.items():
+        item = have.get(label)
+        if not item:
+            item = Item("check", label)
+            p.checks.append(item)
+        if ok and not item.done:
+            item.tick()
+            new += 1
+    p.save()
+    home(started())
+    print(f"\n{sum(seen.values())} of {len(seen)} pass now, {new} for the first time. "
+          "What has passed once stays ticked.")
+
+
+def cmd_exam(a):
+    if a.date != "-":
+        try:
+            a.date = datetime.date.fromisoformat(a.date).isoformat()
+        except ValueError:
+            die("the date is YYYY-MM-DD")
+    p = Progress(Track(a.track))
+    p.exam = None if a.date == "-" else a.date
+    p.save()
+    home(started())
+    print(f"{p.track.name}: " + (f"exam {p.exam}, {days(p.exam)}" if p.exam else "no exam date"))
+
+
+# ---- Anki --------------------------------------------------------------------------------
+
+def raw_sections(path):
+    """[title, lines] for each '## ' of a Markdown file, code blocks included."""
+    out, code = [], False
+    for line in path.read_text().splitlines():
+        if line.startswith("## ") and not code:
+            out.append([line[3:], []])
+            continue
+        if line.lstrip().startswith("```"):
+            code = not code
+        if out:
+            out[-1][1].append(line)
+    return out
+
+
+def raw_items(lines):
+    """The items of a '1. ...' list as they stand, code blocks included."""
+    out, code = [], False
+    for line in lines:
+        if re.match(r"\d+\. ", line) and not code:
+            out.append([line.split(" ", 1)[1]])
+        elif out and (not line.strip() or line.startswith("  ")):
+            out[-1].append(line)
+        elif out:
+            break
+        if re.match(r"(?:\d+\. )?\s*```", line):
+            code = not code
+    return ["\n".join([i[0], textwrap.dedent("\n".join(i[1:]))]).strip() for i in out]
+
+
+def solution(block, n):
+    """The part of a code block under the comment '# n', if the block is marked that way."""
+    fence, *lines = block.splitlines()[:-1]
+    part, on = [], False
+    for line in lines:
+        m = re.match(r"# (\d+)(?:\s{2,}|$)", line)
+        if m:
+            on = int(m.group(1)) == n
+        if on:
+            part.append(line)
+    return ["\n".join([fence, *part, "```"])] if part else []
+
+
+def made_cards(track):
+    """(name, question, answer) from the text itself: the exercise in front, the solution behind."""
+    out = []
+    if track.kind == "course":
+        for m in track.modules:
+            part = {title.split(":")[0]: lines for title, lines in raw_sections(m.path)}
+            asks, answers = raw_items(part.get("Exercises", [])), raw_items(part.get("How to solve", []))
+            if len(asks) != len(answers):
+                continue        # not one solution per exercise
+            for n, (ask, answer) in enumerate(zip(asks, answers), 1):
+                out.append((f"{m.title}/{short(ask)}", f"**{m.id}.{n} {m.title}**\n\n{ask}", answer))
+        return out
+    sections = [x for x in raw_sections(track.text) if not x[0].startswith("Verification")]
+    for m, (_, lines) in zip(track.modules, sections):
+        text = "\n".join(lines)
+        why = re.search(r"\*\*(?:Explanation|What this means)\.\*\*(.*?)\n\s*\n", text + "\n\n", re.S)
+        if why:
+            out.append((f"{m.title}/why", f"**{m.id}. {m.title}**\n\nWhat must you know here?", why.group(1).strip()))
+        blocks = [b for b in re.findall(r"^```.*?^```", text, re.S | re.M)]
+        plain = re.sub(r"^```.*?^```", "", text, flags=re.S | re.M)
+        listed, on = [], False
+        for line in plain.splitlines():
+            if line.startswith("### "):
+                on = line.startswith("### Exercises")
+            elif on:
+                listed.append(line)
+        asks = numbered(listed) or inline(plain)
+        for n, ask in enumerate(asks, 1):
+            marked = [x for b in blocks for x in solution(b, n)]
+            if marked:
+                out.append((f"{m.title}/{short(ask)}", f"**{m.id}.{n} {m.title}**\n\n{ask.strip()}", "\n\n".join(marked)))
+            elif blocks:
+                note = "The solution for the whole section:\n\n" if len(asks) > 1 else ""
+                out.append((f"{m.title}/{short(ask)}", f"**{m.id}.{n} {m.title}**\n\n{ask.strip()}", note + "\n\n".join(blocks)))
+    return out
+
+
+def own_cards(track):
+    """cards/TRACK.md in the private folder: '- question', then '  - answer' (one or more)."""
+    path = folder() / "cards" / f"{track.name}.md"
+    out = []
+    for n, line in enumerate(path.read_text().splitlines() if path.is_file() else [], 1):
+        if line.startswith("- "):
+            out.append([line[2:], []])
+        elif re.match(r"(  +|\t)- ", line) and out:
+            out[-1][1].append(line.strip()[2:])
+        elif line.strip() and not line.startswith("#"):
+            die(f"{path}:{n}: neither '- question' nor '  - answer'")
+    for question, answers in out:
+        if not answers:
+            die(f"{path}: no answer to: {question}")
+    return [(f"own/{q}", q, "\n\n".join(a)) for q, a in out]
+
+
+def rich(text):
+    """Enough Markdown to HTML for a card, on one line."""
+    kept = []
+
+    def keep(markup):
+        kept.append(markup)
+        return f"\0{len(kept) - 1}\0"
+
+    def pre(m):
+        code = html.escape(textwrap.dedent(m.group(1)).strip("\n"), quote=False).replace("\n", "<br>")
+        return keep(f'<pre style="text-align:left">{code}</pre>')
+    text = re.sub(r"^[ \t]*```[^\n]*\n(.*?)^[ \t]*```[ \t]*$", pre, text, flags=re.S | re.M)
+    text = re.sub(r"``(.+?)``|`([^`]+)`",
+                  lambda m: keep(f"<code>{html.escape((m.group(1) or m.group(2)).strip(), quote=False)}</code>"), text)
+    text = html.escape(text, quote=False)
+    text = re.sub(r"\[([^]]*)\]\([^)]*\)", r"\1", text)
+    text = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", text, flags=re.S)
+    text = re.sub(r"\n(?=\s*(?:- |\|))", "<br>", text)
+    text = re.sub(r"\n\s*\n", "<br><br>", text.strip())
+    text = re.sub(r"\s+", " ", text)
+    text = re.sub("\0(\\d+)\0", lambda m: kept[int(m.group(1))], text)
+    return re.sub(r"(<br>|\s)*(<pre.*?</pre>)(<br>|\s)*", r"\2", text).replace("\n", " ").replace("\t", "    ")
+
+
+def cmd_anki(a):
+    names = Track.names() if a.tracks == ["all"] else a.tracks or [p.track.name for p in started()]
+    rows, used, seen = [], [], set()
+    for name in names:
+        t = Track(name)
+        cards = made_cards(t) + own_cards(t)
+        if not cards:
+            if a.tracks != ["all"]:
+                print(f"{name}: no cards", file=sys.stderr)
+            continue
+        used.append(f"{name} {len(cards)}")
+        for key, question, answer in cards:
+            key = f"{name}\n{key}"
+            while key in seen:
+                key += "+"
+            seen.add(key)
+            guid = "lab-" + hashlib.sha256(key.encode()).hexdigest()[:16]
+            rows.append("\t".join([guid, f"{name}: {rich(question)}", rich(answer), t.deck, f"lab::{name}"]))
+    if not rows:
+        die("no cards to export: name a track, or 'all'")
+    out = Path(a.output).expanduser() if a.output else folder() / "anki" / "cards.txt"
+    head = ["#separator:tab", "#html:true", "#notetype:Basic", "#guid column:1", "#deck column:4", "#tags column:5"]
+    write(out, "\n".join(head + rows) + "\n")
+    print(f"{len(rows)} cards: {', '.join(used)}\n{out}\nIn Anki: File > Import, and choose that file. "
+          "Importing again updates the cards and keeps your history.")
+
+
+# ---- the folder and git ------------------------------------------------------------------
+
+def git(path, *args, check=True):
+    run = subprocess.run(["git", "-C", str(path), *args], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    if check and run.returncode:
+        die(f"git {args[0]}: {run.stdout.strip()}")
+    return run
+
+
+def cmd_init(a):
+    path = Path(a.dir).expanduser().resolve()
+    if path == REPO or REPO in path.parents:
+        die("not inside this repo: it is public, and your progress isn't")
+    if a.url and not path.exists():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        if subprocess.run(["git", "clone", a.url, str(path)]).returncode:
+            die("git clone failed")
+    elif a.url:
+        die(f"{path} exists already: leave out the URL, or choose another folder")
+    path.mkdir(parents=True, exist_ok=True)
+    if git(path, "rev-parse", "--git-dir", check=False).returncode:
+        git(path, "init", "-q", "-b", "main")
+    ignore = path / ".gitignore"
+    lines = ignore.read_text().splitlines() if ignore.is_file() else []
+    want = [l for l in ("/lab/", "/anki/", "/.trash/", "/.obsidian/workspace*.json") if l not in lines]
+    if want:
+        write(ignore, "\n".join(lines + want) + "\n")
+    # 'course sync' merges by exercise, not by line, so two machines don't conflict
+    attributes = path / ".gitattributes"
+    if not attributes.exists():
+        write(attributes, "Home.md merge=union\nprogress/*.md merge=course\n")
+    # Obsidian: ordinary relative Markdown links, which GitHub and 'course' understand too
+    settings = path / ".obsidian" / "app.json"
+    if not settings.exists():
+        write(settings, json.dumps({"useMarkdownLinks": True, "newLinkFormat": "relative"}, indent=2) + "\n")
+    lab = path / "lab"
+    if lab.is_symlink() or (lab.exists() and not (lab / ".made-by-course").exists()):
+        die(f"{lab} is in the way: it is where the copy of the texts goes")
+    (path / "progress").mkdir(exist_ok=True)
+    write(CONF, f"{path}\n")
+    os.environ.pop("COURSE_DIR", None)
+    home(started())
+    print(f"Progress is kept in {path}")
+    if not git(path, "remote").stdout.strip():
+        print("It has no remote, so no backup yet. With GitHub's gh, a private one is:\n"
+              f"  gh repo create NAME --private --source {path} --remote origin\n  course sync")
+
+
+def cmd_merge(a):
+    """The git merge driver that sync uses: base, ours (the answer goes here), theirs, name."""
+    track = Track(Path(a.name).stem)
+    base, ours, theirs = (Progress(track, Path(f).read_text()) for f in (a.base, a.ours, a.theirs))
+    ours.merge(base, theirs)
+    Path(a.ours).write_text(ours.text())
+
+
+def cmd_sync(_):
+    path = folder()
+    if git(path, "rev-parse", "--git-dir", check=False).returncode:
+        die(f"{path} isn't in a git repo (course init {path})")
+    remote = git(path, "remote").stdout.split()
+    if remote and shutil.which("gh"):
+        url = git(path, "remote", "get-url", remote[0]).stdout.strip()
+        if "github.com" in url:
+            seen = subprocess.run(["gh", "repo", "view", url, "--json", "visibility", "-q", ".visibility"],
+                                  capture_output=True, text=True).stdout.strip()
+            if seen == "PUBLIC":
+                die(f"{url} is public. Make it private, or choose another repo.")
+    def commit():
+        git(path, "add", "-A", "--", ".")
+        if git(path, "diff", "--cached", "--quiet", "--", ".", check=False).returncode:
+            git(path, "commit", "-q", "-m", f"Progress {TODAY}", "--", ".")
+    overview()
+    commit()
+    if not remote:
+        print("Committed. No remote, so nothing is pushed (course init explains).")
+        return
+    branch = git(path, "branch", "--show-current").stdout.strip()
+    if git(path, "ls-remote", "--exit-code", "--heads", remote[0], branch, check=False).returncode == 0:
+        me = shlex.quote(str(Path(__file__).resolve()))
+        run = git(path, "-c", f"merge.course.driver={me} merge %O %A %B %P",
+                  "pull", "-q", "--rebase", remote[0], branch, check=False)
+        if run.returncode:
+            git(path, "rebase", "--abort", check=False)
+            die(f"git pull failed; look at it in {path}:\n{run.stdout.strip()}")
+        tracks = started()
+        for p in tracks:
+            p.save()
+        home(tracks)
+        commit()
+    git(path, "push", "-q", "-u", remote[0], branch)
+    print("Pushed.")
+
+
+def main():
+    if len(sys.argv) > 1 and sys.argv[1] in ("-h", "--help", "help"):
+        print(__doc__.strip())
+        return
+    ap = argparse.ArgumentParser(prog="course", add_help=False, usage="course [COMMAND] (course -h explains)")
+    sub = ap.add_subparsers(dest="cmd")
+
+    def add(name, func, *args):
+        s = sub.add_parser(name)
+        for arg, kw in args:
+            s.add_argument(*arg.split(), **kw)
+        s.set_defaults(func=func)
+    track, ids = ("track", {}), ("ids", {"nargs": "+"})
+    add("list", cmd_list)
+    add("show", cmd_show, track)
+    add("next", cmd_next, ("track", {"nargs": "?"}))
+    add("open", cmd_open, track, ("module", {}))
+    add("read", cmd_read, track, ids)
+    add("done", lambda a: tick(a, True), track, ids, ("-m --message", {}))
+    add("undo", lambda a: tick(a, False), track, ids)
+    add("check", cmd_check, track)
+    add("exam", cmd_exam, track, ("date", {}))
+    add("anki", cmd_anki, ("tracks", {"nargs": "*"}), ("-o --output", {}))
+    add("sync", cmd_sync)
+    add("merge", cmd_merge, *((n, {}) for n in ("base", "ours", "theirs", "name")))
+    add("init", cmd_init, ("dir", {}), ("url", {"nargs": "?"}))
+    a = ap.parse_args()
+    (a.func if a.cmd else overview)(a)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except BrokenPipeError:
+        sys.stderr.close()

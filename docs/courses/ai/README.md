@@ -52,6 +52,19 @@ missing and the access needed to write them, and of the certifications to look i
 In a hurry: 1, 2, 4, 6, 8, 14 and 15 are the core. No programming: 1, 2, 3, 8, 13, 18 and 19.
 **Operations, DevOps or SRE**: 1, 2, 4, 4b, 6, 8, **16b**, 12, 12b, 9, 10, 16, 17; then the rest as you like.
 
+## Read, tick and remember
+
+Two tools are recommended for going through the course, besides `course` in this repo, which keeps track of what you have read, done and passed in the lab:
+
+- **[Obsidian](https://obsidian.md/download)** to read it, tick the exercises and write your own notes.
+- **[Anki](https://apps.ankiweb.net/)** to remember it: `course anki ai` makes cards of the exercises and solutions.
+
+```
+course next ai
+```
+
+How to set it up, with a private backup in git: [Keeping track, and remembering](../../progress.md).
+
 ## The lab
 
 One Ubuntu VM with everything installed, and the exercise projects in `~/ai-course`:
