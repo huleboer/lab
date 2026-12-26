@@ -131,6 +131,7 @@ mklab down pfsense
 | `pentest`   | Kali (desktop over RDP), Samba AD with weak accounts, a vulnerable web/Linux box, a local LLM (Ollama, Open WebUI) | 15 GiB (`PENTEST_AI=0`: 9) |
 | `containers` | the containers course: Docker Engine, Podman, Buildah, Skopeo, Trivy, Cosign on 2 Ubuntu servers, and 12 broken containers to repair | 6 GiB |
 | `ai`        | the AI course: coding agents (Claude Code, Copilot CLI, Codex, Antigravity), Ollama, llama.cpp, Open WebUI, n8n, CrewAI, PyTorch | 10 GiB |
+| `sandbox`   | [AI agents with a spending limit](docs/sandbox.md): coding agents on one VM, the API keys and a budget (LiteLLM) on another | 9 GiB |
 | `oracle`    | Oracle AI Database 26ai Free on RHEL 9, JDK 21                        | 6 GiB   |
 | `rancher`   | Rancher on RKE2 (official RPMs) on RHEL 8: 3 servers + 3 agents       | 18 GiB, ~50 GiB disk |
 | `idm`       | Red Hat IdM on RHEL 8: server, replica-to-be, 2 clients               | 9 GiB   |

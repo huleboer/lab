@@ -18,6 +18,8 @@ certification labs in VMs.
 - `lib/labs/<lab>.lab` - lab definitions (bash, sourced by `mklab`; see `bin/mklab` header).
 - `docs/labs.md` - user documentation for the labs: prerequisites, settings, pitfalls.
   Update it with a lab (new variable, new pitfall). Not linked into `$HOME`.
+- `docs/sandbox.md` - the `sandbox` lab's design, and the accounts and limits it wants. Never put account names, mail
+  addresses or keys there.
 - `docs/certs/<cert>.md` - per-certification study guides: the official exam objectives
   (linked and dated - verify the URL, never invent one), an explanation of each domain,
   exercises, worked solutions, and a read-only verification script
@@ -75,7 +77,7 @@ DNS domains. So:
   `mkvm -V`), detect it from the ISO name, and give it defaults in `etc/mkvm.conf`.
 - New lab = a new `lib/labs/<name>.lab` (see the `bin/mklab` header for the lab
   language). Done: pfsense, lfcs, cka, ckad, cks, ckne, ica, platform, pca, otca, cba,
-  vault, openbao, artifactory, gitlab, elastic, splunk, pentest (Kali), ai (AI tools), containers (Docker, Podman), oracle,
+  vault, openbao, artifactory, gitlab, elastic, splunk, pentest (Kali), ai (AI tools), containers (Docker, Podman), sandbox (AI agents with a budget), oracle,
   rancher, idm, satellite (Foreman + Katello, or Red Hat Satellite with
   `SAT_PRODUCT=satellite`), rhel (RHCSA), ansible (RHCE EX294). Planned: OpenShift
   (single-node OKD/CRC), SUSE (openSUSE Leap base), OpenStack. The README maps

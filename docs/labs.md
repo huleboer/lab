@@ -504,6 +504,27 @@ CrewAI, PyTorch and Playwright in virtualenvs. Everything runs on the CPU.
 - Existing files in `~/ai-course` are never overwritten. For a fresh start of one project, delete it and run
   `mklab setup ai`.
 
+### sandbox: AI agents with a spending limit
+
+agent1 has the same coding agents as the `ai` lab; keys1 holds the API keys behind LiteLLM (with PostgreSQL) and
+nginx, counts the cost and stops at a budget. The design, the accounts to make and what it doesn't protect against:
+[sandbox.md](sandbox.md).
+
+| var | default | |
+|---|---|---|
+| `SANDBOX_BUDGET`, `SANDBOX_PERIOD` | 20, 30d | USD for all agents together, and when it starts again |
+| `SANDBOX_KEY_DAYS` | 7 | life of the agent's gateway key; `mklab setup sandbox` makes a new one |
+| `SANDBOX_MODELS` | see the lab file | `provider/model`, only these work; each must be in the price list |
+| `SANDBOX_PRICES` | pinned | commit of LiteLLM's price list; a newer one for newer models |
+| `SANDBOX_ALLOW` | empty | private networks agent1 may reach, e.g. another lab's `10.70.0.0/24` |
+| `SANDBOX_MEMORY`, `SANDBOX_DISK` | 6144, 30 | agent1 |
+| `SANDBOX_LITELLM_IMAGE`, `SANDBOX_POSTGRES_IMAGE`, `SANDBOX_NGINX_IMAGE` | pinned | |
+| `SANDBOX_NET`, `SANDBOX_ISO` | 10.98.0, live-server | |
+
+- API keys don't go in `mkvm.local.conf`: type them on keys1, at `sandbox provider add`.
+- A model without a price would be free in the budget, so then the gate stays closed and the step fails.
+- agent1 can't reach private networks, this host included. A browser on this host can reach agent1.
+
 ### containers: Docker and Podman (a course; EX188, DCA)
 
 The machines for the course in [docs/courses/containers/](courses/containers/README.md). box1 is where you

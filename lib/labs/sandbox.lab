@@ -1,0 +1,64 @@
+# sandbox.lab - let AI agents work with real models, with a spending limit they can't reach:
+# keys1 holds the API keys behind a gateway (LiteLLM) that counts the cost and stops at a budget;
+# agent1 has the coding agents and only a short-lived gateway key. See docs/sandbox.md.
+# The provider's own limit is the real cap: set it in their console before you add a key here.
+LAB_DESC="AI sandbox: coding agents on one VM, the API keys and a budget on another"
+LAB_PREFIX=sbx
+N=${SANDBOX_NET:-10.98.0}
+SANDBOX_ISO=${SANDBOX_ISO:-live-server}
+SANDBOX_MEMORY=${SANDBOX_MEMORY:-6144}               # MiB, agent1
+SANDBOX_DISK=${SANDBOX_DISK:-30}                     # GiB (thin), agent1
+SANDBOX_BUDGET=${SANDBOX_BUDGET:-20}                 # USD per period, for all agents together
+SANDBOX_PERIOD=${SANDBOX_PERIOD:-30d}                # when the budget starts again
+SANDBOX_KEY_DAYS=${SANDBOX_KEY_DAYS:-7}              # life of the agent's gateway key; 'setup' makes a new one
+SANDBOX_MODELS=${SANDBOX_MODELS:-anthropic/claude-opus-5-6 anthropic/claude-sonnet-5-6 anthropic/claude-haiku-5-5 openai/gpt-6.2-sol openai/gpt-6-luna gemini/gemini-3.8-flash gemini/gemini-3.5-flash-lite}
+SANDBOX_ALLOW=${SANDBOX_ALLOW:-}                     # private networks agent1 may reach, e.g. "10.70.0.0/24"
+SANDBOX_LITELLM_IMAGE=${SANDBOX_LITELLM_IMAGE:-ghcr.io/berriai/litellm:v1.115.1@sha256:77a5829661ef3bcf03ba661ce9e59668ceaab6e1d1dc6dc52b14811209c43110}
+SANDBOX_PRICES=${SANDBOX_PRICES:-295a1f19eb87dce950aa611153636f5eac16f797}  # commit of LiteLLM's price list
+SANDBOX_POSTGRES_IMAGE=${SANDBOX_POSTGRES_IMAGE:-docker.io/library/postgres:18.7}
+SANDBOX_NGINX_IMAGE=${SANDBOX_NGINX_IMAGE:-docker.io/library/nginx:1.30.9}
+CLAUDE_CHANNEL=${CLAUDE_CHANNEL:-stable}
+COPILOT_VERSION=${COPILOT_VERSION:-1.0.129}
+CODEX_VERSION=${CODEX_VERSION:-0.180.0}
+SRT_VERSION=${SRT_VERSION:-0.0.84}
+UV_VERSION=${UV_VERSION:-0.14.0}
+AI_NODE_MAJOR=${AI_NODE_MAJOR:-24}
+AI_PLAYWRIGHT_MCP_VERSION=${AI_PLAYWRIGHT_MCP_VERSION:-0.0.88}
+
+lab_net lan nat $N.0/24 dhcp=$N.100-$N.199
+lab_vm keys1  "$SANDBOX_ISO" -c 2 -m 3072 -d 20 -N "lan,ip=$N.10/24"
+lab_vm agent1 "$SANDBOX_ISO" -c 4 -m "$SANDBOX_MEMORY" -d "$SANDBOX_DISK" -N "lan,ip=$N.11/24"
+
+lab_step machines "the gateway with the keys and the budget; the coding agents and their firewall"
+machines() {
+    local pid
+    lab_ready keys1; lab_ready agent1
+    lab_script keys1 sandbox-keys.sh ADDR="$N.10" AGENT="$N.11" MODELS="$SANDBOX_MODELS" \
+        BUDGET="$SANDBOX_BUDGET" PERIOD="$SANDBOX_PERIOD" KEY_DAYS="$SANDBOX_KEY_DAYS" PRICES="$SANDBOX_PRICES" \
+        LITELLM_IMAGE="$SANDBOX_LITELLM_IMAGE" POSTGRES_IMAGE="$SANDBOX_POSTGRES_IMAGE" NGINX_IMAGE="$SANDBOX_NGINX_IMAGE" & pid=$!
+    lab_script agent1 ai-tools.sh NODE_MAJOR="$AI_NODE_MAJOR" UV_VERSION COPILOT_VERSION CODEX_VERSION SRT_VERSION \
+        PLAYWRIGHT_MCP_VERSION="$AI_PLAYWRIGHT_MCP_VERSION" CLAUDE_CHANNEL LAB_USER="$VM_USER"
+    lab_script agent1 sandbox-agent.sh GATEWAY="$N.10" ROUTER="$N.1" ALLOW="$SANDBOX_ALLOW" LAB_USER="$VM_USER"
+    wait "$pid"
+}
+lab_step key "a new gateway key for the agent"
+key() {
+    lab_ready keys1; lab_ready agent1
+    # straight from one VM to the other: never on the screen or in a log
+    lab_ssh keys1 sandbox new-key | lab_ssh agent1 sandbox-key
+}
+
+lab_info <<X
+AI sandbox: Ubuntu, network $N.0/24
+  agent1.$LAB_VM_DOMAIN ($N.11), 'mklab ssh sandbox agent1': let the agents loose here
+      claude-sandbox, codex-sandbox     through the gateway, on the budget
+      claude, codex, copilot, agy       your own login (outside the budget: the plan is the limit)
+      sandbox-env COMMAND               any program, with the gateway's address and key set
+  keys1.$LAB_VM_DOMAIN  ($N.10), 'mklab ssh sandbox root@keys1': only you
+      sandbox provider add anthropic    paste a key (openai, gemini too); it isn't shown
+      sandbox status | test | stop | start
+  Budget: \$$SANDBOX_BUDGET per $SANDBOX_PERIOD for all agents; the agent's key lives $SANDBOX_KEY_DAYS days,
+  'mklab setup sandbox' makes a new one (the spending so far still counts).
+
+Set the limit at the provider first. Accounts, step by step: docs/sandbox.md in the repo.
+X

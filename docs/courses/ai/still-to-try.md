@@ -100,6 +100,9 @@ general knowledge and were not looked up; they change often.
 
 ### Giving an agent access, on the day
 
+The [`sandbox` lab](../../sandbox.md) is made for this: the API keys on one VM, the agent on another, and a budget between them.
+Without it:
+
 Never paste a password or a key into the chat, and never put one in this repository: it is public. Instead:
 
 1. **Log in yourself**, on the lab VM: `claude`, `codex login --device-auth`, `copilot login`, `agy`, `gh auth login`, and
