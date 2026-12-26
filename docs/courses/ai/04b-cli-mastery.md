@@ -135,6 +135,10 @@ Copilot, in `.github/hooks/guard.json`, and Antigravity, in `.agents/hooks.json`
     { "command": "python3 ~/ai-course/hooks/guard.py --agy" } ] } ] } }
 ```
 
+**Copilot skips the project's hooks in a folder you haven't trusted.** With `copilot -p` you get one warning line, and the command runs.
+Start `copilot` there once and say yes to trusting the folder, or add it to `trustedFolders` in `~/.copilot/config.json`. Then test that the guard
+says no, before you rely on it.
+
 **A guard on text is a seat belt, not a wall.** `python3 -c "import shutil; …"` goes past it. The wall is the sandbox (module 8) and accounts with few rights.
 
 ### Round 5: tmux, and knowing when it is done

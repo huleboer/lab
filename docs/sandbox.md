@@ -55,7 +55,7 @@ Never paste a key into a chat or a file in this repository. Type it at `sandbox 
 | **OpenAI API** | a project of its own, a monthly spend limit with *Enforce a hard limit* **on** | [projects](https://help.openai.com/en/articles/9186755-managing-projects-in-the-api-platform) |
 | **Gemini API** | the free tier, or Prepay with a monthly spend cap on the project | [billing](https://ai.google.dev/gemini-api/docs/billing) |
 | **Google account** | one made for this, for AI Studio and Antigravity: a login on agent1 must not lead to your mail | |
-| **GitHub** | an empty, private test repository | |
+| **GitHub** | a private test repository, and for Copilot on agent1 a [fine-grained token](https://github.com/settings/personal-access-tokens/new) with *Copilot Requests* and nothing else: `copilot login --with-token` | |
 | **AWS** | the Free plan: no charges, ends after 6 months or when the credit is used. Keep it out of AWS Organizations, which upgrades it | [plans](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/free-tier-plans.html) |
 | **AWS, paid** | a spend limit on the project, which pauses everything in it | [spend limit](https://docs.aws.amazon.com/accounts/latest/reference/create-spend-limit.html) |
 | **Azure** | the free account, with its spending limit left on. Pay-as-you-go has none | [spending limit](https://learn.microsoft.com/en-us/azure/cost-management-billing/manage/spending-limit) |
@@ -85,7 +85,7 @@ exactly by [the price list](https://platform.claude.com/docs/en/about-claude/pri
 twice as high: it didn't know the newest models' prices. Trust `sandbox status` and the provider's Console.
 OpenAI (two models, and Codex) works as well. Gemini's free tier works too, but Gemini 3.8 Flash
 took three minutes for one word that day, or timed out; 3.5 Flash-Lite took half a second. `sandbox status` counts free calls at the paid
-price. Not tested yet: the price of the providers' own tools (web search), and Copilot here.
+price. Not tested yet: the price of the providers' own tools (web search).
 
 Calls that break off may keep a part of the budget reserved: agents are refused while `sandbox status` shows room.
 `sandbox apply` clears it.
