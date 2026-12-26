@@ -1,0 +1,4 @@
+Fjordlogg: logistics for fish farms
+Fjordlogg plans transport for 40 fish farms along the coast. The company has 85 employees.
+The IT department runs its own servers in two locations.
+In March 2026 a failed disk stopped the booking system for two days, because the backup had not run since January.

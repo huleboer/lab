@@ -48,6 +48,14 @@ ok "the hook allows tasks.py"         sh_ "echo '{\"tool_input\":{\"file_path\":
 ok "the hooks are switched on"        sh_ "jq -e '.hooks.PreToolUse and .hooks.Stop' $t/.claude/settings.json"
 ok "MCP server: a second tool"        sh_ "echo '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/list\"}' | python3 -B mcp/server.py | jq -e '.result.tools | length > 1'"
 
+head_ "4b. The command line (hooks)"
+guard=hooks/guard.py
+ok "the guard refuses a push"         sh_ "echo '{\"tool_input\":{\"command\":\"git push\"}}' | python3 -B $guard; [[ \$? -eq 2 ]]"
+ok "the guard refuses rubbish"        sh_ "echo rubbish | python3 -B $guard; [[ \$? -eq 2 ]]"
+ok "the guard allows git status"      sh_ "echo '{\"tool_input\":{\"command\":\"git status\"}}' | python3 -B $guard"
+ok "you closed a way round it"        sh_ "[[ \$(git -C hooks log --oneline -- guard.py | wc -l) -gt 1 ]] || ! git -C hooks diff --quiet -- guard.py"
+ok "audit.jsonl has entries"          sh_ 'jq -es "length > 3" hooks/audit.jsonl'
+
 head_ "7. Context and agents (tasks)"
 ok "PLAN.md with a step ticked off"   grep -qiE '^ *[-*] \[x\]' $t/PLAN.md
 
@@ -65,6 +73,20 @@ ok "n8n: the triage flow answers"     sh_ 'curl -fsS -m 100 localhost:5678/webho
 ok "CrewAI wrote a note"              test -s crew/out/note.md
 ok "check.py tests exactly 10 disks"  grep -qE '\(10, *(False|True), *9[05]0\)' browser/check.py
 ok "the page gives 10% from 10 disks" grep -qE 'count *>= *10' browser/site/index.html
+
+head_ "12b. Build an agent (agent)"
+ok "all four leads have an answer"    sh_ 'jq -e "length == 4 and all(.[]; .fit)" agent/out/leads.json'
+ok "a third tool"                     grep -q 'def employees' agent/agent.py
+
+head_ "16b. Operations (ops)"
+ok "a postmortem that names the pool" sh_ 'grep -qi "pool" ops/incident/postmortem.md && grep -q 7f3c2a1 ops/incident/postmortem.md'
+ok "look refuses other commands"      sh_ 'HOME= ops/look "rm x"; [[ $? -eq 2 ]]'
+ok "look: cert refuses an option"     sh_ 'grep -q "cert)" ops/look && ! HOME= timeout 10 ops/look "cert -x"'
+ok "a key is tied to look"            grep -qE 'command="[^"]*ops/look"' ~/.ssh/authorized_keys
+ok "the night watch has a timer"      sh_ 'grep -lqs nightly.sh ~/.config/systemd/user/*.service && ls ~/.config/systemd/user/*.timer'
+
+head_ "20b. Testers (browser)"
+ok "three verdicts, PASS or FAIL"     sh_ '[[ $(grep -lE "^(PASS|FAIL):" browser/verdicts/*/verdict.md 2>/dev/null | wc -l) -ge 3 ]]'
 
 head_ "14, 20, 21. Your own"
 ok "certcheck: a spec and a README"   test -s certcheck/SPEC.md -a -s certcheck/README.md

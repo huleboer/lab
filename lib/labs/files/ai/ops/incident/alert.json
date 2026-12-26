@@ -1,0 +1,2 @@
+{"alert": "CheckoutErrorRateHigh", "severity": "page", "started": "2026-11-17T14:09:00Z",
+ "summary": "5xx rate for checkout above 5% for 5 minutes", "value": "23%", "service": "checkout"}

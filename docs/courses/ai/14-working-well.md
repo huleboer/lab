@@ -24,6 +24,33 @@ are the test. With a check, it corrects itself:
 - expected output to compare with; a screenshot beside the sketch;
 - ask for *evidence*: "show me the command and its output", not "are you sure?".
 
+### Tests before the agent changes old code
+
+freeCodeCamp's and Scrimba's course [Learn Agentic Coding](https://www.youtube.com/watch?v=ajfQWhGQGLE) spends much of its time on this, and rightly. Two kinds:
+
+- **Characterization tests**, for code that exists: write down what it does *today*, right or wrong, *before* anything is changed. "Write tests that describe what `report.sh` does now. Don't
+  fix anything. List what looks wrong, separately." Then the agent can tidy up, and you see at once if something else changed. This is the way into every old script nobody dares to touch.
+- **Test first (TDD)**, for something new: the test, *see it fail*, commit it, then the code. A test that has never failed proves nothing.
+
+Traps when the agent writes the tests: it tests its own misunderstanding; it replaces so much with stand-ins (*mocks*) that nothing real is tested; it checks *how* the code does it instead of *what* comes out; it
+loosens the test when it doesn't pass. Two questions reveal most of it: "Which error in the code would this test *not* catch?", and "Break the code on purpose: which test fails?"
+
+### Notes in the code instead of long prompts
+
+For a small change in one certain place, write the order *there*, as a comment, and ask the agent to carry them out:
+
+```python
+# AGENT: accept dates like "tomorrow" and "+3d" too. Same error message as today.
+def parse_due(text):
+```
+
+"Do what the `AGENT:` comments say, and remove them." Exact, and several places at once. Search for leftovers before you commit: `grep -rn "AGENT:" .`
+
+### Git, as a habit
+
+A clean tree before you start; one branch per task; commit after every step that works, so there is always somewhere to go back to; and read `git diff --staged` before each. Agents are good at commit messages, and
+bad at noticing that a key or a 40 MB log came along.
+
 ### Working on systems, not just code
 
 Agents are at least as useful for administration. Safest and best that way:
@@ -31,6 +58,8 @@ Agents are at least as useful for administration. Safest and best that way:
 - Let it write a **script or playbook** you can read and run again, not type commands into a server.
 - Give it **output**, not access: `kubectl get … | claude -p …`. Need access? A read-only account.
 - Ask for a check and a way back *before* the change: "How do I see that it worked? How do I undo it?"
+
+There is a whole module about this: [16b](16b-operations.md).
 
 ### Vibe coding
 
@@ -79,6 +108,8 @@ the solution. You can only judge what you understand.
 4. **A real one.** A dull task you have at work every week. Get a *script* for it, not an answer.
 5. **Find the error.** Ask an agent: "Write a short, plausible Bash backup script with three subtle bugs. Don't
    tell me what they are." Find them. Then let another model look.
+6. **Old code.** Take a script you have that nobody dares to touch. Characterization tests first, commit, then let the agent tidy up. Did a test catch anything?
+7. **Comments as orders.** Put three `AGENT:` comments in `~/ai-course/tasks/tasks.py`, and have all of them done at once.
 
 ## How to solve
 
@@ -98,3 +129,6 @@ the solution. You can only judge what you understand.
 4. The script is worth more than the answer: it is the same next week, and costs nothing to run.
 5. Usual suspects: unquoted variables, `cd` that fails before an `rm`, a pipe that hides the error, no check
    that the disk is mounted. If you found two of three, your review is worth something.
+6. For a shell script: run it on a few made-up inputs, save the output, and compare with `diff` afterwards. That is a characterization test, and it takes ten minutes. If a test failed: was it an error, or an old
+   error that got fixed? *You* decide, not the agent.
+7. Look at the diff: did it do *only* that? And `grep -rn "AGENT:" .` must find nothing.

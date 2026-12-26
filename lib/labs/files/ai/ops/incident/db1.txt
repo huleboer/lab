@@ -1,0 +1,2 @@
+db1, 2026-11-17 14:12Z
+cpu 18%   memory 61%   disk 81% (/var/lib/postgresql)   connections 34 of 200   longest query 1.9 s

@@ -1,6 +1,7 @@
 # Still to try: what nobody has tested here yet
 
-The lab parts of this course were run for real (sandboxes, local models, n8n, CrewAI, PyTorch, Playwright). The parts
+The lab parts of this course were run for real (sandboxes, local models, n8n, CrewAI, PyTorch, Playwright, the hooks,
+the home-made agent, the incident, the SSH key that can only look). The parts
 below were **not**: they need your login, your money or hardware the lab doesn't have. They are written from the
 vendors' own pages, read on 2026-12-26. So menus, names and limits may differ from the text.
 
@@ -22,6 +23,21 @@ Tick them off as you go. When something is different, correct the module: that i
 - [ ] `codex`: log in. Only run here with a local model
 - [ ] `copilot`: log in
 - [ ] `agy`: log in
+
+**Really good at the command line** ([module 4b](04b-cli-mastery.md))
+
+- [ ] remote control: `/remote-control` in Claude Code and Antigravity, `/remote on` in Copilot, `codex remote-control` (experimental)
+- [ ] background agents: `claude --bg`, `claude agents`, `attach`; `codex agents`; `agy agentview`
+- [ ] the guard hook in Copilot and Antigravity (run here in Claude Code and Codex; for these two only by hand, in their formats)
+
+**Operations** ([module 16b](16b-operations.md))
+
+- [ ] the Kubernetes, Grafana and Terraform MCP servers against one of your own labs (`cka`, `platform`)
+- [ ] HolmesGPT or k8sgpt on a fault you have made yourself
+
+**Apps** ([module 20b](20b-apps.md))
+
+- [ ] an Expo app on your phone; three testers at once against a web page
 
 **VS Code and Antigravity** ([module 5](05-editors.md))
 
@@ -107,7 +123,7 @@ Start with one API key and the GitHub test repository: cheapest, and they open t
 
 ## Uncertain when this was written
 
-- [ ] the videos linked in the modules: only their descriptions were read, so watch them and see if the text agrees
+- [ ] the videos linked in the modules: only their descriptions, chapters, code and articles were read, not what is said. Watch them and see if the text agrees
 - [ ] the EU AI Act in Norway: is it in force, and from when ([module 17](17-itil-and-governance.md))
 - [ ] the law on decompiling an old game, before you *publish* anything ([module 20](20-games.md))
 - [ ] prices ([module 2](02-plans-and-costs.md)) and exams ([module 22](22-certifications.md)), before you pay

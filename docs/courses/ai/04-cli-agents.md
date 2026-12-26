@@ -51,6 +51,9 @@ copilot --allow-tool='shell(git:*)' --deny-tool='shell(git push)'
 
 Deny always beats allow.
 
+Everything the four can do, flag by flag and command by command: [the reference](cli-reference.md). How to get really good at it, with remote control, background agents and hooks:
+[module 4b](04b-cli-mastery.md).
+
 ### The basic loop
 
 1. `git status` is clean. Git is your undo button.

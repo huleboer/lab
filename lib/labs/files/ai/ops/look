@@ -1,0 +1,25 @@
+#!/bin/bash
+# look - let somebody look at this machine, and nothing else. For an SSH key you give to an agent:
+#   ~/.ssh/authorized_keys:  restrict,command="$HOME/ai-course/ops/look" ssh-ed25519 AAAA... agent
+# With that key, `ssh host 'logs nginx 50'` works, and everything else is refused.
+# By hand: ./look 'disk'
+set -euo pipefail
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin SYSTEMD_PAGER='' LC_ALL=C.UTF-8
+read -ra want <<<"${SSH_ORIGINAL_COMMAND-$*}"
+no() { echo "look: $*" >&2; exit 2; }
+unit()  { [[ ${1:-} =~ ^[A-Za-z0-9@][A-Za-z0-9@._-]*$ ]] || no "not a unit name: '${1:-}'"; }
+[[ -z ${HOME:-} ]] || echo "$(date -Is) ${want[*]:-}" >>"$HOME/look.log"
+
+case ${want[0]:-help} in
+    disk)    exec df -hT -x tmpfs -x devtmpfs -x efivarfs ;;
+    memory)  exec free -m ;;
+    load)    exec uptime ;;
+    ports)   exec ss -tln ;;
+    failed)  exec systemctl --no-pager --failed ;;
+    status)  unit "${want[1]:-}"; exec systemctl --no-pager --lines=0 status -- "${want[1]}" ;;
+    logs)    unit "${want[1]:-}"; n=${want[2]:-50}
+             [[ $n =~ ^[0-9]{1,3}$ ]] || no "lines: 1 to 999"
+             exec journalctl --no-pager -o short-iso -n "$n" -u "${want[1]}" ;;
+    help)    echo "disk | memory | load | ports | failed | status UNIT | logs UNIT [LINES]" ;;
+    *)       no "'${want[0]}' isn't allowed. Try: help" ;;
+esac

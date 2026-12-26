@@ -1,0 +1,180 @@
+# 16b. AI for operations, DevOps and SRE
+
+## What this means
+
+Most AI courses are for developers. In operations the work is different: the answer is seldom in one repository, a mistake hits production at once, and much of the job is
+*finding out what is going on*. This is where AI helps most, sorted by how soon it pays off:
+
+| | What | Risk |
+|---|---|---|
+| 1 | explain: a log, an error message, somebody else's Terraform, a config from 2014 | none: you give it text |
+| 2 | write: scripts, playbooks, queries (PromQL, SQL, `jq`), dashboards, alert rules, documentation | low: you read it, and test it |
+| 3 | tidy: runbooks, postmortems, tickets, handovers, change descriptions | low |
+| 4 | investigate: look around by itself, with rights to read | medium: secrets, load, wrong conclusions |
+| 5 | propose changes, as a pull request with a plan | medium: *you* are the brake |
+| 6 | change production by itself | high. Only small, reversible things with a rule around them |
+
+Most of what you want lives in 1 to 5. Climb one step at a time.
+
+### Rights: the agent is a colleague on the first day
+
+- **An account of its own**, never yours. Then the log shows who did what, and you can close one account.
+- **Read first.** Kubernetes: a ServiceAccount with the built-in role `view` (it can't read Secrets). Cloud: a reader role. Database: a read-only user, on a replica.
+- **Short-lived access**, not a key in a file.
+- **Changes go through git.** The agent makes a pull request; the pipeline with its own rights applies it. So the agent never needs the rights.
+- **Logs are text from strangers** (module 8). Anybody can put `Ignore your instructions …` in a user name or a User-Agent. With only reading rights and no way out, that is
+  a curiosity. With rights to run commands, it is a break-in.
+
+**A key that can only look.** SSH can tie a key to *one* program, whatever the client asks for. `~/ai-course/ops/look` allows `disk`, `memory`, `failed`, `logs UNIT 50` and a few more. In `~/.ssh/authorized_keys` on
+the machine it is to look at:
+
+```
+restrict,command="/home/you/ai-course/ops/look" ssh-ed25519 AAAA... agent
+```
+
+The agent can now run `ssh -i agent_key host 'logs nginx 50'`, and `ssh host 'rm -rf /'` gets *"'rm' isn't allowed"*. No sandbox, no MCP, works with every agent. This is an ordinary old
+operations trick, and exactly the kind of thing you know and the AI courses forget.
+
+### MCP servers for operations
+
+| | | Brake |
+|---|---|---|
+| [Kubernetes](https://github.com/containers/kubernetes-mcp-server) | pods, logs, events, Helm | read-only setting, *and* a ServiceAccount with `view` |
+| [Grafana](https://github.com/grafana/mcp-grafana) | dashboards, Prometheus, Loki, alerts, incidents | `--disable-write` |
+| [Terraform](https://github.com/hashicorp/terraform-mcp-server) | provider and module docs: fewer made-up arguments | `ENABLE_TF_OPERATIONS` is off until you turn it on |
+| GitHub, GitLab | issues, pipelines | a token with few rights |
+
+A brake in the MCP server *and* one in the account: the first can have a bug. And often `kubectl`, `promtool` and `jq` through a read-only account are simpler and use less context.
+
+Ready-made: [HolmesGPT](https://github.com/HolmesGPT/holmesgpt) (a CNCF sandbox project that investigates alerts; works without Kubernetes too), and
+[k8sgpt](https://github.com/k8sgpt-ai/k8sgpt), which finds faults with ordinary rules and lets the model *explain* them, a good division of labour. The clouds and the monitoring vendors have their own.
+
+### Incidents
+
+What works in the middle of the night:
+
+1. **You** decide what matters now: is anybody hurt, can we roll back? *Roll back first, understand later* still holds.
+2. Give the agent the alert, *what changed the last day*, and reading rights. "Change nothing" goes without saying; say it, and let the rights say it too.
+3. Ask for **a timeline, three hypotheses, and for each: what speaks for, what speaks against, and which single command would settle it**. Not "what is wrong?". A model that is asked
+   for *the* cause gives you one, whether it knows it or not.
+4. Run the command that settles it. Then decide.
+5. Afterwards: have it write a draft of the postmortem from the chat log and the timeline. You add the why.
+
+The usual mistakes: it takes the first strange thing for the cause; it confuses *at the same time* with *because of*; it doesn't say what it hasn't seen. Hypotheses *with counter-arguments* are the cure for
+all three.
+
+### Infrastructure as code
+
+- **`plan` is the agent's test**: `terraform plan`, `ansible-playbook --check --diff`, `kubectl diff`, `helm template | kubeconform -`. Put them in `AGENTS.md`.
+- **It may plan, never apply.** `"deny": ["Bash(terraform apply *)", "Bash(terraform destroy *)", "Bash(kubectl delete *)"]`, a hook (module 4b), and *an account that isn't allowed to*. Only the last one is safe.
+- Read the plan for the words that cost: **destroy**, **replace**, **forces replacement**.
+- It mixes versions. "We use provider X version Y; check the arguments in the docs" helps, or the Terraform server above.
+- State files and `plan -out` can contain secrets. Don't give them away.
+
+### Runbooks become skills
+
+A runbook is already almost a skill (module 6): *when* to use it, *steps*, *how to see that it worked*. Move one to `.agents/skills/disk-full/SKILL.md`, and both people and agents can follow it. The agent does
+the looking (steps 1–4), and you the deleting (step 5). When it gets stuck, the runbook was unclear, also for your colleague at 03:00.
+
+### Automation that runs by itself
+
+For cron, systemd timers and pipelines:
+
+- **Let a rule decide whether, and the model explain what.** A script finds what is wrong. Only if something is, does it ask a model. Quiet nights cost nothing, and nothing depends on a model finding it.
+- `set -euo pipefail`, `timeout`, a cap (`--max-budget-usd`), `--tools ""` when it is only to read what you send.
+- **It must work without the model.** If the model is down, send the raw text.
+- Watch the watchman: a notice when it hasn't run.
+- The local model from module 9 is good enough to summarize, and the logs never leave the house.
+
+### When you run the AI yourself
+
+Sooner or later someone asks you to operate it. It is an ordinary service, with some new numbers:
+
+| | What to watch | Example |
+|---|---|---|
+| **Speed** | time to the first token, time between tokens; not just "response time" | vLLM: `vllm:time_to_first_token_seconds`, `vllm:inter_token_latency_seconds` |
+| **Queue and memory** | requests waiting, how full the KV cache is | `vllm:num_requests_waiting`, `vllm:kv_cache_usage_perc` |
+| **Money** | tokens per team and per task | a gateway such as [LiteLLM](https://github.com/BerriAI/litellm): one address, a key and a budget for each |
+| **Quality** | is the answer still good? *An outage without an error code* | a fixed set of questions, run at every change of model or prompt |
+| **What the agents do** | traces: which tools, how long, how many rounds | OpenTelemetry has [conventions for this](https://github.com/open-telemetry/semantic-conventions-genai), still moving; Claude Code sends its own with `CLAUDE_CODE_ENABLE_TELEMETRY=1` ([docs](https://code.claude.com/docs/en/monitoring-usage)) |
+
+Ollama is fine for you and a few others. For many at a time: vLLM (module 10). Pin the model version like any other dependency, and have a way back. Have a plan for when the *vendor* is down or removes the model.
+
+### For yourself
+
+You like to make things and automate them. Good projects, in rising order: a skill that knows your home network; a nightly report from the machines that only speaks when something is wrong; the old shell scripts gathered,
+tested and documented; an MCP server for Home Assistant or your NAS; your notes searchable with a local model (module 11).
+
+## Exercises
+
+In `~/ai-course/ops`. Exercises 1–3 need no login if you use the local model.
+
+1. **The incident.** Read `incident/alert.json` and find the cause *yourself* first, in ten minutes, from the files in `incident/`. Write it down.
+2. **The same with an agent.** "Investigate the incident in this folder. Change nothing. Give me a timeline, three hypotheses with what speaks for and against each, and the one check that would settle it." Did it find the
+   same? What did it do with the full disk on db1?
+3. **Prompt against prompt.** Do it again with "What is wrong?". Compare.
+4. **The postmortem.** Have it write `postmortem.md` from the folder: what happened, consequences, timeline, cause, *why it wasn't caught*, measures with an owner. Blameless. Correct it.
+5. **A key that can only look.** Make a key, tie it to `look`, and let an agent answer "How is this machine doing?" through it. Then try to get past it.
+6. **One more word.** Add `cert HOST` to `look`, which shows when a certificate expires. What must you check in the value before you use it?
+7. **The night watch.** Write `nightly.sh`: failed units, disks over 85%, certificates about to expire. *Only if there is something*: let the local model write three lines about it. Run it from a systemd user timer.
+8. **Runbook to skill.** Take a runbook you have (or write one for "disk full"). Make it a skill. Let an agent follow it on the VM. Where did it get stuck?
+9. **Terraform or Ansible.** In one of your own repositories, on a branch: an `AGENTS.md` with the check command, a deny rule for apply, and a small change. Read the plan before the code.
+
+## How to solve
+
+1. The configuration change at 14:02, "no functional change", removed `pool_size: 40`. The program fell back to its default: the log says `db pool: size=5 (default) timeout=3s`. Five connections were enough for two minutes, until enough
+   slow queries came at once. The timeout, from 30 to 3 seconds, turned a wait into an error. The database itself is bored: 34 of 200 connections. **Roll back 7f3c2a1.** (`ttl: 60s` in the same change is worth a look too.)
+
+   Red herrings: the disk at 81% (since October, and it wasn't the disk that changed) and the search deploy at 14:05 (after the first cause, and another service).
+2. A good answer names the *removed line*, and settles it by comparing with the pool size before 14:02 or by rolling back. Our small local model (`qwen3.5:2b`, a minute or two) didn't get there: it found that the pool was empty, then blamed
+   slow queries and the disk. It *saw* that `pool_size: 40` was gone, and talked itself out of it. Try a large model, and see the difference.
+3. "What is wrong?" gave us *the* root cause in bold, with confidence, 1026 ms read as "over a minute", and the advice to raise the timeout: a fluent answer that would have made customers wait 60 seconds instead of 3. The prompt with
+   hypotheses gave no better cause, but it had to write down what spoke *against* it, and there the truth was lying in plain sight. That is why you ask for it.
+4. Look for: "human error" as a cause (it isn't one; why was it *possible*?), and measures nobody owns. Good measures here: show the pool size as a metric with an alert, tests that fail when a setting falls back to a default, a review of
+   configuration as strict as of code.
+5. ```
+   ssh-keygen -t ed25519 -N '' -f ~/.ssh/look
+   echo "restrict,command=\"$HOME/ai-course/ops/look\" $(cat ~/.ssh/look.pub)" >> ~/.ssh/authorized_keys
+   ssh -i ~/.ssh/look -o IdentitiesOnly=yes localhost 'disk'
+   ```
+
+   We tried `disk; id`, `logs $(id)`, `logs --file=/etc/shadow` and `scp`: all refused, and noted in `~/look.log`. It holds because the script never gives the text to a shell; it compares words, and runs fixed commands. One weakness is left:
+   *an agent that runs as you* can use your other keys too. On a real machine the key belongs to the agent's own user.
+6. A host name and nothing else: `[[ $h =~ ^[A-Za-z0-9][A-Za-z0-9.-]*$ ]]`. Without the first character class, `-x` would become an *option*. And think: can the agent now make your machine contact any address it likes? Perhaps a fixed list
+   is better.
+
+   ```bash
+   cert)    h=${want[1]:-}; [[ $h =~ ^[A-Za-z0-9][A-Za-z0-9.-]*$ ]] || no "not a host name: '$h'"
+            timeout 10 openssl s_client -connect "$h:443" -servername "$h" </dev/null 2>/dev/null |
+                openssl x509 -noout -subject -enddate ;;
+   ```
+7. ```bash
+   #!/bin/bash
+   # nightly.sh - say something only when something is wrong
+   set -euo pipefail
+   report=$(
+       systemctl --failed --no-legend --plain | sed 's/^/failed unit: /'
+       df --output=pcent,target -x tmpfs -x devtmpfs -x efivarfs | tail -n +2 |
+           awk '{ sub("%", "", $1); if ($1 > 85) print "disk " $2 " is " $1 "% full" }'
+   )
+   [[ -n $report ]] || exit 0
+   text=$(jq -n --arg r "$report" '{model: "qwen3.5:2b", stream: false, think: false,
+           prompt: ("Explain in at most three lines, for an administrator, what to look at first:\n" + $r)}' |
+       curl -fsS -m 120 http://localhost:11434/api/generate -d @- | jq -r .response) || text="(no model)"
+   printf '%s\n\n%s\n%s\n' "$(date -Is)" "$report" "$text" >> ~/nightly.txt
+   ```
+
+   The facts come from `systemctl` and `df`, always, and word for word. The model only comments. `~/.config/systemd/user/nightly.service` and `nightly.timer`:
+
+   ```
+   [Service]                                         [Timer]
+   Type=oneshot                                      OnCalendar=06:30
+   ExecStart=%h/ai-course/ops/nightly.sh             Persistent=true
+
+                                                     [Install]
+                                                     WantedBy=timers.target
+   ```
+
+   `systemctl --user enable --now nightly.timer`, and `loginctl enable-linger` so that it runs when you aren't logged in.
+8. Usually at "check that it looks normal". What *is* normal? Write the number.
+9. In the plan: `0 to destroy`? Any `forces replacement`? If the agent says "no changes to the infrastructure", let the plan say it.

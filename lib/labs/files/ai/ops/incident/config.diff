@@ -1,0 +1,12 @@
+--- a/checkout/settings.yaml
++++ b/checkout/settings.yaml
+@@ -3,10 +3,9 @@
+ log_level: info
+ database:
+   host: db1
+-  pool_size: 40
+-  pool_timeout_s: 30
++  pool_timeout_s: 3
+ cache:
+-  ttl: 60
++  ttl: 60s

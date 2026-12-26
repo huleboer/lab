@@ -56,6 +56,8 @@ What you should know:
 - **Try with one prompt first.** Often it is as good. Then you have something to compare the crew with.
 - It sends telemetry by default; the lab turns it off with `CREWAI_DISABLE_TELEMETRY=true`.
 
+What an agent *is* underneath, and how to write one without a framework: [module 12b](12b-build-an-agent.md).
+
 ## Exercises
 
 1. **Import a flow.** Make an owner account in n8n. Import `~/ai-course/n8n/triage.json` (copy the text of the file and

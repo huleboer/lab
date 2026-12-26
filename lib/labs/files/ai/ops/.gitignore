@@ -1,0 +1,2 @@
+*.log
+!incident/checkout.log

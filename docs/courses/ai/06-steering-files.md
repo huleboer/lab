@@ -61,6 +61,40 @@ texts (link to them). When the agent makes the same mistake twice, add a line. W
 has done nothing for months, remove it. When you write IMPORTANT in capitals for the third
 time, it should be a hook.
 
+### Several AGENTS.md in one repository
+
+In a repository with several parts, put what holds everywhere in the root, and a short one in each folder: `web/AGENTS.md`, `infra/AGENTS.md`. The nearest one weighs most. So the agent in `infra/` hears about `terraform plan`,
+and not about CSS. If two of them disagree, it is up to the model, so don't let them.
+
+### Settings are something else than instructions
+
+`AGENTS.md` is *asked for*; settings are *enforced by the program*: model, permissions, sandbox, hooks, MCP.
+
+| | Yours | The project's |
+|---|---|---|
+| Claude Code | `~/.claude/settings.json` | `.claude/settings.json` (in git), `.claude/settings.local.json` (only you) |
+| Codex | `~/.codex/config.toml`, `~/.codex/<profile>.config.toml` | `.codex/config.toml`, read only in projects you trust |
+| Copilot | `~/.copilot/settings.json` | `.github/copilot/settings.json`, `settings.local.json` |
+| Antigravity | `~/.gemini/antigravity-cli/settings.json` | `.agents/` for rules, hooks and MCP |
+
+A Codex set-up to begin with:
+
+```toml
+# ~/.codex/config.toml
+sandbox_mode = "workspace-write"
+approval_policy = "on-request"
+model_reasoning_effort = "medium"
+
+[sandbox_workspace_write]
+network_access = false
+
+[mcp_servers.host-facts]
+command = "python3"
+args = ["/home/you/ai-course/mcp/server.py"]
+```
+
+Keep the project's files in git, so that everybody gets the same; the local ones and all secrets in `.gitignore`. And read them when you clone somebody else's project: hooks and MCP servers are *programs that start on your machine*.
+
 ### Skills
 
 A folder with a `SKILL.md`: a recipe the agent picks up *when the task fits*, or when you type
@@ -130,6 +164,8 @@ writes to stderr is told to the model. In `.claude/settings.json`:
 ```
 
 The `Stop` hook is the best one there is: the agent can't finish while the tests fail.
+
+These are the two you need first. All the moments you can hook into, what differs between the four programs, and one hook that works in all of them: [module 4b](04b-cli-mastery.md).
 
 ### MCP: tools from outside
 

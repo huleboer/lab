@@ -22,6 +22,7 @@ rest up. When a command fails, `claude --help`, `copilot help`, `agy --help` win
 | 2 | [Plans and costs](02-plans-and-costs.md) | choose what to pay for, and cap it | 1 h |
 | 3 | [In the browser](03-web-apps.md) | use Projects, Artifacts, Canvas, Deep Research; build an app without an editor | 2 h |
 | 4 | [In the terminal](04-cli-agents.md) | work with Claude Code, Codex, Copilot CLI and Antigravity CLI; script them | 3 h |
+| 4b | [Really good at the command line](04b-cli-mastery.md) | steer, run in the background, remote control, hooks in all four; [full reference](cli-reference.md) | 4 h |
 | 5 | [In the editor](05-editors.md) | plan, review and steer agents in VS Code and Antigravity | 3 h |
 | 6 | [Files that steer agents](06-steering-files.md) | write AGENTS.md, CLAUDE.md, skills, custom agents, hooks; add MCP servers | 4 h |
 | 7 | [Context, memory, many agents](07-context-and-agents.md) | keep a session sharp; decide between one agent and several | 2 h |
@@ -30,14 +31,17 @@ rest up. When a command fails, `claude --help`, `copilot help`, `agy --help` win
 | 10 | [Hardware](10-hardware.md) | say what a model needs and how fast it will be; NVIDIA, AMD, Intel, Apple; share a GPU between VMs | 2 h |
 | 11 | [Hugging Face, PyTorch, CUDA](11-python-and-cuda.md) | know what the pieces are, and use a model from Python | 2 h |
 | 12 | [n8n and CrewAI](12-automation.md) | build an AI workflow, and a crew of agents in Python | 3 h |
+| 12b | [Build an agent yourself](12b-build-an-agent.md) | write the loop, the tools and the brakes in plain Python | 2 h |
 | 13 | [AI in the browser](13-browser-agents.md) | use browser agents safely, and turn them into scripts | 2 h |
 | 14 | [Working well, and vibe coding](14-working-well.md) | get reliable results; know when vibe coding is fine | 3 h |
 | 15 | [Reviewing what the AI made](15-reviewing-ai-code.md) | get useful summaries from agents, and review at your own level | 2 h |
 | 16 | [AI in the SDLC](16-sdlc.md) | use agents from issue to production, on GitHub and GitLab | 3 h |
+| 16b | [Operations, DevOps, SRE](16b-operations.md) | investigate incidents, give an agent safe access, automate, run AI as a service | 4 h |
 | 17 | [ITIL 5 and governance](17-itil-and-governance.md) | place AI in service management; know the rules that apply | 2 h |
 | 18 | [Mail, calendar, documents](18-office-apps.md) | use Gemini in Workspace and Copilot in Microsoft 365 | 2 h |
 | 19 | [Songs, images, video](19-music-images-video.md) | make them, and know where the limits go | 2 h |
 | 20 | [Games, new and old](20-games.md) | make a game with an agent; modernize an old one the right way | 4 h |
+| 20b | [Apps, and a swarm of testers](20b-apps.md) | plan a phone app; let several agents test at once | 2 h |
 | 21 | [Capstone and cheat sheet](21-capstone.md) | do it all once, end to end; find your way in tools not covered | 4 h |
 | 22 | [Certifications](22-certifications.md) | pick one that says something about use | ½ h |
 
@@ -46,6 +50,7 @@ a login or a GPU: the cloud tools, VS Code, Gmail, Outlook), of cloud topics tha
 missing and the access needed to write them, and of the certifications to look into.
 
 In a hurry: 1, 2, 4, 6, 8, 14 and 15 are the core. No programming: 1, 2, 3, 8, 13, 18 and 19.
+**Operations, DevOps or SRE**: 1, 2, 4, 4b, 6, 8, **16b**, 12, 12b, 9, 10, 16, 17; then the rest as you like.
 
 ## The lab
 

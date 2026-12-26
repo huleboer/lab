@@ -1,0 +1,4 @@
+2026-11-17 09:12Z  web        deploy 5.8.1            (banner text)
+2026-11-17 13:40Z  db1        disk alert, 81% full    (nightly dumps, ticket open since October)
+2026-11-17 14:02Z  checkout   config 7f3c2a1          "tidy up settings, no functional change"
+2026-11-17 14:05Z  search     deploy 2.3.0
