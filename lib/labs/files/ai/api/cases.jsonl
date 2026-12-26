@@ -1,0 +1,12 @@
+{"text": "Mail was down 45 minutes this morning for the whole company.", "want": "high"}
+{"text": "The printer on floor 3 is out of toner.", "want": "low"}
+{"text": "One of two web servers is down; the other takes all the traffic and nobody has noticed.", "want": "medium"}
+{"text": "Customers can't pay. The payment page has given errors for ten minutes.", "want": "high"}
+{"text": "Last night's backup failed. The one from the night before is fine.", "want": "medium"}
+{"text": "A user asks for a second screen.", "want": "low"}
+{"text": "Somebody has encrypted the file server and left a note asking for money.", "want": "high"}
+{"text": "The wiki has a spelling mistake on the front page.", "want": "low"}
+{"text": "Disk on the database server is 91% full and grows 2% a day.", "want": "medium"}
+{"text": "The test environment is down. Nobody uses it in the holidays.", "want": "low"}
+{"text": "VPN fails for everybody who works from home, about half the company.", "want": "high"}
+{"text": "Certificate for the customer portal runs out in 6 days.", "want": "medium"}

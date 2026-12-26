@@ -105,3 +105,5 @@ In `~/ai-course/agent`.
 6. With one step it stops after the search, and is then asked to answer anyway: it makes something up. Better: return `"fit": "unknown"` when `pages` is empty. That is an `if`, not a prompt.
 7. Easier: credentials, triggers, retries, seeing each run. Harder: a check like `check()` (a Code node), version control, tests. For something that starts from a mail or a form, n8n; for something you want to test and reuse, code.
 8. Start with ten examples where you know the answer.
+
+Next: the same loop with the large models, and with the vendors' own agent libraries: [module 12c](12c-model-apis.md).

@@ -1,0 +1,80 @@
+# 12d. Is it good enough? Evaluation and cost
+
+> Run on 2026-12-26 with four models through the [sandbox](../../sandbox.md). Few cases and few runs: the point is the method, not a ranking of models.
+
+## What this means
+
+"It looked good when I tried it" is not a test. The same question can get a different answer tomorrow, a new model behaves differently, and a better prompt for one case can ruin another. An
+**evaluation** (*eval*) is a test suite for this: a list of cases where you know the right answer, and a program that counts.
+
+You need it for three questions: *Is it good enough to use? Did my change help? Can a cheaper model do it?*
+
+### The parts
+
+1. **Cases**, from real life: the ordinary, the rare, and the ones that went wrong. Twenty is a start. Write down the right answer *before* you see the model's.
+2. **A count.** From best to worst:
+   - *code*: equal, contains, the tests pass, the JSON is valid
+   - *a person* with a short checklist: right, but slow
+   - *another model as judge*: for text where nothing else works. Check it against a person first; it can prefer long answers and its own style.
+3. **Several runs.** One run shows what *can* happen, three show whether it varies.
+4. **Cost and time** next to quality. The best answer isn't always the one to pay for.
+
+### Traps
+
+- **Your answer key is wrong.** When two good models make the same "mistake", read the case again.
+- **You train on the test.** If you change the prompt until these cases pass, you know only that these cases pass. Keep some cases aside, and look at them last.
+- **An average hides the worst.** 95% right is fine for sorting mail, and terrible if the last 5% is "customers can't pay" marked *low*. Look at *which* are wrong.
+- **Tiny differences.** 33 and 35 of 36 are the same result until you have more cases.
+
+### In operation
+
+An eval answers before you put it into use. Afterwards you need:
+
+- **A log of every call**: time, model, version of the prompt, tokens, cost, stop reason, and whether somebody corrected the answer. Watch personal data: a log of prompts is a log of what people wrote.
+- **Tracing** for agents: the same log, but with the steps of one job tied together. Both agent SDKs can do it. OpenAI's sends the traces *to OpenAI* unless you turn it off, as `agent_openai.py` does.
+- **An alarm on cost**, and a limit that stops. An alarm alone doesn't stop anything.
+- **The eval again**, when you change the prompt or the model, and when the vendor retires a model.
+- New cases from what went wrong. That is how the list gets good.
+
+### Cheaper, in this order
+
+1. Send less: only the part of the document that matters.
+2. Ask for less: "one word", or a fixed form.
+3. Cache what repeats (module 12c).
+4. Try a smaller model, *with the eval*.
+5. Batches, for what can wait.
+
+## Exercises
+
+In `~/ai-course/api`, with a key as in module 12c. The two small models cost less than a cent per run, the larger ones up to about ten.
+
+1. **Before you run anything**: read `cases.jsonl`, cover the answers, and give each incident *low*, *medium* or *high*. How many do you agree with?
+2. **Two small models**: `evals.py claude-haiku-5-5 gpt-6-luna`. Which prompt is best? Which cases go wrong?
+3. **A large one**: `evals.py claude-sonnet-5-6` or `gpt-6.2-sol`. Is it better? What does it cost for 100,000 incidents a year?
+4. **The case that is wrong.** Find the case where a large model says *low* every time. Who is right? Fix the case or the prompt.
+5. **Your own cases.** Add at least eight, so that there are twenty or more, from your own work and without names. Run again.
+6. **A third prompt** in `PROMPTS`, called `mine`, which you think is better. Decide what "better" means before you run it.
+7. **The choice.** Write `DECISION.md`, ten lines: which model, which prompt, why, what it costs, what it gets wrong, and when you will test again.
+
+## How to solve
+
+1. Most people disagree about one or two. If people disagree, the model can't be "right" either, so the rules must be written down first.
+2. Our run, 12 cases three times, with the large models too:
+
+   | Model | "short" | "rules" | Per 1000 incidents, with "rules" |
+   |---|---|---|---|
+   | Claude Haiku 5.5 | 36 of 36 | 36 of 36 | $0.04 |
+   | GPT-6 Luna | 28 | 35 | $0.04 |
+   | GPT-6.2 Sol | 33 | 31 | $0.35 |
+   | Claude Sonnet 5.6 | 31 | 33 | $0.94 |
+
+   In a run earlier the same day the numbers were 35 and 36, 29 and 36, 32 and 33, 30 and 33. So a difference of one or two means nothing.
+   What does hold: **clear rules lifted the small OpenAI model a lot, and the large models weren't better at this job**, at 9 and 24 times the price. 100,000 incidents: 4 dollars with
+   the small ones, 35 and 94 with the large. It says nothing about harder jobs.
+3. No: see the table. "Bigger is safer" is a guess until you have counted.
+4. "Mail was down 45 minutes this morning for the whole company." With "rules", both large models say *low*, three times of three. The rules say "can't work **now**", and it is over. They read more
+   carefully than the person who wrote the case. Write what you mean: "can't work now, *or couldn't today*". Then run all the cases again: did anything else move?
+5. One line each, in the same form. Take the ones people argued about, not only the easy ones. A few should be about something else entirely: what do you want to happen then?
+6. Try two examples in the prompt, or an order: "First: can anybody not work? Then *high*." Decide on, for instance, "no *high* marked as *low*", which matters more than the total.
+7. For us: Haiku with "rules". It costs almost nothing and got them all right, but twelve cases are too few for a promise. *High* incidents still go to a person at once, and the test runs again
+   when the prompt or the model changes.

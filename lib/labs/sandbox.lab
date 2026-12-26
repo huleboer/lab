@@ -24,6 +24,10 @@ CODEX_VERSION=${CODEX_VERSION:-0.180.0}
 SRT_VERSION=${SRT_VERSION:-0.0.84}
 UV_VERSION=${UV_VERSION:-0.14.0}
 AI_NODE_MAJOR=${AI_NODE_MAJOR:-24}
+AI_ANTHROPIC_VERSION=${AI_ANTHROPIC_VERSION:-2.25.0}       # Python packages for the course's 'api' project
+AI_OPENAI_VERSION=${AI_OPENAI_VERSION:-3.76.1}
+AI_CLAUDE_AGENT_VERSION=${AI_CLAUDE_AGENT_VERSION:-0.2.205}
+AI_OPENAI_AGENTS_VERSION=${AI_OPENAI_AGENTS_VERSION:-0.30.0}
 AI_PLAYWRIGHT_MCP_VERSION=${AI_PLAYWRIGHT_MCP_VERSION:-0.0.88}
 
 lab_net lan nat $N.0/24 dhcp=$N.100-$N.199
@@ -43,6 +47,13 @@ machines() {
     [[ $SANDBOX_DESKTOP != 1 ]] || lab_script agent1 sandbox-desktop.sh LAB_USER="$VM_USER"
     wait "$pid"
 }
+lab_step course "the AI course's exercise projects"
+course() {
+    lab_ready agent1
+    tar -C "$LAB_DIR/files/ai" -chf - . | lab_ssh agent1 'rm -rf /root/ai-course && mkdir /root/ai-course && tar -C /root/ai-course --no-same-owner -xf -'
+    lab_script agent1 ai-course.sh ANTHROPIC_VERSION="$AI_ANTHROPIC_VERSION" OPENAI_VERSION="$AI_OPENAI_VERSION" \
+        CLAUDE_AGENT_VERSION="$AI_CLAUDE_AGENT_VERSION" OPENAI_AGENTS_VERSION="$AI_OPENAI_AGENTS_VERSION" LAB_USER="$VM_USER"
+}
 lab_step key "a new gateway key for the agent"
 key() {
     lab_ready keys1; lab_ready agent1
@@ -56,6 +67,8 @@ AI sandbox: Ubuntu, network $N.0/24
       claude-sandbox, codex-sandbox     through the gateway, on the budget
       claude, codex, copilot, agy       your own login (outside the budget: the plan is the limit)
       sandbox-env COMMAND               any program, with the gateway's address and key set
+  ~/ai-course: the AI course's projects; only 'api' has its Python packages
+      cd ~/ai-course/api; sandbox-env .venv/bin/python calls.py claude
   Desktop (SANDBOX_DESKTOP=1): 'ssh -L 5901:127.0.0.1:5901 $VM_USER@$N.11', and a VNC viewer on localhost:5901
   keys1.$LAB_VM_DOMAIN  ($N.10), 'mklab ssh sandbox root@keys1': only you
       sandbox provider add anthropic    paste a key (openai, gemini too); it isn't shown

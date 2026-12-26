@@ -79,6 +79,13 @@ head_ "12b. Build an agent (agent)"
 ok "all four leads have an answer"    sh_ 'jq -e "length == 4 and all(.[]; .fit)" agent/out/leads.json'
 ok "a third tool"                     grep -q 'def employees' agent/agent.py
 
+head_ "12c-12d. The APIs, and evaluation (api)"
+ok "a tool of your own: load"         grep -qE 'def load\(' api/calls.py
+ok "20 cases or more, all valid"      sh_ 'jq -es "length >= 20 and all(.[]; (.text | length > 0) and (.want | IN(\"low\", \"medium\", \"high\")))" api/cases.jsonl'
+ok "a third prompt: mine"             grep -qE '"mine" *:' api/evals.py
+ok "DECISION.md names a model"        grep -qE 'claude-|gpt-|Haiku|Sonnet|Opus|Luna|Sol' api/DECISION.md
+ok "no key in the project"            sh_ '[[ -d api ]] && ! grep -rqE "sk-[A-Za-z0-9_-]{16}" --exclude-dir=.venv api'
+
 head_ "16b. Operations (ops)"
 ok "a postmortem that names the pool" sh_ 'grep -qi "pool" ops/incident/postmortem.md && grep -q 7f3c2a1 ops/incident/postmortem.md'
 ok "look refuses other commands"      sh_ 'HOME= ops/look "rm x"; [[ $? -eq 2 ]]'

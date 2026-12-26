@@ -104,8 +104,9 @@ general knowledge and were not looked up; they change often.
 
 | Missing | What a module would cover | Access needed |
 |---|---|---|
-| ☐ **The model APIs**: Claude, OpenAI, Gemini | a first call, tools, structured output, streaming, caching, batches, cost per call. Now only mentioned as a way to pay | an API key for each, with a spending limit |
-| ☐ **Agent SDKs** and agents hosted by the vendor | your own agent in code, where it runs, what it costs. The course has only CrewAI | the same keys |
+| ☑ **The model APIs**: Claude, OpenAI | written and run: [module 12c](12c-model-apis.md). Left: batches, and Gemini from Python | a key straight to the vendor: the sandbox's gateway refuses batches |
+| ☑ **Agent SDKs** | written and run: [module 12c](12c-model-apis.md) | |
+| ☐ **Agents hosted by the vendor** | where they run, what they cost. Now only mentioned | the same keys |
 | ☐ **Google Cloud**: AI Studio, Vertex AI | models, agents, search in your own documents, access rights, logs | a project of its own, with billing and a budget alert |
 | ☐ **Microsoft Azure**: Foundry | the same on Azure | a resource group of its own, in a test subscription |
 | ☐ **AWS**: Bedrock, SageMaker | the same on AWS; Claude through Bedrock | a separate account or a limited role, with a budget |
@@ -116,7 +117,7 @@ general knowledge and were not looked up; they change often.
 | ☐ **GitLab Duo** in practice | a flow from issue to merge request. Now only described | a GitLab.com test group with Duo |
 | ☐ **Rented GPUs**, Colab and Kaggle | run a large model for an hour, measure it, and delete it again | an account with prepaid credit |
 | ☐ **Hugging Face's hosted models** | call a model without running it yourself | a token with few rights |
-| ☐ **Quality and operations**: evaluation, tracing, cost control | how you know that a new model or prompt is better | one of the API keys |
+| ☑ **Evaluation and cost** | written and run: [module 12d](12d-evaluation.md). Left: tracing with a real tool | |
 
 ### Giving an agent access, on the day
 
@@ -134,7 +135,7 @@ Never paste a password or a key into the chat, and never put one in this reposit
 4. **Set the limit first**. A budget *alert* in the big clouds only warns. It doesn't stop anything. Prepaid credit does.
 5. **Afterwards**: delete the resources, revoke the keys, log out.
 
-Start with one API key and the GitHub test repository: cheapest, and they open the most rows.
+The API keys and the GitHub test repository have opened their rows. Next are the clouds, one at a time.
 
 ## Needs hardware
 

@@ -19,6 +19,10 @@ SRT_VERSION=${SRT_VERSION:-0.0.84}
 UV_VERSION=${UV_VERSION:-0.14.0}
 AI_NODE_MAJOR=${AI_NODE_MAJOR:-24}
 CREWAI_VERSION=${CREWAI_VERSION:-1.15.54}
+AI_ANTHROPIC_VERSION=${AI_ANTHROPIC_VERSION:-2.25.0}       # Python packages for the course's 'api' project
+AI_OPENAI_VERSION=${AI_OPENAI_VERSION:-3.76.1}
+AI_CLAUDE_AGENT_VERSION=${AI_CLAUDE_AGENT_VERSION:-0.2.205}
+AI_OPENAI_AGENTS_VERSION=${AI_OPENAI_AGENTS_VERSION:-0.30.0}
 AI_TORCH_VERSION=${AI_TORCH_VERSION:-2.16.0}
 AI_ST_VERSION=${AI_ST_VERSION:-6.3.0}        # sentence-transformers
 AI_PLAYWRIGHT_VERSION=${AI_PLAYWRIGHT_VERSION:-1.66.1}
@@ -53,7 +57,9 @@ lab_step course "exercise projects (CrewAI, PyTorch, Playwright)"
 course() {
     lab_ready ai1
     tar -C "$LAB_DIR/files/ai" -chf - . | lab_ssh ai1 'rm -rf /root/ai-course && mkdir /root/ai-course && tar -C /root/ai-course --no-same-owner -xf -'
-    lab_script ai1 ai-course.sh CREWAI_VERSION TORCH_VERSION="$AI_TORCH_VERSION" \
+    lab_script ai1 ai-course.sh ANTHROPIC_VERSION="$AI_ANTHROPIC_VERSION" OPENAI_VERSION="$AI_OPENAI_VERSION" \
+        CLAUDE_AGENT_VERSION="$AI_CLAUDE_AGENT_VERSION" OPENAI_AGENTS_VERSION="$AI_OPENAI_AGENTS_VERSION" \
+        CREWAI_VERSION TORCH_VERSION="$AI_TORCH_VERSION" \
         ST_VERSION="$AI_ST_VERSION" PLAYWRIGHT_VERSION="$AI_PLAYWRIGHT_VERSION" LAB_USER="$VM_USER"
 }
 
@@ -66,7 +72,7 @@ AI lab: ai1.$LAB_VM_DOMAIN ($N.10), Ubuntu, 'mklab ssh ai ai1'
                   its Ollama credential: base URL http://host.docker.internal:11434
   llama.cpp:      off; on ai1 'docker compose -f /opt/ai-services/compose.yaml --profile
                   llamacpp up -d llamacpp', then http://$N.10:8080
-  Exercises:      ~/ai-course/ (tasks, hooks, mcp, agent, crew, ml, browser, n8n, ops, sandbox, injection), git repos
+  Exercises:      ~/ai-course/ (tasks, hooks, mcp, agent, api, crew, ml, browser, n8n, ops, sandbox, injection), git repos
   VS Code:        on your own machine, with Remote-SSH to $VM_USER@$N.10
 
 Course: docs/courses/ai/README.md in the repo. Check your work:

@@ -32,6 +32,8 @@ rest up. When a command fails, `claude --help`, `copilot help`, `agy --help` win
 | 11 | [Hugging Face, PyTorch, CUDA](11-python-and-cuda.md) | know what the pieces are, and use a model from Python | 2 h |
 | 12 | [n8n and CrewAI](12-automation.md) | build an AI workflow, and a crew of agents in Python | 3 h |
 | 12b | [Build an agent yourself](12b-build-an-agent.md) | write the loop, the tools and the brakes in plain Python | 2 h |
+| 12c | [Calling the models from code](12c-model-apis.md) | use the Claude and OpenAI APIs: tools, fixed forms, caching, cost; agent SDKs | 3 h |
+| 12d | [Is it good enough?](12d-evaluation.md) | test models and prompts against each other, and choose by quality and price | 2 h |
 | 13 | [AI in the browser](13-browser-agents.md) | use browser agents safely, and turn them into scripts | 2 h |
 | 14 | [Working well, and vibe coding](14-working-well.md) | get reliable results; know when vibe coding is fine | 3 h |
 | 15 | [Reviewing what the AI made](15-reviewing-ai-code.md) | get useful summaries from agents, and review at your own level | 2 h |
@@ -50,7 +52,7 @@ a login or a GPU: the cloud tools, VS Code, Gmail, Outlook), of cloud topics tha
 missing and the access needed to write them, and of the certifications to look into.
 
 In a hurry: 1, 2, 4, 6, 8, 14 and 15 are the core. No programming: 1, 2, 3, 8, 13, 18 and 19.
-**Operations, DevOps or SRE**: 1, 2, 4, 4b, 6, 8, **16b**, 12, 12b, 9, 10, 16, 17; then the rest as you like.
+**Operations, DevOps or SRE**: 1, 2, 4, 4b, 6, 8, **16b**, 12, 12b, 12c, 12d, 9, 10, 16, 17; then the rest as you like.
 
 ## Read, tick and remember
 
