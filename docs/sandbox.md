@@ -79,7 +79,10 @@ Limits aren't instant: most providers say that spending can pass them a little.
 On 2026-12-26, without any account: Claude Code and Codex through the gateway against a pretend provider with real prices, where
 every call was counted and the next one refused over the budget, also after a new key and a reboot. From agent1: the admin
 API, other paths, SSH to keys1, this host and private networks were all refused, and so was a caller's own price or address.
-Not tested yet: real providers' answers, caching and tool prices, and Copilot or Antigravity here.
+Then with a real Anthropic key: Haiku, Sonnet and Opus answered, also through Claude Code, and a call with caching was charged
+exactly by [the price list](https://platform.claude.com/docs/en/about-claude/pricing). Claude Code's own cost figure was nearly
+twice as high: it didn't know the newest models' prices. Trust `sandbox status` and the provider's Console.
+Not tested yet: OpenAI and Gemini, the price of the providers' own tools (web search), and Copilot or Antigravity here.
 
 Calls that break off may keep a part of the budget reserved: agents are refused while `sandbox status` shows room.
 `sandbox apply` clears it.

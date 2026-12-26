@@ -188,7 +188,7 @@ case ${1:-status} in
         echo "sandbox: OK, call $i was refused: over the test budget" ;;
     status)
         [[ -e stopped ]] && echo "Gate:      CLOSED (sandbox start)" || echo "Gate:      $(dc ps gate --format '{{.State}}' | sed 's/^$/not running/')"
-        api GET '/team/info?team_id=agents' | jq -r '.team_info | "Spent:     $\(.spend * 100 | round / 100) of $\(.max_budget), starts again \(.budget_reset_at // "never")"'
+        api GET '/team/info?team_id=agents' | jq -r '.team_info | "Spent:     $\(.spend * 10000 | round / 10000) of $\(.max_budget), starts again \(.budget_reset_at // "never")"'
         api GET '/key/list?team_id=agents&size=100&return_full_object=true' | jq -r '.keys[] | "Agent key: \(.key_name), expires \(.expires)"'
         p=$(sed 's/_API_KEY=.*//' providers.env | tr '\n' ' ')
         echo "Providers: ${p:-none yet: sandbox provider add anthropic}"

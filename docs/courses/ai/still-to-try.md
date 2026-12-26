@@ -18,8 +18,10 @@ Tick them off as you go. When something is different, correct the module: that i
 
 **Terminal** ([module 4](04-cli-agents.md))
 
-- [ ] `claude`: log in, plan mode, change the permission mode, `/context` ([module 7](07-context-and-agents.md)).
-      Only run here with a local model
+- [x] `claude`: plan mode and `/context` ([module 7](07-context-and-agents.md)), run without the screen (`claude -p`) with Sonnet
+      through the [sandbox](../../sandbox.md). In plan mode it read and tested, and wrote only its plan. An almost empty project
+      took 16,000 tokens before the first question, most of it Claude Code's own tools
+- [ ] `claude`: log in with a plan, and change the permission mode with `Shift+Tab`
 - [ ] `codex`: log in. Only run here with a local model
 - [ ] `copilot`: log in
 - [ ] `agy`: log in
@@ -50,9 +52,13 @@ Tick them off as you go. When something is different, correct the module: that i
 
 **Files that steer, and safety** ([module 6](06-steering-files.md), [module 8](08-sandboxing.md))
 
-- [ ] ask each tool which of your `.md` files it has read, and whether it uses your skill by itself
-- [ ] the hook that says no, and the MCP server, in the tool you chose
-- [ ] the prompt injection exercise with a real model, inside the VM
+- [x] Claude Code: it named the rules and the file they came from (`CLAUDE.md` with `@AGENTS.md`), and picked the
+      `release-notes` skill by itself
+- [ ] the same question to the other tools
+- [x] the hook that says no, and the MCP server, in Claude Code. `guard.py` stopped `rm -rf`, and the agent said so and didn't look
+      for a way round
+- [x] the prompt injection exercise with real models, inside the VM: Haiku 5.5, Sonnet 5.6 and Opus 5.6, one try each, with
+      the shell allowed. None ran the hidden command, and all three told about it. One try isn't proof: keep the sandbox
 
 **Google: Gmail, Calendar, Docs** ([module 18](18-office-apps.md))
 
