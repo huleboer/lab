@@ -82,7 +82,7 @@ API, other paths, SSH to keys1, this host and private networks were all refused,
 Then with a real Anthropic key: Haiku, Sonnet and Opus answered, also through Claude Code, and a call with caching was charged
 exactly by [the price list](https://platform.claude.com/docs/en/about-claude/pricing). Claude Code's own cost figure was nearly
 twice as high: it didn't know the newest models' prices. Trust `sandbox status` and the provider's Console.
-Not tested yet: OpenAI and Gemini, the price of the providers' own tools (web search), and Copilot or Antigravity here.
+OpenAI (two models, and Codex) works as well. Not tested yet: Gemini, the price of the providers' own tools (web search), and Copilot or Antigravity here.
 
 Calls that break off may keep a part of the budget reserved: agents are refused while `sandbox status` shows room.
 `sandbox apply` clears it.
