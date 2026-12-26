@@ -31,7 +31,8 @@ Tick them off as you go. When something is different, correct the module: that i
 **Really good at the command line** ([module 4b](04b-cli-mastery.md))
 
 - [ ] remote control: `/remote-control` in Claude Code and Antigravity, `/remote on` in Copilot, `codex remote-control` (experimental)
-- [ ] background agents: `claude --bg`, `claude agents`, `attach`; `codex agents`; `agy agentview`
+- [x] background agents: `agy agentview` with two conversations, and `codex agents` (a task in the list; a finished job in a worktree of its own wasn't tried)
+- [ ] `claude --bg` with a job that finishes: it started, listed, stopped and removed sessions, but needs a plan's login or bought credit to answer
 - [ ] bell and `tmux-mark` in Copilot and Antigravity (settings from their documentation, not run)
 - [x] the guard hook in Antigravity: `.agents/hooks.json` as in the module, and `rm -rf` was refused
 - [x] the guard hook in Copilot: skipped at first, and the folder was deleted, because the project folder wasn't *trusted*.

@@ -98,8 +98,8 @@ OpenAI (two models, and Codex) works as well. Gemini's free tier works too, but 
 took three minutes for one word that day, or timed out; 3.5 Flash-Lite took half a second. `sandbox status` counts free calls at the paid
 price. Not tested yet: the price of the providers' own tools (web search).
 
-Claude Code with a window (`claude-sandbox` without `-p`, and the VS Code extension) wants credit you have *bought* in the Console.
-With only the API credit that came with a Max plan, both answered "Credit balance is too low", while `claude -p` and the Agent SDK worked.
+Claude Code with a window (`claude-sandbox` without `-p`, also with `--bg`, and the VS Code extension) wants credit you have *bought* in the Console.
+With only the API credit that came with a Max plan, all three answered "Credit balance is too low", while `claude -p` and the Agent SDK worked.
 
 In VS Code, Copilot's chat, plan mode, inline chat and *Compare models*, and the Codex extension, work through the gateway.
 

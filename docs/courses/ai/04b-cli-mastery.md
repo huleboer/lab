@@ -46,6 +46,14 @@ claude logs <id>;  claude attach <id>;  claude stop <id>
 | overview | `codex agents` | `/tasks`, `copilot sessions list` | `agy agentview` |
 | later, or again and again | – | `/after 10m …`, `/every 1h …` | `/schedule` |
 
+Tried on 2026-12-26:
+
+- `claude --bg` refuses in a folder you haven't trusted: run `claude` there once first. It counts as Claude Code *with* a window, so an API account with only
+  the credit from a plan gets "Credit balance too low", and the session stands as `blocked` in `claude agents --json`. Use the plan's login, or bought credit.
+- In `codex agents`, a new task (`n`) or worktree (`w`) belongs to the project of the task that is **marked** in the list, not to the folder you started in. If that folder
+  is gone, you get "failed to start git", or an agent that can't find the files. Mark a task in the right project first.
+- `agy agentview`: `n` starts a conversation, `Alt+[` goes back to the list, and what has finished stands under *Unread*. `?` shows the keys in both.
+
 In Claude Code: `/loop 10m check whether the pipeline is green` repeats while the session is open; `/schedule` runs in the cloud, also when your
 machine is off; `/goal all tests in tests/ pass` goes on until it is true. For things that must *always* happen, use cron or a systemd timer with
 `claude -p` instead: that is the tool made for it.
