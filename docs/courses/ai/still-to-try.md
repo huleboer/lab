@@ -87,7 +87,10 @@ Tick them off as you go. When something is different, correct the module: that i
 **The rest**
 
 - [ ] a browser agent in a separate browser profile ([module 13](13-browser-agents.md))
-- [ ] GitHub: an issue to Copilot's cloud agent, and the automatic review; GitLab Duo ([module 16](16-sdlc.md))
+- [x] GitHub ([module 16](16-sdlc.md)): an issue about a real bug to Copilot's cloud agent. After two minutes a draft pull request with
+      the right one-character fix and a new test. The review found a planted division by zero. An older `gh` (2.46) can't assign Copilot, but the
+      API can: `gh api -X POST repos/OWNER/REPO/issues/N/assignees -f 'assignees[]=copilot-swe-agent[bot]'`
+- [ ] GitLab Duo ([module 16](16-sdlc.md))
 - [ ] a song, a picture and a short video ([module 19](19-music-images-video.md))
 
 ## Not in the course yet: the cloud side
