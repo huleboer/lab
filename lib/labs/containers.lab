@@ -1,0 +1,43 @@
+# containers.lab - learn containers (docs/courses/containers/): two Ubuntu VMs with Docker Engine
+# and Podman side by side, Buildah, Skopeo, a scanner and a linter, network tools, and the
+# course's exercise files: an app to package and a set of broken containers to repair.
+# box1 is where you work. box2 is "somebody else's machine": it pulls from your registry, reaches
+# the ports you publish, and joins box1 in a swarm.
+LAB_DESC="containers course: Docker, Podman, Buildah, Skopeo on 2 Ubuntu servers"
+LAB_PREFIX=ctr
+N=${CONTAINERS_NET:-10.97.0}
+CONTAINERS_ISO=${CONTAINERS_ISO:-live-server}
+CONTAINERS_MEMORY=${CONTAINERS_MEMORY:-4096}         # MiB, box1
+CONTAINERS_DISK=${CONTAINERS_DISK:-30}               # GiB (thin), box1
+HADOLINT_VERSION=${HADOLINT_VERSION:-2.17.0}
+TRIVY_VERSION=${TRIVY_VERSION:-0.77.0}
+COSIGN_VERSION=${COSIGN_VERSION:-3.1.7}
+
+lab_net lan nat $N.0/24 dhcp=$N.100-$N.199
+lab_vm box1 "$CONTAINERS_ISO" -c 4 -m "$CONTAINERS_MEMORY" -d "$CONTAINERS_DISK" -N "lan,ip=$N.11/24"
+lab_vm box2 "$CONTAINERS_ISO" -c 2 -m 2048 -d 20 -N "lan,ip=$N.12/24"
+
+lab_step engines "Docker, Podman and tools"
+engines() {
+    lab_scripts "box1 box2" containers.sh HADOLINT_VERSION TRIVY_VERSION COSIGN_VERSION \
+        HOSTS="$N.11 box1"$'\n'"$N.12 box2" LAB_USER="$VM_USER"
+}
+lab_step course "exercise files"
+course() {
+    lab_ready box1
+    tar -C "$LAB_DIR/files/containers" -chf - . | lab_ssh box1 'rm -rf /root/containers && mkdir /root/containers && tar -C /root/containers --no-same-owner -xf -'
+    lab_script box1 containers-course.sh LAB_USER="$VM_USER"
+}
+
+lab_info <<X
+Containers lab: Ubuntu, network $N.0/24 (NAT, DHCP, DNS)
+  box1.$LAB_VM_DOMAIN  $N.11   'mklab ssh containers box1': here you work
+  box2.$LAB_VM_DOMAIN  $N.12   'mklab ssh containers box2': somebody else's machine
+  On both:    docker (with buildx and compose), podman, buildah, skopeo, podman-compose,
+              hadolint, trivy, cosign, htpasswd, tcpdump, dig, nc
+  Exercises:  ~/containers on box1 (visits, tiny, hog, stack, broken)
+  Nothing runs, and there is no registry: making them is the exercise.
+
+Course: docs/courses/containers/README.md in the repo. Check your work:
+  mklab ssh containers box1 'bash -s' < docs/courses/containers/verify.sh
+X

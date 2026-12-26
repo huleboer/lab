@@ -1,0 +1,110 @@
+#!/bin/bash
+# broken - containers with something wrong with them, for you to find and repair (module 13).
+#   ./broken list              the cases
+#   ./broken start N           break something: container bN (and friends)
+#   ./broken hint N            where to look
+#   ./broken check [N]         is it repaired?
+#   ./broken reset [N]         remove what the case made
+# No peeking in here before you have tried.
+set -uo pipefail
+PY=docker.io/library/python:3.15-alpine BB=docker.io/library/busybox:1.38
+D=$HOME/containers/broken/work; mkdir -p "$D"
+q() { "$@" >/dev/null 2>&1; }
+net() { q docker network inspect "$1" || docker network create "$@" >/dev/null; }
+rmc() { q docker rm -f "$@"; }
+get() { curl -fsS -m "${2:-3}" "http://127.0.0.1:$1/" 2>/dev/null; }
+insp() { docker inspect -f "$1" "$2" 2>/dev/null; }
+
+title=([1]="b1 won't stay up"
+       [2]="b2 runs, but http://localhost:8102 doesn't answer"
+       [3]="b3 runs, the port is right, and http://localhost:8103 still doesn't answer"
+       [4]="b4 can't find its database, b4-db"
+       [5]="b5 dies again and again. Give it what it needs, without making a new container"
+       [6]="b6 can't write its file"
+       [7]="b7 is terribly slow. Make it fast, without restarting it"
+       [8]="since b8 was started, this machine can't reach box2 (ping box2)"
+       [9]="b9 fills up the disk"
+       [10]="b10 can't look up any names (docker exec b10 nslookup docker.com)"
+       [11]="b11 works, but is 'unhealthy'"
+       [12]="b12 says 'no such file or directory' about a file that is there")
+hint=([1]="docker logs"
+      [2]="docker port b2, and what does the process inside listen on? docker logs b2"
+      [3]="docker exec b3 netstat -tln: look at the address, not only the port"
+      [4]="docker inspect: which networks are the two on? Names work on some networks and not on others"
+      [5]="docker inspect -f '{{.State.OOMKilled}} {{.State.ExitCode}}', and docker update"
+      [6]="which user runs in there (docker inspect, .Config.User), and who owns the folder outside?"
+      [7]="docker stats, docker inspect -f '{{.HostConfig.NanoCpus}}', and docker update"
+      [8]="ip route get to box2's address. docker network ls, docker network inspect"
+      [9]="docker inspect -f '{{.LogPath}}' b9, and sudo ls -lh on that. A limit can't be put on afterwards"
+      [10]="docker exec b10 cat /etc/resolv.conf: and who is that server?"
+      [11]="docker inspect -f '{{json .State.Health}}' b11 | jq"
+      [12]="look at the first line of the script with 'cat -A' (docker cp b12:/start.sh -). The missing file isn't the script")
+
+start() {
+    rmc "b$1"
+    case $1 in
+    1)  docker run -d --name b1 -p 8101:8000 $PY python3 -c 'import os,http.server as h
+d=os.environ["APP_DATA"]
+os.makedirs(d,exist_ok=True); os.chdir(d); open("index.html","w").write("b1 ok\n")
+h.test(h.SimpleHTTPRequestHandler,port=8000)' ;;
+    2)  docker run -d --name b2 -p 8102:80 -e PYTHONUNBUFFERED=1 $PY python3 -m http.server 8000 ;;
+    3)  docker run -d --name b3 -p 8103:8000 $PY python3 -m http.server 8000 --bind 127.0.0.1 ;;
+    4)  net b4-back; rmc b4-db
+        docker run -d --name b4-db --network b4-back $BB sh -c 'mkdir /w; echo "data from b4-db" >/w/index.html; httpd -f -p 80 -h /w'
+        docker run -d --name b4 $BB sh -c 'while :; do wget -qO- -T 2 http://b4-db/ || echo "ERROR: no database"; sleep 2; done' ;;
+    5)  docker run -d --name b5 -m 32m --memory-swap 32m --restart unless-stopped $PY python3 -c 'import time
+print("loading", flush=True); x=bytearray(b"x"*100_000_000); print("ready", flush=True); time.sleep(1e6)' ;;
+    6)  docker run --rm -v "$D:/d" $BB sh -c 'rm -rf /d/b6; mkdir -m 755 /d/b6'
+        docker run -d --name b6 -u 1000 -v "$D/b6:/data" $BB sh -c 'while :; do date >>/data/log && echo wrote; sleep 2; done' ;;
+    7)  docker run -d --name b7 --cpus 0.02 -p 8107:8000 $PY python3 -c 'import http.server as h
+class H(h.BaseHTTPRequestHandler):
+  def do_GET(s):
+    sum(range(6_000_000)); s.send_response(200); s.end_headers(); s.wfile.write(b"b7 ok\n")
+h.ThreadingHTTPServer(("",8000),H).serve_forever()'
+        insp '{{.State.StartedAt}}' b7 >"$D/b7.started" ;;
+    8)  q docker network rm b8-net; ip=$(getent ahostsv4 box2 | awk '{print $1; exit}')
+        docker network create --subnet "${ip%.*}.8/29" b8-net && docker run -d --name b8 --network b8-net $BB sleep 1000000 ;;
+    9)  docker run -d --name b9 --log-driver json-file $BB sh -c 'i=0; while [ $i -lt 300000 ]; do echo "DEBUG $i nothing to see here, but quite a lot of it, again and again"; i=$((i+1)); done; while :; do echo beat; sleep 1; done' ;;
+    10) docker run -d --name b10 --dns 192.0.2.53 $BB sleep 1000000 ;;
+    11) docker run -d --name b11 -p 8111:8000 --health-cmd 'curl -f http://localhost:8000/ || exit 1' --health-interval 3s --health-retries 2 \
+            $PY python3 -m http.server 8000 ;;
+    12) mkdir -p "$D/b12"; printf '#!/bin/sh\r\necho "b12 ok"\r\nexec sleep 1000000\r\n' >"$D/b12/start.sh"; chmod +x "$D/b12/start.sh"
+        printf 'FROM %s\nCOPY start.sh /start.sh\nCMD ["/start.sh"]\n' $BB >"$D/b12/Containerfile"
+        docker build -q -t b12 -f "$D/b12/Containerfile" "$D/b12" && docker run -d --name b12 b12 ;;
+    *)  echo "1 to 12" >&2; return 2 ;;
+    esac >/dev/null
+    echo "$1: ${title[$1]}"
+}
+up() { [[ $(insp '{{.State.Running}}' "$1") == true && $(insp '{{.State.Restarting}}' "$1") == false ]]; }
+check() {
+    case $1 in
+    1)  get 8101 | grep -q 'b1 ok' ;;
+    2)  get 8102 | grep -qi directory ;;
+    3)  get 8103 | grep -qi directory ;;
+    4)  for _ in $(seq 15); do docker logs --since 4s b4 2>&1 | grep -q 'data from b4-db' && return 0; sleep 1; done; return 1 ;;
+    5)  up b5 && docker logs b5 2>&1 | grep -q ready && (($(insp '{{.HostConfig.Memory}}' b5) < 1100000000)) && (($(insp '{{.HostConfig.Memory}}' b5) > 0)) ;;
+    6)  docker logs --since 4s b6 2>&1 | grep -q wrote && [[ $(insp '{{.Config.User}}' b6) != @(|0|root|0:*) ]] ;;
+    7)  get 8107 2 | grep -q 'b7 ok' && [[ $(insp '{{.State.StartedAt}}' b7) == "$(cat "$D/b7.started")" ]] ;;
+    8)  up b8 && ping -c 3 -i 0.3 -W 1 box2 ;;
+    9)  up b9 && { [[ -n $(insp '{{index .HostConfig.LogConfig.Config "max-size"}}' b9) || $(insp '{{.HostConfig.LogConfig.Type}}' b9) == local ]]; } ;;
+    10) docker exec b10 nslookup docker.com ;;
+    11) get 8111 && [[ $(insp '{{.State.Health.Status}}' b11) == healthy ]] ;;
+    12) up b12 && docker logs b12 2>&1 | grep -q 'b12 ok' ;;
+    *)  return 2 ;;
+    esac >/dev/null 2>&1
+}
+reset() {
+    rmc "b$1"
+    case $1 in 4) rmc b4-db; q docker network rm b4-back ;; 8) q docker network rm b8-net ;; 12) q docker rmi b12 ;;
+        6) q docker run --rm -v "$D:/d" $BB rm -rf /d/b6 ;; esac
+    return 0
+}
+all=$(seq 12)
+case ${1:-} in
+list)  for n in $all; do printf '%3s  %s\n' "$n" "${title[$n]}"; done ;;
+start) start "${2:?which one, 1 to 12?}" ;;
+hint)  echo "${hint[${2:?which one, 1 to 12?}]}" ;;
+check) for n in ${2:-$all}; do check "$n" && echo "PASS  $n" || echo "FAIL  $n  ${title[$n]}"; done ;;
+reset) for n in ${2:-$all}; do reset "$n"; done ;;
+*)     sed -n '2,/^set/s/^# \{0,1\}//p' "$0" ;;
+esac

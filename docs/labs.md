@@ -504,6 +504,26 @@ CrewAI, PyTorch and Playwright in virtualenvs. Everything runs on the CPU.
 - Existing files in `~/ai-course` are never overwritten. For a fresh start of one project, delete it and run
   `mklab setup ai`.
 
+### containers: Docker and Podman (a course; EX188, DCA)
+
+The machines for the course in [docs/courses/containers/](courses/containers/README.md). box1 is where you
+work; box2 is another machine that pulls from your registry, tests published ports and joins a swarm.
+Both have Docker Engine (Docker's apt repo) and Ubuntu's Podman, Buildah and Skopeo.
+
+| var | default | |
+|---|---|---|
+| `CONTAINERS_MEMORY`, `CONTAINERS_DISK` | 4096, 30 | box1 |
+| `HADOLINT_VERSION`, `TRIVY_VERSION`, `COSIGN_VERSION` | pinned | release binaries, checksums verified |
+| `CONTAINERS_NET`, `CONTAINERS_ISO` | 10.97.0, live-server | the course's text uses 10.97.0.11 |
+
+- No registry and no containers run after `up`: making them is the exercise.
+- Docker and Podman follow their repos, so the versions move. The exercises use image tags such as `nginx:1.30-alpine`.
+- **Docker Hub's limit** on pulls without a login is per public address. The whole course uses some dozens; a `toomanyrequests` means wait, or `docker login`.
+- The lab's user is in the `docker` group, which is the same as root on these VMs.
+- Ubuntu 26.04's AppArmor profile for `pasta` refuses signals from Podman, so removing the last container of a rootless
+  network fails with "rootless netns: kill network process: permission denied". The lab adds one line to the profile.
+- `~/containers` is never overwritten. For a fresh start of one folder, delete it and run `mklab setup containers`.
+
 ### oracle: Oracle Certified Professional (DBA, Java SE)
 
 db1 (RHEL 9, 2 vCPU, 6 GiB, 50 GiB): the preinstall RPM from yum.oracle.com (its

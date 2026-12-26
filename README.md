@@ -129,6 +129,7 @@ mklab down pfsense
 | `elastic`   | Elasticsearch 3 nodes + a remote cluster, Kibana, Fleet Server, APM, an agent with Elastic Defend | 15 GiB (`ELASTIC_SMALL=1`: 8) |
 | `splunk`    | Splunk Enterprise (trial) + 2 Universal Forwarders, deployment server, optional BOTS v3 | 12 GiB |
 | `pentest`   | Kali (desktop over RDP), Samba AD with weak accounts, a vulnerable web/Linux box, a local LLM (Ollama, Open WebUI) | 15 GiB (`PENTEST_AI=0`: 9) |
+| `containers` | the containers course: Docker Engine, Podman, Buildah, Skopeo, Trivy, Cosign on 2 Ubuntu servers, and 12 broken containers to repair | 6 GiB |
 | `ai`        | the AI course: coding agents (Claude Code, Copilot CLI, Codex, Antigravity), Ollama, llama.cpp, Open WebUI, n8n, CrewAI, PyTorch | 10 GiB |
 | `oracle`    | Oracle AI Database 26ai Free on RHEL 9, JDK 21                        | 6 GiB   |
 | `rancher`   | Rancher on RKE2 (official RPMs) on RHEL 8: 3 servers + 3 agents       | 18 GiB, ~50 GiB disk |
@@ -181,6 +182,7 @@ a place to try things out.
 | OSCP, OffSec Certified Professional | hands-on | `pentest` (AD here is Samba, not Windows) |
 | CompTIA PenTest+ | multiple choice + simulations | `pentest` |
 | CompTIA SecAI+ | multiple choice + simulations | `pentest` (ai1: a local LLM to attack, garak on Kali) |
+| Red Hat EX188 (containers with Podman), Docker Certified Associate | hands-on / multiple choice | `containers`; [course](docs/courses/containers/README.md), [which certification](docs/courses/containers/16-certifications.md) |
 | GitHub Copilot (GH-300), Agentic AI Developer (GH-600) | scenario questions | `ai`; [course](docs/courses/ai/README.md), [notes on AI certifications](docs/courses/ai/22-certifications.md) |
 | Oracle Certified Professional: Database Administrator | multiple choice | `oracle` |
 | Oracle Certified Professional: Java SE 21 Developer | multiple choice | `oracle` (JDK 21), or any Linux VM with a JDK |
@@ -213,7 +215,12 @@ exercises, worked solutions and a PASS/FAIL verification script — are under
 
 Courses that aren't about one certification are under [docs/courses/](docs/courses/):
 [Using AI](docs/courses/ai/README.md), a practical course on Claude, ChatGPT/Codex, Gemini and
-Copilot, coding agents, sandboxing, local models and automation, with the `ai` lab.
+Copilot, coding agents, sandboxing, local models and automation, with the `ai` lab; and
+[Containers](docs/courses/containers/README.md), Docker and Podman from the first container to your own registry,
+networks, limits and troubleshooting, with the `containers` lab.
+
+**Keeping track:** `course` remembers what you have read and done in the courses and guides, in a private repo of
+your own, and makes flash cards for Anki. See [docs/progress.md](docs/progress.md), also for reading it all in Obsidian.
 
 Host setup (Ubuntu): `sudo apt install qemu-system-x86 qemu-utils libvirt-daemon-system
 libvirt-clients virtinst ovmf xorriso && sudo usermod -aG libvirt,kvm $USER`
