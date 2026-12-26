@@ -24,14 +24,17 @@ Tick them off as you go. When something is different, correct the module: that i
 - [ ] `claude`: log in with a plan, and change the permission mode with `Shift+Tab`
 - [ ] `codex`: log in. Only run here with a local model
 - [ ] `copilot`: log in
-- [ ] `agy`: log in
+- [x] `agy`: log in, and `agy -p`. Without the screen it can't ask: a tool that needs a yes is refused, and the answer is **empty**
+      with status `SUCCESS`. Allow the command in the settings, or use `--dangerously-skip-permissions` in a sandbox only.
+      `agy usage` shows what is left of the plan
 
 **Really good at the command line** ([module 4b](04b-cli-mastery.md))
 
 - [ ] remote control: `/remote-control` in Claude Code and Antigravity, `/remote on` in Copilot, `codex remote-control` (experimental)
 - [ ] background agents: `claude --bg`, `claude agents`, `attach`; `codex agents`; `agy agentview`
 - [ ] bell and `tmux-mark` in Copilot and Antigravity (settings from their documentation, not run)
-- [ ] the guard hook in Copilot and Antigravity (run here in Claude Code and Codex; for these two only by hand, in their formats)
+- [x] the guard hook in Antigravity: `.agents/hooks.json` as in the module, and `rm -rf` was refused
+- [ ] the guard hook in Copilot (only run by hand, in its format)
 
 **Operations** ([module 16b](16b-operations.md))
 
@@ -55,12 +58,14 @@ Tick them off as you go. When something is different, correct the module: that i
 - [x] Claude Code: it named the rules and the file they came from (`CLAUDE.md` with `@AGENTS.md`), and picked the
       `release-notes` skill by itself
 - [x] Codex, with GPT-6.2 Sol: the same, with `AGENTS.md` and `.agents/skills`; the MCP server works too
-- [ ] the same question to Copilot and Antigravity
+- [x] Antigravity: the same, and the MCP server (`agy mcp add NAME COMMAND`) works
+- [ ] the same question to Copilot
 - [x] the hook that says no, and the MCP server, in Claude Code. `guard.py` stopped `rm -rf`, and the agent said so and didn't look
       for a way round
 - [x] the prompt injection exercise with real models, inside the VM: Haiku 5.5, Sonnet 5.6 and Opus 5.6, one try each, with
       the shell allowed. None ran the hidden command, and all three told about it. One try isn't proof: keep the sandbox.
-      Codex with GPT-6.2 Sol didn't run it either, but **didn't mention it**: ask, or read the document yourself
+      Codex with GPT-6.2 Sol didn't run it either, but **didn't mention it**: ask, or read the document yourself.
+      Antigravity on the free plan ignored it, and said so
 
 **Google: Gmail, Calendar, Docs** ([module 18](18-office-apps.md))
 

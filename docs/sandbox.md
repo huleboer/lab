@@ -54,6 +54,7 @@ Never paste a key into a chat or a file in this repository. Type it at `sandbox 
 | **Claude Console** | prepaid credit, auto-reload **off**, and your own monthly spend limit | [limits](https://platform.claude.com/docs/en/api/rate-limits) |
 | **OpenAI API** | a project of its own, a monthly spend limit with *Enforce a hard limit* **on** | [projects](https://help.openai.com/en/articles/9186755-managing-projects-in-the-api-platform) |
 | **Gemini API** | the free tier, or Prepay with a monthly spend cap on the project | [billing](https://ai.google.dev/gemini-api/docs/billing) |
+| **Google account** | one made for this, for AI Studio and Antigravity: a login on agent1 must not lead to your mail | |
 | **GitHub** | an empty, private test repository | |
 | **AWS** | the Free plan: no charges, ends after 6 months or when the credit is used. Keep it out of AWS Organizations, which upgrades it | [plans](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/free-tier-plans.html) |
 | **AWS, paid** | a spend limit on the project, which pauses everything in it | [spend limit](https://docs.aws.amazon.com/accounts/latest/reference/create-spend-limit.html) |
@@ -82,7 +83,9 @@ API, other paths, SSH to keys1, this host and private networks were all refused,
 Then with a real Anthropic key: Haiku, Sonnet and Opus answered, also through Claude Code, and a call with caching was charged
 exactly by [the price list](https://platform.claude.com/docs/en/about-claude/pricing). Claude Code's own cost figure was nearly
 twice as high: it didn't know the newest models' prices. Trust `sandbox status` and the provider's Console.
-OpenAI (two models, and Codex) works as well. Not tested yet: Gemini, the price of the providers' own tools (web search), and Copilot or Antigravity here.
+OpenAI (two models, and Codex) works as well. Gemini's free tier works too, but Gemini 3.8 Flash
+took three minutes for one word that day, or timed out; 3.5 Flash-Lite took half a second. `sandbox status` counts free calls at the paid
+price. Not tested yet: the price of the providers' own tools (web search), and Copilot here.
 
 Calls that break off may keep a part of the budget reserved: agents are refused while `sandbox status` shows room.
 `sandbox apply` clears it.
