@@ -1,6 +1,6 @@
-# 13. AI in the browser, and automating it
+# 13. AI in the browser and desktop: automation and hands-free control
 
-> **Estimate:** Read: ~12 min | Exercises: ~1.8 h | Total: ~2 h
+> **Estimate:** Read: ~15 min | Exercises: ~1.8 h | Total: ~2 h
 
 ## What this means
 
@@ -22,6 +22,49 @@ Number 3 is by far the safest, and the one that can be automated properly. Numbe
 
 *Computer use* is the same idea for the whole desktop: the model sees screenshots and moves the mouse.
 Slow and dear, and for programs that have no other way in.
+
+### Desktop agents and hands-free control: Computer Use vs. Voice Access
+
+When you need to control applications on your computer without constant keyboard and mouse usage—whether for automation, ergonomics, or an arm/shoulder injury—there are two fundamentally different approaches:
+
+| | Generative AI "Computer Use" | OS Voice Access & Numbers Grid |
+|---|---|---|
+| **How it works** | Takes a screenshot, sends it to a multimodal vision model, calculates coordinates, and simulates mouse clicks/keystrokes | The operating system places small numbered tags over every clickable button, link, and tab; you speak the number to click |
+| **Speed** | 5–10 seconds per click | <50 milliseconds (instant) |
+| **Cost** | Expensive ($0.05–$0.20 per step in API tokens) | Free (built into the OS or open-source) |
+| **Reliability** | Probabilistic: can miss, misinterpret UI changes, or drift | Deterministic: clicks the exact element tagged with that number |
+| **Best for** | Complex, autonomous background workflows across software without APIs | Real-time, everyday interactive use: surfing, reading PDFs, chatting, and working hands-free |
+
+**Why Computer Use fails for interactive desktop work:** Waiting 8 seconds and paying five cents just to flip to the next page in a PDF or switch tabs in Microsoft Teams is frustrating and impractical. Use **Computer Use** (Claude 3.7 Computer Use, OpenAI Operator, OSWorld) only for asynchronous batches where the agent works while you walk away. For your daily interactive work, use **Voice Access**.
+
+### Hands-free across everyday desktop apps
+
+A modern hands-free desktop allows you to navigate four core categories of apps without touching mouse or keyboard:
+
+1. **Browsing and research (Chrome, Edge, Firefox):**
+   - Say numbers to click links, open bookmarks, and switch tabs.
+   - Fast scrolling: *"Scroll down"*, *"Scroll up"*, *"Page down"*.
+   - Use browser extensions like **Vimium** (Chrome/Firefox) to assign quick 1-2 letter hints to every link if you prefer keyboard/whisper navigation.
+2. **Documents and PDFs (Evince, Adobe Reader, SumatraPDF, in-browser PDF):**
+   - Page turning: *"Next page"*, *"Previous page"*, or voice-mapped spacebar (`Space` / `Shift+Space`).
+   - Zooming and searching: *"Find [phrase]"*, *"Zoom in"*.
+   - Instant text-to-speech: have the browser or OS read entire documents or selected passages aloud while you rest your eyes and arms.
+3. **Communication and messaging (Microsoft Teams, WhatsApp Desktop/Web, Facebook Messenger, Slack):**
+   - **Switching chats:** Say *"Show numbers"* to target specific conversation channels or contacts, or dictate into the search bar (*"Search John"*, *"Press Enter"*).
+   - **Dictating replies:** Focus the message field via number or shortcut, speak naturally with automatic neural punctuation, then say *"Press Enter"* (or click Send).
+   - **Listening to messages:** Use OS accessibility / screen reading shortcuts to read incoming messages without staring at small text.
+4. **Terminal and development:**
+   - Push-to-talk dictation into bash or coding agents (Claude Code, Codex, Copilot CLI).
+   - See [module 19](19-music-images-video.md) for full audio/voice setup recipes and [module 4b](04b-cli-mastery.md) for terminal mastery.
+
+### The three platforms: Windows, Android, and Ubuntu
+
+- **Windows 11 (Voice Access):** The most polished out-of-the-box experience. Press `Win + Ctrl + S`. Say *"Show numbers"* to place numbers over everything in Chrome, Teams, WhatsApp, and PDF readers. Say *"Click [number]"* and dictate with neural accuracy.
+- **Samsung & Android (Voice Access / TalkBack):** The best setup for couch or bed recovery on a phone or tablet. Turn on Voice Access in Accessibility. Use numbered overlays to control WhatsApp, Messenger, and Teams. Use Google Assistant or Gemini Live to *"Read this page aloud"* for hands-free reading.
+- **Ubuntu / Linux:** Linux lacks a built-in numbered grid in GNOME, but provides powerful modular tools:
+  - **Talon Voice** (<https://talonvoice.com>): the standard among programmers with RSI. Runs local Whisper models, provides a full mouse grid, eye-tracking support, and custom Python voice macros.
+  - **Vimium** in Chrome: maps letters to all links and buttons, working seamlessly on WhatsApp Web, Teams Web, and Messenger Web.
+  - **nerd-dictation** / **whisper.cpp**: local push-to-talk transcription directly into active windows.
 
 ### How it works
 

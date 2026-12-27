@@ -55,7 +55,7 @@ Break the course into manageable steps so you always have a clear finish line in
 | 12b | [Build an agent yourself](12b-build-an-agent.md) | write the loop, the tools and the brakes in plain Python | 12 min | 1.8 h | ~2 h |
 | 12c | [Calling the models from code](12c-model-apis.md) | use Claude and OpenAI APIs: tools, structured outputs, prompt caching, cost; agent SDKs | 15 min | 2.5 h | ~3 h |
 | 12d | [Is it good enough?](12d-evaluation.md) | test models and prompts against each other, and choose by quality and price | 12 min | 1.8 h | ~2 h |
-| 13 | [AI in the browser](13-browser-agents.md) | use browser agents safely, and turn them into scripts | 12 min | 1.8 h | ~2 h |
+| 13 | [In the browser & desktop](13-browser-agents.md) | use browser & desktop agents, voice access vs computer use, control apps (Teams, WhatsApp, Chrome, PDF) | 15 min | 1.8 h | ~2 h |
 | 14 | [Working well, and vibe coding](14-working-well.md) | get reliable results; know when vibe coding is fine | 15 min | 2.5 h | ~3 h |
 | 15 | [Reviewing what the AI made](15-reviewing-ai-code.md) | get useful summaries from agents, and review at your own level | 12 min | 1.8 h | ~2 h |
 | 15b | [Automatic and interactive review](15b-automatic-review.md) | have Copilot, Claude, Gemini, Codex or Duo review on GitHub and GitLab, and go through a change with an agent | 15 min | 2.5 h | ~3 h |
@@ -63,7 +63,7 @@ Break the course into manageable steps so you always have a clear finish line in
 | 16b | [Operations, DevOps, SRE](16b-operations.md) | investigate incidents, safe rights, log sanitization, IaC linters, LiteLLM gateway, run AI as a service | 18 min | 3.5 h | ~4 h |
 | 17 | [ITIL 5 and governance](17-itil-and-governance.md) | place AI in service management; know the rules that apply | 12 min | 1.8 h | ~2 h |
 | 18 | [Mail, calendar, documents](18-office-apps.md) | use Gemini in Workspace and Copilot in Microsoft 365 | 10 min | 1.8 h | ~2 h |
-| 19 | [Voice, audio, music, video](19-music-images-video.md) | talk to AI hands-free, turn text to audio, make songs and video | 15 min | 1.8 h | ~2 h |
+| 19 | [Voice, audio, music, video](19-music-images-video.md) | talk to AI hands-free, voice access setup (Windows, Android, Linux), turn text to audio, make songs and video | 18 min | 1.8 h | ~2 h |
 | 20 | [Games, new and old](20-games.md) | make a game with an agent; modernize an old one the right way | 15 min | 3.5 h | ~4 h |
 | 20b | [Apps, and a swarm of testers](20b-apps.md) | plan a phone app; let several agents test at once | 12 min | 1.8 h | ~2 h |
 | 21 | [Capstone and cheat sheet](21-capstone.md) | do it all once, end to end; find your way in tools not covered | 10 min | 3.8 h | ~4 h |

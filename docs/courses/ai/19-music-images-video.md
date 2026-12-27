@@ -19,11 +19,70 @@ Typing is slow, and when you have an RSI or shoulder injury, keyboard and mouse 
 
 **How real-time voice works.** Older assistants used three steps: Speech-to-Text (STT) → language model → Text-to-Speech (TTS). Each step added latency (1–3 seconds), tone was lost, and you could not interrupt naturally. **Native audio-to-audio models** (ChatGPT Advanced Voice, Gemini Live) process the raw audio tokens directly: latency drops to ~300 ms, laughter and hesitation are understood, and you can speak over the AI to redirect it instantly.
 
-**Hands-free on Linux (push-to-talk in the terminal):**
-To speak directly into your terminal or editor without mouse clicks:
-1. Use an open speech model: **Whisper** (OpenAI, open weights from `tiny` to `large-v3`).
-2. Tools like `nerd-dictation` or `whisper-typer` run Whisper locally (CPU or GPU).
-3. Bind a key (e.g. `Caps Lock` or `F8` with the healthy hand): hold to speak, release to type the transcribed text into the active window. No cloud, zero subscription cost.
+**The hands-free paradigm: Numbers grids and neural dictation**
+
+To eliminate mouse and keyboard strain entirely, modern operating systems combine **Voice Access (numbers grid)** with **neural speech dictation**:
+- **Why not Computer Vision AI?** As shown in [module 13](13-browser-agents.md), vision agents (taking screenshots and guessing coordinates) take 5–10 seconds per step and cost money. OS-level voice access tags every clickable element with a small number in under 50 ms, runs 100% locally, and costs nothing.
+
+#### Hands-free setup 1: Windows 11 (Voice Access)
+
+The most complete and responsive out-of-the-box solution for desktop work:
+1. **Activation:** Press `Win + Ctrl + S` (or search for *Voice Access* in the Start menu). Set it to start automatically on sign-in.
+2. **The core navigation commands:**
+   - `"Show numbers"`: overlays temporary numbers (1, 2, 3...) on every clickable button, menu, tab, and link across all open applications.
+   - `"Click 14"` (or just `"14"`): clicks that element immediately.
+   - `"Show grid"`: overlays a 3×3 numbered grid for clicking non-standard UI elements.
+   - Scrolling: `"Scroll down"`, `"Scroll up"`, `"Page down"`, `"Next page"`.
+3. **Everyday desktop apps:**
+   - **Chrome / Edge / PDF:** say `"Open Chrome"`, `"Show numbers"` to open bookmarks or click search results. In PDF viewers (SumatraPDF, Edge, Adobe), say `"Next page"` or `"Page down"` to flip pages hands-free.
+   - **Microsoft Teams:** say `"Open Teams"`, `"Show numbers"` to select a team channel or direct message, click the chat box by number, dictate your message, and say `"Press Enter"`.
+   - **WhatsApp & Facebook Messenger:** say `"Open WhatsApp"`, say `"Show numbers"` to pick a conversation, dictate your reply with natural punctuation, and say `"Press Enter"`.
+4. **Dictation and text correction:**
+   - Neural punctuation is automatic: just speak naturally at your normal speed.
+   - Specific voice commands: *"comma"*, *"period"*, *"new line"*, *"select last word"*, *"delete that"*.
+
+#### Hands-free setup 2: Samsung & Android (Mobile & Tablet)
+
+Ideal for studying or communicating from a couch or bed while resting arms and shoulders:
+1. **Activation:** Go to **Settings → Accessibility → Interaction and dexterity → Voice Access** (or install *Google Voice Access* from Google Play). Turn it on.
+2. **Hands-free communication:**
+   - Numbers appear continuously over app icons and buttons.
+   - Say: `"Open WhatsApp"` or `"Open Messenger"`.
+   - Say: `"Tap 4"` to enter the active chat.
+   - Tap the microphone or dictate directly into Gboard / Samsung Voice Input: speak your message, and say `"Tap Send"`.
+   - In Microsoft Teams mobile: join meetings, mute/unmute, and reply to channels entirely by voice commands.
+3. **Hands-free reading of web pages and PDFs:**
+   - In Chrome or Samsung Internet, trigger Google Assistant or Gemini Live and say: *"Read this page aloud"* (Norwegian: *"Les denne siden høyt"*).
+   - The phone reads articles and documentation with a natural neural voice while highlighting words, allowing you to put the phone down and listen.
+   - In PDF apps, enable **Select to Speak** or **TalkBack** to read entire sections hands-free.
+
+#### Hands-free setup 3: Ubuntu & Linux
+
+Linux lacks a unified built-in numbers grid in GNOME, but provides high-performance modular tools for power users:
+1. **Talon Voice (<https://talonvoice.com>):**
+   - The primary accessibility tool used by software engineers with RSI and shoulder injuries. Works on Ubuntu (X11 and Wayland).
+   - Runs local Whisper models for speech recognition on your CPU or GPU.
+   - Features `mouse grid` (divides screens into numbered quadrants to click any coordinate) and noise triggers (e.g. pop your tongue or hiss to click or scroll, saving your voice).
+   - Highly programmable via Python for custom macros in editors, terminals, and chat apps.
+2. **Zero-mouse web surfing with Vimium (Chrome / Firefox):**
+   - Install the **Vimium** extension in Chrome.
+   - Press or dictate `f`: every link, button, and input on the page is assigned a 1- or 2-letter hint (e.g. `AD`, `K`).
+   - Type or speak the letters to click. Works across web applications: **WhatsApp Web**, **Teams Web**, **Messenger Web**, and Chrome's built-in PDF reader.
+   - `d` scrolls down half a page, `u` scrolls up.
+3. **Push-to-talk dictation in the terminal:**
+   - Use `nerd-dictation` or `whisper.cpp` bound to a single convenient key (e.g. `Caps Lock`, `F8`, or a foot pedal).
+   - Hold to speak, release to type the transcribed text into your active terminal, Claude Code, Copilot CLI, or text editor. Zero cloud roundtrips, zero subscription fees.
+
+#### Hands-free messaging: Teams, WhatsApp and Messenger side by side
+
+| Task | Alternative 1: Windows 11 Voice Access | Alternative 2: Samsung / Android Voice Access | Alternative 3: Ubuntu Linux (Vimium + Whisper) |
+|---|---|---|---|
+| **Open application** | `"Open Teams"` / `"Open WhatsApp"` | `"Open WhatsApp"` / `"Open Messenger"` | Launch PWA or browser tab via app launcher or Talon |
+| **Select chat or contact** | Say `"Show numbers"`, then speak the number on the contact row; or `"Search John"`, `"Press Enter"` | Say `"Tap [number]"` over the contact row in the chat list | Press `f` in Vimium to hit the 2-letter hint on the chat, or `/` to search |
+| **Focus input field** | `"Show numbers"` -> speak number of the chat box | Automatically focused upon entering chat, or `"Tap [number]"` | Press `gi` (focus first input field) or `f` to select input |
+| **Dictate message** | Speak naturally; neural punctuation inserts commas, periods and question marks | Speak via Gboard mic / Samsung Voice Input; neural punctuation | Push-to-talk `nerd-dictation` (`whisper.cpp`) directly into the active field |
+| **Send** | Say `"Press Enter"` (or `"Click [number for send icon]"`) | Say `"Tap Send"` (or speak number on send button) | Press `Enter` (or Talon voice command `"enter"`) |
+| **Listen to incoming messages** | Windows Narrator (`Win + Ctrl + Enter`) or select message and press read | Say *"Read screen"* / TalkBack reads out incoming text aloud | Trigger text-to-speech on selected text via hotkey |
 
 ### 2. Text-to-speech (TTS): turning documentation into audio
 
@@ -91,7 +150,7 @@ Realistic AI video production workflow:
 
 1. **Audiobook from markdown.** Install `edge-tts` with `pip install edge-tts`. Pick a study guide or documentation page from this repo (e.g. `docs/certs/lfcs.md` or `docs/courses/ai/01-foundations.md`), convert it to an MP3 with a high-quality neural voice, and listen to the first five minutes.
 2. **Study podcast with NotebookLM.** Go to <https://notebooklm.google.com>, upload `docs/courses/ai/16b-operations.md` (or a cert guide you are studying for), and click *Generate Audio Overview*. How well did the hosts explain the tradeoffs?
-3. **Voice to text.** Test dictation: use the microphone in your browser (ChatGPT, Claude, or Gemini) or test `whisper` locally. Dictate a complex technical question with three sentences without touching the keyboard.
+3. **Voice to text and hands-free apps.** Test voice dictation and app navigation: try Windows 11 Voice Access (`Win+Ctrl+S`), Samsung Voice Access on Android, or Talon/Vimium on Ubuntu. Open Chrome, flip pages in a PDF without touching the mouse, then open Teams, WhatsApp, or Messenger and dictate a two-sentence message hands-free.
 4. **A song with structure.** Write lyrics with a language model about an SRE dealing with an outage at 03:00. Mark `[Verse]`, `[Chorus]`, and `[Outro]`. Generate the track in Suno or Udio.
 5. **Prompt a picture with text.** Prompt an image model to make an incident dashboard showing a green status check and the exact text "SYSTEM OK". Which models spell it correctly?
 6. **Spotting the synthetic.** Inspect a generated image or video: check hands, text continuity, ear reflections, and background physics. Verify metadata with Content Credentials (<https://contentcredentials.org/verify>).
@@ -104,7 +163,7 @@ Realistic AI video production workflow:
    ```
    Play with `mpv foundations.mp3` or transfer to your phone.
 2. NotebookLM extracts the main arguments and presents them as dialogue. It often invents conversational metaphors to make dry points memorable.
-3. Keep a steady pace and speak punctuation ("period", "comma", "new line"). Local Whisper models (`small` or `medium`) handle English and Norwegian technical terms well.
+3. Keep a steady pace and speak punctuation ("period", "comma", "new line"). Local Whisper models (`small` or `medium`) handle English and Norwegian technical terms well. For hands-free app navigation, use *"Show numbers"* (Windows/Android) or Vimium `f` hints (Chrome/Linux) to select links and conversation threads instantly without mouse movements.
 4. "Describe sound, not an artist": e.g. "industrial rock, 130 bpm, distorted bass, urgent male vocals". Specify genre and mood rather than copyrighted band names.
 5. Modern models like Flux and GPT-4o handle short text in quotes reliably; older models blur letters together.
 6. Look for geometric inconsistencies (e.g., cables that don't connect, asymmetric eyeglass frames, repeating background patterns).
