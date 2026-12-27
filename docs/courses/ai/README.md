@@ -1,4 +1,4 @@
-# Using AI: a practical course
+# Using AI: my practical course
 
 From "I have tried a chatbot" to using AI assistants and coding agents well: Claude,
 ChatGPT/Codex, Gemini/Antigravity and GitHub Copilot in the browser, the terminal and VS Code; the files
@@ -6,22 +6,35 @@ that steer them; sandboxing; one agent or several; reviewing what they make; loc
 hardware for them; n8n, CrewAI and browser agents; mail and office programs; and how AI fits into
 software delivery (GitHub, GitLab) and service management (ITIL 5). And music, video and games, for fun.
 
-The course is about **use**, not about training models. Each module has a short
-explanation, exercises you do for real, and solutions.
+This is my own learning notebook: a hands-on course about **using** AI, not
+training models. The main thread is Linux operations, DevOps, SRE and automation;
+audio, images, video and games are here for the fun side. Each module has a short
+explanation, exercises and worked solutions. I can skip, reorder or repeat modules
+as my interests and available tools change.
 
 *This course is an active collaborative project between Claude (Anthropic), Gemini (Google), OpenAI (Codex / ChatGPT), and GitHub Copilot (Microsoft). Each model reviews and verifies the technical accuracy of its own tools, CLI arguments, and steering files.*
 
-The original course records vendor documentation checks on 2026-12-26 and
-2026-12-27; individual modules note their sources and tests. Read is not the
-same as tried: see [Still to try](still-to-try.md). Prices, model names and menu
-labels can change quickly.
-The ideas (context, permissions, checks, sandboxes) change slowly: learn those, look the
-rest up. When a command fails, `claude --help`, `copilot help`, `agy --help` win over this text.
+Some details were read in vendor documentation on 2026-12-26 and 2026-12-27;
+individual modules say what was read and what was actually tried. Read is not the
+same as tried: see [Still to try](still-to-try.md). For my own learning, a date is
+a reminder of when I checked something, not a promise to keep every page current.
+I only need to recheck fast-changing details when I try the feature, hit a problem,
+or am about to spend money. The ideas (context, permissions, checks, sandboxes)
+change slowly; learn those and look up the rest when needed. When a command fails,
+`claude --help`, `copilot help` or `agy --help` may be newer than this notebook.
 
 **GitHub Copilot review (2026-12-27):** Copilot reviewed the curriculum and exercises,
 checked Copilot-specific guidance against GitHub and VS Code documentation and the
 installed Copilot CLI (1.0.129), added module 3b, and strengthened the capstone.
 This was not a rerun of the lab or of exercises requiring a hosted account.
+
+**Codex review (2026-12-27):** Codex reviewed the course structure and the personal
+learning route, corrected the overbroad AI Act labelling claim in module 19, and
+added a small hands-on comparison of Claude, Gemini and Copilot to module 12d.
+The course is for Torstein's own learning: Linux operations, DevOps, SRE and
+automation, plus Android app experiments and bringing older games to Ubuntu at
+4K. This review did not rerun every lab exercise or verify every fast-changing
+vendor command.
 
 ## Time estimates & Structure
 
@@ -29,7 +42,7 @@ This was not a rerun of the lab or of exercises requiring a hosted account.
 - **Fast-Track (Operations, DevOps, SRE):** 19 modules | **Read:** ~4.5 hours | **Exercises:** ~45 hours | **Total:** ~49.5 hours
 - **Reading only (Audiobook mode):** Generate narration with `docs/courses/ai/make-audio.sh`. Playback time depends on the voice and speed; code blocks are omitted.
 
-### Organized in 5 Bite-Sized Blocks (Bolker)
+### Five blocks to dip into
 
 Break the course into manageable steps so you always have a clear finish line in sight:
 
@@ -82,13 +95,25 @@ Break the course into manageable steps so you always have a clear finish line in
 a login or a GPU: the cloud tools, VS Code, Gmail, Outlook), of cloud topics that are
 missing and the access needed to write them, and of the certifications to look into.
 
-**Start here:** Use one assistant you already have. Do 1, 3b and 14 first to learn
-how to specify a task, check the answer and decide what not to delegate. Then pick a path:
+**My route:** Start with 1, 3b and 14, then focus on the work I already know:
+Linux and terminal agents (4, 4b), steering and safety (6, 8), operations (16b),
+automation and building agents (12, 12b, 12c, 12d), then local models (9, 10).
+Use 8b, 15b, 16 and 17 when I want the security, review, delivery and governance
+depth. Finish with 21 using a home lab or automation project. For the fun track,
+do 19 for voice, audio, music and video, then 20 or 20b if I feel like making a
+game or app. Module 20b is the Android app path; module 20 is the old-game path,
+with Ubuntu compatibility and 4K as goals. The browser and office modules (3, 5,
+13, 18) are there when useful.
 
-- **Coding:** 2, 4 or 5, 6, 8, 15, 12d and 21. Learn one agent before comparing several.
-- **No programming:** Start with 3b, then try the browser and office exercises in
-  3 and 18. Read 1, 8 and 14 for the principles; use 19 if audio or voice helps.
-- **Operations, DevOps or SRE:** 1, 2, 3b, 4, 4b, 6, 8, 8b, **16b**, 12, 12b, 12c, 12d, 9, 10, 15b, 16, 17 and 21.
+When comparing Claude, Gemini and Copilot, I can give each the same small task
+and inputs, then keep a private note of what happened. A useful note is just:
+date and tool/model, task, what it got right or wrong, how much steering I did,
+and whether I would use it again. No need to turn that into a formal benchmark.
+
+The route above is the default for me. If I want a different session, I can pick
+one small module instead: browser tools (3), editors (5), app and mail workflows
+(13, 18), or the creative track (19, 20, 20b). I don't need to finish every
+module in order.
 
 ## Tracking progress & Countdown (`course`)
 

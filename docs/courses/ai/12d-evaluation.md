@@ -48,7 +48,10 @@ An eval answers before you put it into use. Afterwards you need:
 
 ## Exercises
 
-In `~/ai-course/api`, with a key as in module 12c. The two small models cost less than a cent per run, the larger ones up to about ten.
+Exercises 1–7 use `~/ai-course/api` and an API key as in module 12c. Exercise 8
+can use the assistants you already have in their browser or CLI; it does not need
+an API key. The two small API models cost less than a cent per run, the larger
+ones up to about ten.
 
 1. **Before you run anything**: read `cases.jsonl`, cover the answers, and give each incident *low*, *medium* or *high*. How many do you agree with?
 2. **Two small models**: `evals.py claude-haiku-5-5 gpt-6-luna`. Which prompt is best? Which cases go wrong?
@@ -57,6 +60,7 @@ In `~/ai-course/api`, with a key as in module 12c. The two small models cost les
 5. **Your own cases.** Add at least eight, so that there are twenty or more, from your own work and without names. Run again.
 6. **A third prompt** in `PROMPTS`, called `mine`, which you think is better. Decide what "better" means before you run it.
 7. **The choice.** Write `DECISION.md`, ten lines: which model, which prompt, why, what it costs, what it gets wrong, and when you will test again.
+8. **Compare the assistants you actually use.** Give Claude, Gemini and Copilot the same small, non-sensitive task and the same input. Save the answers, note what each got right, what you had to correct, and which one you would choose for that task. Repeat once with a task from your home lab or a creative task from module 19. This is a personal comparison, not a universal ranking.
 
 ## How to solve
 
@@ -80,3 +84,4 @@ In `~/ai-course/api`, with a key as in module 12c. The two small models cost les
 6. Try two examples in the prompt, or an order: "First: can anybody not work? Then *high*." Decide on, for instance, "no *high* marked as *low*", which matters more than the total.
 7. For us: Haiku with "rules". It costs almost nothing and got them all right, but twelve cases are too few for a promise. *High* incidents still go to a person at once, and the test runs again
    when the prompt or the model changes.
+8. Keep the task small enough that you can check the answers yourself. Record the date and model names because they change, and compare useful behavior: correctness, clarity, how much steering was needed, and whether the answer is easy to verify. Don't infer a general winner from one task.

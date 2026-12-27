@@ -149,7 +149,7 @@ Tools in late 2026: Google's video models in Gemini, **Runway**, **Kling**, **Se
 ### The line: ethics and law
 
 - **Real people**: famous or not, everyone has the right to their own face and voice (Norway: åndsverkloven § 104). Without consent, deepfakes of real people can lead to fraud or defamation charges.
-- **Label AI content**: the EU AI Act (effective August 2026) requires synthetic audio, images, and video to be marked as AI-generated.
+- **Disclose and mark where required**: from 2 August 2026, Article 50 of the EU AI Act sets transparency duties for certain AI interactions and generated or manipulated content. This includes disclosure for deepfakes and some AI-generated text published to inform the public on matters of public interest; it is not a blanket rule that every synthetic image, audio clip or video must carry a visible label. Check the [Commission's Article 50 guidance](https://digital-strategy.ec.europa.eu/en/faqs/transparency-obligations-under-article-50-ai-act) for scope and exceptions. Norway's implementation is separate: the Norwegian government says the AI Act has not yet been incorporated into Norwegian law, so check the current status before relying on EU dates here.
 - **Voice authentication warning**: voice cloning can fool bank and phone security systems. Establish a family code word or verify via callback on a trusted number.
 
 ## Exercises

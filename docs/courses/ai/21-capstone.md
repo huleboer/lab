@@ -4,9 +4,11 @@
 
 ## Capstone: one thing, all the way
 
-Make something small that you will really use, with everything you have learnt. Suggestions: a status page for your
-lab; a tool that checks backups, certificates or disk space and explains what it finds; a triage of your own mail or
-tickets. About four hours. In `~/ai-course/capstone` on the VM.
+Make something small that you will really use, with everything you have learnt.
+Suggestions: a status page for your lab; a tool that checks backups, certificates
+or disk space and explains what it finds; a small Android app; or a compatibility
+and upscaling experiment for an old game on Ubuntu at 4K. About four hours. In
+`~/ai-course/capstone` on the VM.
 
 | # | Step | Module | Leaves behind |
 |---|---|---|---|
@@ -22,8 +24,9 @@ tickets. About four hours. In `~/ai-course/capstone` on the VM.
 | 10 | Run the workflow in dry-run mode, simulate a failure, then decide whether to schedule it | 16b | run log |
 | 11 | One page: what it does, which data, what can go wrong, how it is stopped | 17 | `README.md` |
 
-You are done when a colleague can reproduce your checks from the README and knows
-what to do when the model is wrong, unavailable or over budget.
+You are done when future-you can reproduce the checks from the README and knows
+what to do when the model is wrong, unavailable or over budget. Keep the project
+small enough that you would actually use it or enjoy coming back to it.
 
 Then go through the [checklist](README.md#do-you-know-ai-now-a-checklist).
 

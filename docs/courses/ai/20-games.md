@@ -50,7 +50,8 @@ and that 10,000 random steps never give NaN or a player outside the world. Then 
 
 ## Part 2: an old game on a new machine
 
-You own a game from the nineties and want it in 4K. An agent with a disassembler can come surprisingly far: people have published ports of
+You own a game from the nineties and want it to run on Ubuntu at 4K (3840×2160).
+An agent with a disassembler can come surprisingly far: people have published ports of
 whole games made mostly by agents in 2026. "Fix everything for me" may work, but often gives something that *resembles* the game, with
 rules the agent made up. The method below is about preventing that.
 
