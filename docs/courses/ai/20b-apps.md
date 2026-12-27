@@ -21,6 +21,26 @@ taking with you even if you never make an app is the *testing*.
 
 In the shops you also need a developer account: Apple's is a yearly fee, Google's is paid once. Look them up before you plan on it. On your own Android phone you can install the file directly.
 
+### The Android toolchain on Linux
+
+Expo is a quick route to a working app. It is also useful to know the tools
+Android developers use when they build and debug native apps:
+
+| Tool | What it does |
+|---|---|
+| [Android Studio](https://developer.android.com/studio) | IDE, project setup, SDK manager and emulator controls |
+| Android SDK and Gradle wrapper | compile the app, run checks and package an APK; the project wrapper pins the Gradle version |
+| [Android Emulator](https://developer.android.com/studio/run/emulator) | run a virtual Android device on your Linux machine; a real phone is useful for camera, battery and performance checks |
+| [`adb`](https://developer.android.com/tools/adb) | install the build, open a device shell, copy files and collect device logs |
+| `logcat` | inspect app and system messages when something crashes or behaves differently on-device |
+
+A practical loop is: ask the agent for a small change, inspect the diff, run the
+project's tests/build, install it in the emulator or on your phone, reproduce the
+issue, then inspect `adb logcat`. Keep personal data and tokens out of logs before
+sharing them. [Android Studio's install guide](https://developer.android.com/studio/install)
+lists current Linux requirements;
+the emulator needs hardware virtualization and can use a fair amount of RAM.
+
 ### The road
 
 1. **Plan** with the agent, in plan mode: which screens, which data, what is *not* included in the first version.
@@ -73,6 +93,7 @@ have the agent write them once it has found the way (module 13).
 3. **A planted bug.** Break something on the page. Does exactly the right tester fail?
 4. **From swarm to script.** Turn the most useful flow into a Playwright test. Compare the time and the price.
 5. **An app.** *(needs a phone)* Make the smallest useful thing you can think of with Expo: a shopping list, a log of the water meter. Phone and computer on the same network, Expo Go on the phone.
+6. **The native loop.** *(needs Android Studio and an emulator or phone)* Create a minimal Kotlin app from an Android Studio template. Have an agent change one visible behavior, run the project check/build, install it, then use `adb logcat` to find a deliberately introduced startup error. Remove the error and repeat the loop.
 
 ## How to solve
 
@@ -99,3 +120,4 @@ have the agent write them once it has found the way (module 13).
 3. If all three fail, the flows overlap. If none does, a pass condition is too vague ("the page looks right").
 4. The script takes a second and costs nothing. The agent finds what you didn't think of. You want both, for different things.
 5. Typical trouble: the phone can't find the computer (a guest network or a firewall), and packages that don't match the Expo version (`npx expo install --check`).
+6. Android Studio creates a Gradle project and downloads the selected SDK. The Gradle wrapper runs the project's configured checks and build. `adb devices` shows connected targets; install the generated debug APK with Android Studio or `adb install`, and filter `adb logcat` by the app or error when debugging. Verify current commands in the project's README and Android documentation because templates and Gradle tasks vary.

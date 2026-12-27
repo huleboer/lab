@@ -137,6 +137,22 @@ Key tools in modern image generation:
 - **ControlNet**: forces the model to respect an existing image's layout (depth map, edge detection/canny, human pose/openpose).
 - **LoRA (Low-Rank Adaptation)**: small plug-in files (50–200 MB) trained to inject a specific character, style, or company logo without retraining the whole model.
 
+### A repeatable local media workflow
+
+[ComfyUI](https://docs.comfy.org/) is more than an image prompt box: its node
+workflows can combine model loading, generation, conditioning, upscaling and
+post-processing for image, video and audio workflows, depending on the models and
+nodes you install. Save the workflow with the output so you can see how it was
+made and run it again. Custom nodes are executable code: inspect their source and
+pin or record versions before letting an agent install them.
+
+Use **ffmpeg** and **ffprobe** around the AI step to inspect, convert, trim and
+assemble media. Keep source files unchanged, work on copies, and record output
+dimensions, frame rate, codec and model/workflow. For video, compare the result at
+the actual target resolution; a file tagged 4K can still contain soft or
+upscaled lower-resolution frames. For audio, listen for artifacts and inspect
+duration and sample rate instead of trusting a model's description.
+
 ### 5. Video
 
 Tools in late 2026: Google's video models in Gemini, **Runway**, **Kling**, **Seedance**; locally **Wan** and **LTX-Video** (which need 16–24 GB VRAM; module 10).
@@ -148,7 +164,7 @@ Tools in late 2026: Google's video models in Gemini, **Runway**, **Kling**, **Se
 
 ### The line: ethics and law
 
-- **Real people**: famous or not, everyone has the right to their own face and voice (Norway: åndsverkloven § 104). Without consent, deepfakes of real people can lead to fraud or defamation charges.
+- **Real people**: get permission before cloning someone's voice or publishing an identifiable likeness. In Norway, åndsverkloven § 104 is specifically about reproducing or publicly showing a photograph or film of a person; it has exceptions and is not a blanket legal right to one's voice. Voice imitation may raise separate privacy, data-protection, performer-rights or other issues depending on how it is made and used. See the [Norwegian government's explanation of § 104](https://www.regjeringen.no/contentassets/31f4d50fa83942cc83f6aab8642ff0a6/horingsnotat---endringer-i-straffeloven-mv---nytt-straffebud-om-deling-av-bilder.pdf#page=9).
 - **Disclose and mark where required**: from 2 August 2026, Article 50 of the EU AI Act sets transparency duties for certain AI interactions and generated or manipulated content. This includes disclosure for deepfakes and some AI-generated text published to inform the public on matters of public interest; it is not a blanket rule that every synthetic image, audio clip or video must carry a visible label. Check the [Commission's Article 50 guidance](https://digital-strategy.ec.europa.eu/en/faqs/transparency-obligations-under-article-50-ai-act) for scope and exceptions. Norway's implementation is separate: the Norwegian government says the AI Act has not yet been incorporated into Norwegian law, so check the current status before relying on EU dates here.
 - **Voice authentication warning**: voice cloning can fool bank and phone security systems. Establish a family code word or verify via callback on a trusted number.
 
@@ -160,6 +176,7 @@ Tools in late 2026: Google's video models in Gemini, **Runway**, **Kling**, **Se
 4. **A song with structure.** Write lyrics with a language model about an SRE dealing with an outage at 03:00. Mark `[Verse]`, `[Chorus]`, and `[Outro]`. Generate the track in Suno or Udio.
 5. **Prompt a picture with text.** Prompt an image model to make an incident dashboard showing a green status check and the exact text "SYSTEM OK". Which models spell it correctly?
 6. **Spotting the synthetic.** Inspect a generated image or video: check hands, text continuity, ear reflections, and background physics. Verify metadata with Content Credentials (<https://contentcredentials.org/verify>).
+7. **Local workflow.** In ComfyUI, run a built-in workflow with a file you own. Save the workflow with the output, then use `ffprobe` to inspect the media and `ffmpeg` to make a small, clearly named conversion or trim. Note which parts ran locally and which, if any, used a hosted service.
 
 ## How to solve
 
@@ -173,3 +190,4 @@ Tools in late 2026: Google's video models in Gemini, **Runway**, **Kling**, **Se
 4. "Describe sound, not an artist": e.g. "industrial rock, 130 bpm, distorted bass, urgent male vocals". Specify genre and mood rather than copyrighted band names.
 5. Modern models like Flux and GPT-4o handle short text in quotes reliably; older models blur letters together.
 6. Look for geometric inconsistencies (e.g., cables that don't connect, asymmetric eyeglass frames, repeating background patterns).
+7. A useful record includes the input, workflow, model and node versions, output settings and the `ffprobe` summary. If the workflow needs a custom node or model download, check its source and licence first.

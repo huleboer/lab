@@ -31,10 +31,13 @@ This was not a rerun of the lab or of exercises requiring a hosted account.
 **Codex review (2026-12-27):** Codex reviewed the course structure and the personal
 learning route, corrected the overbroad AI Act labelling claim in module 19, and
 added a small hands-on comparison of Claude, Gemini and Copilot to module 12d.
-The course is for Torstein's own learning: Linux operations, DevOps, SRE and
-automation, plus Android app experiments and bringing older games to Ubuntu at
-4K. This review did not rerun every lab exercise or verify every fast-changing
-vendor command.
+The follow-up added Android Studio/`adb`, Proton/Wine/Gamescope/MangoHud, a local
+ComfyUI plus ffmpeg workflow, and a short overview of the software developer's
+work loop; it also narrowed the Norway face/voice legal statement in module 19.
+The course is for Torstein's own learning: Linux operations, DevOps,
+SRE and automation, plus Android app experiments and bringing older games to
+Ubuntu at 4K. This review did not rerun every lab exercise or verify every
+fast-changing vendor command.
 
 ## Time estimates & Structure
 

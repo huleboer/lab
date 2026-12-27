@@ -60,6 +60,31 @@ rules the agent made up. The method below is about preventing that.
 Search before you start. Many are done: **ScummVM** (adventure games), **OpenRA**, **OpenTTD**, **GZDoom**, **DOSBox Staging**, and
 hundreds of *source ports*. Also check whether the source has been released.
 
+### Existing Linux compatibility tools
+
+Before asking an agent to port anything, try the compatibility path that matches
+the game:
+
+- **Steam game:** Steam Play uses [Proton](https://github.com/ValveSoftware/Proton)
+  to run many Windows games on Linux. Check [ProtonDB](https://www.protondb.com/)
+  for community reports, but treat them as clues for your exact game version and
+  hardware, not a guarantee.
+- **Non-Steam Windows game:** [Wine](https://www.winehq.org/about/) is the
+  compatibility layer. Keep each game's setup separate and write down the Wine
+  version and any configuration that made it work.
+- **Resolution and presentation:** [Gamescope](https://github.com/ValveSoftware/gamescope)
+  can run a game inside its own compositor, which is useful when testing output
+  resolution and scaling. A 4K output mode does not make old low-resolution art
+  native 4K; preserve aspect ratio and compare integer scaling, filtering and
+  any upscaled assets separately.
+- **Measure the result:** [MangoHud](https://github.com/flightlessmango/MangoHud)
+  can show and log frame rate, frame times, temperatures and CPU/GPU load. Keep
+  the same scene and settings when comparing the original and modified version.
+
+The AI's job can be to read logs, explain a compatibility failure, propose a
+small reversible change, and help automate repeatable checks. You still decide
+whether the game is faithful and enjoyable.
+
 ### Four ways, from small to large
 
 | Way | What you do | Result | Work |

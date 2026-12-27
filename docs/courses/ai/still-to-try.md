@@ -50,6 +50,7 @@ packet and answer key; no hosted account is needed to check the answers by hand.
 **Apps** ([module 20b](20b-apps.md))
 
 - [ ] an Expo app on your phone; three testers at once against a web page
+- [ ] Android Studio on Linux: build and install a small native app in the emulator, then find a planted crash with `adb logcat`
 
 **VS Code and Antigravity** ([module 5](05-editors.md))
 
@@ -105,6 +106,8 @@ packet and answer key; no hosted account is needed to check the answers by hand.
       ruleset, Claude's *Code Review*, Gemini Code Assist, Codex on GitHub and GitLab
 - [ ] interactive review: `/code-review` in Claude Code, `/review` in Codex and Copilot CLI
 - [ ] a song, a picture and a short video ([module 19](19-music-images-video.md))
+- [ ] a local ComfyUI workflow saved with its output; inspect and convert the result with `ffprobe` and `ffmpeg` ([module 19](19-music-images-video.md))
+- [ ] a Windows game on Ubuntu via Proton or Wine; compare output and performance with Gamescope and MangoHud ([module 20](20-games.md))
 
 ## Not in the course yet: the cloud side
 

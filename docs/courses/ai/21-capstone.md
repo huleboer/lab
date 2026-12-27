@@ -10,6 +10,27 @@ or disk space and explains what it finds; a small Android app; or a compatibilit
 and upscaling experiment for an old game on Ubuntu at 4K. About four hours. In
 `~/ai-course/capstone` on the VM.
 
+### What developers do besides writing code
+
+Real software work is a loop across a team, not just typing into an editor. The
+same habits make AI-assisted hobby projects easier to understand and recover:
+
+| Stage | What the developer does | What the AI can help with |
+|---|---|---|
+| Understand | clarify the user problem, constraints and what success means | interview you, summarize evidence, list open questions |
+| Plan | split work into small changes and identify risky parts | draft a plan and point out dependencies |
+| Build | make focused changes in version control | explain a codebase, draft code and documentation |
+| Verify | run unit, integration and end-to-end checks; reproduce bugs | add tests, run checks and explain failures |
+| Review | inspect the diff, security, accessibility and maintainability | summarize changes and find likely defects |
+| Ship | produce a build or release, document it and handle rollback | prepare release notes and checklists |
+| Operate | watch logs, metrics, crash reports and user feedback; fix regressions | group signals and propose hypotheses for you to verify |
+
+The practical vocabulary to recognize is **issue**, **branch**, **commit**,
+**pull request**, **CI**, **build artifact**, **release**, **regression** and
+**rollback**. Modules 14–16 and 16b cover this loop in more detail. AI can speed
+up each stage, but a passing build is not proof that the product solves the
+right problem or behaves well for its users.
+
 | # | Step | Module | Leaves behind |
 |---|---|---|---|
 | 1 | Be interviewed, and write the specification | 1, 14 | `SPEC.md` |
@@ -72,7 +93,7 @@ where are its files, what does it cost, where does my data go?
 | **Mistral** (Le Chat, Vibe) | European supplier; open models as well | modules 3, 4, 9 |
 | **Lovable, Bolt, v0, Replit** | apps from a description | module 14 |
 | **LM Studio**, **Jan** | local models with a window | module 9 |
-| **ComfyUI** | images on your own GPU | module 10 |
+| **ComfyUI** | local image, video and audio workflows on your own GPU | module 19 |
 | **OpenRouter**, **LiteLLM** | one API in front of many models | module 2 |
 
 ## Cheat sheet
