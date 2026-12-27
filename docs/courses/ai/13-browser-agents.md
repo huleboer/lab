@@ -31,11 +31,11 @@ When you need to control applications on your computer without constant keyboard
 |---|---|---|
 | **How it works** | Takes a screenshot, sends it to a multimodal vision model, calculates coordinates, and simulates mouse clicks/keystrokes | The operating system places small numbered tags over every clickable button, link, and tab; you speak the number to click |
 | **Speed** | 5–10 seconds per click | <50 milliseconds (instant) |
-| **Cost** | Expensive ($0.05–$0.20 per step in API tokens) | Free (built into the OS or open-source) |
+| **Cost & Credits** | Expensive: ~$0.05–$0.20 per step (5–20 credits / step). A 20-step flow costs ~$1.50–$3.00 (150–300 credits) | Free: **$0.00** (0 credits, 100% local) |
 | **Reliability** | Probabilistic: can miss, misinterpret UI changes, or drift | Deterministic: clicks the exact element tagged with that number |
 | **Best for** | Complex, autonomous background workflows across software without APIs | Real-time, everyday interactive use: surfing, reading PDFs, chatting, and working hands-free |
 
-**Why Computer Use fails for interactive desktop work:** Waiting 8 seconds and paying five cents just to flip to the next page in a PDF or switch tabs in Microsoft Teams is frustrating and impractical. Use **Computer Use** (Claude 3.7 Computer Use, OpenAI Operator, OSWorld) only for asynchronous batches where the agent works while you walk away. For your daily interactive work, use **Voice Access**.
+**Why Computer Use fails for interactive desktop work:** Waiting 8 seconds and paying 5–10 cents (5–10 credits) just to flip to the next page in a PDF or switch tabs in Microsoft Teams is frustrating and impractical. Use **Computer Use** (Claude 3.7 Computer Use, OpenAI Operator, OSWorld) only for asynchronous batches where the agent works while you walk away. For your daily interactive work, use **Voice Access**.
 
 ### Hands-free across everyday desktop apps
 

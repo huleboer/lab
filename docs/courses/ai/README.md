@@ -143,13 +143,19 @@ account's settings if you lend the machine to anybody.
 
 Reading hours of technical documentation on a screen causes fatigue, especially if you have a physical injury or prefer learning by listening. Here are the three ways to turn this course into audio or video:
 
-### Duration and file size estimates
+### Duration, file size, cost, and credits estimates
 
-| Format | Per Module | Entire Course (29 modules) | Fast-Track (16 modules) | Typical Size |
-|---|---|---|---|---|
-| **MP3 Audiobook (`make-audio.sh`)** | 8–18 min | ~6 hours | ~3.8 hours | ~10–20 MB / module (~350 MB total) |
-| **Podcast (NotebookLM Deep Dive)** | 10–15 min | ~5.5 hours (or ~1.5 h grouped by block) | ~3.5 hours | ~12–15 MB / episode |
-| **Video with Slides (Marp + ffmpeg)** | 8–18 min | ~6 hours | ~3.8 hours | ~30–50 MB / module (~1.2 GB total) |
+| Format | Per Module | Entire Course (29 modules) | Open / Free Cost | Cloud API Cost | In Credits ($0.01/credit) | Typical Size |
+|---|---|---|---|---|---|---|
+| **MP3 Audiobook (`make-audio.sh`)** | 8–18 min (~12k chars) | ~6 hours (~360k chars) | **$0.00** (`edge-tts` / `Kokoro`) | ~$5.75 (Azure/Google TTS) / ~$108 (ElevenLabs) | **0 credits** (free) or ~575 credits (Azure) | ~10–20 MB / module (~350 MB total) |
+| **Podcast (NotebookLM Deep Dive)** | 10–15 min | ~5.5 hours (or ~1.5 h grouped by block) | **$0.00** (Google account) | ~$15–$25 / module (custom LLM script + 2-voice TTS) | **0 credits** (free) | ~12–15 MB / episode |
+| **Video with Slides (Marp + ffmpeg)** | 8–18 min | ~6 hours | **$0.00** (local Marp + `edge-tts`) | ~$18–$30 / module (HeyGen / Synthesia avatar) | **0 credits** (local) vs ~54,000 credits (cloud video) | ~30–50 MB / module (~1.2 GB total) |
+
+> **What it actually costs:**
+> - **Free routes:** `make-audio.sh` uses Microsoft Edge's neural TTS endpoint (`edge-tts`) and NotebookLM generates 2-person studio discussions; both cost **$0.00 and 0 credits**. Running local open-weights `Kokoro` (82M TTS) on CPU is also 100% free.
+> - **Cloud Speech APIs:** Standard commercial TTS (Azure Speech, Google Cloud TTS, AWS Polly) costs ~$0.016 per 1,000 characters. For the entire course (~360,000 characters across all 29 modules), that is **~$5.75 (approx. 575 Copilot/API credits)**.
+> - **Premium Voice Cloning:** Services like ElevenLabs cost ~$0.30 per 1,000 characters (~$3.60 per module, **~$108 or 10,800 credits** for the full course).
+> - **Cloud AI Video:** Cloud avatar generators (HeyGen, Synthesia) bill ~$1.50–$2.50 per generated minute. Generating 6 hours of full course video in the cloud costs **$540 to $900 (54,000–90,000 credits)**. Combining Marp slides and MP3s locally with ffmpeg produces clear, readable presentation videos for **$0.00**.
 
 ### 1. Batch MP3 Audiobooks (`make-audio.sh`)
 

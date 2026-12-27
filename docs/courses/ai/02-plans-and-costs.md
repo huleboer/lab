@@ -115,6 +115,29 @@ off by contract on business plans. Claude: Settings > Privacy. ChatGPT:
 Settings > Data controls. GitHub: Copilot settings.
 Gemini: Gemini Apps Activity. Free tiers are the ones to read twice.
 
+## What everyday AI tasks actually cost (USD and Credits)
+
+When working with APIs or plans that draw from credit pots (GitHub Copilot, Cursor, GitLab, or prepaid API accounts where 1 credit = $0.01), it is easy to lose track of what an action actually costs. Here is what typical actions cost across model tiers:
+
+| Task | Small / Fast Model (Haiku 5.5, Luna, Flash) | Mid-tier Workhorse (Sonnet 5.6, Sol, Pro) | Frontier / Heavy Reasoning (Opus 5.6, o3, R1) | In Credits ($0.01/credit) |
+|---|---|---|---|---|
+| **A single short question** (500 tokens in, 200 out) | $0.00015 | $0.003 | $0.006 | ~0.02 to 0.6 credits |
+| **Complex code generation** (4,000 tokens in, 1,200 out) | $0.001 | $0.020 | $0.040 | ~0.1 to 4 credits |
+| **CLI agent task** (reading 6 files, 3 turns, running tests; 50k tokens in, 2k out) | $0.006 | $0.120 | $0.240 | ~1 to 24 credits |
+| **Large refactoring session** (25 turns, cached context; 1.2M tokens in, 15k out) | $0.025 | $0.350 | $0.700 | ~3 to 70 credits |
+| **Automated PR review** (diff + repo guidelines, 8k tokens in, 800 out) | $0.001 | $0.024 | $0.048 | ~0.1 to 5 credits |
+| **Visual Desktop Agent (Computer Use)** (15 screenshot steps, ~25k tokens in, 2k out) | *not supported* | $0.075 | $0.150 | ~8 to 15 credits |
+| **Audiobook MP3 conversion** (1 module, ~12k chars) | $0.00 (`edge-tts` / `Kokoro`) | $0.19 (Azure/Google Cloud TTS) | $3.60 (ElevenLabs) | **0 credits** (free) or ~19 credits |
+| **Audiobook MP3 conversion** (full course, 29 modules, ~360k chars) | $0.00 (`edge-tts` / `Kokoro`) | $5.75 (Azure/Google Cloud TTS) | $108.00 (ElevenLabs) | **0 credits** (free) or ~575 credits |
+| **AI Song generation** (Suno / Udio, 1 complete track) | $0.00 (free daily tier) | $0.04 (paid plan credit) | – | ~4 to 10 music credits |
+| **AI Image generation** (1 image: Flux / DALL-E 3) | $0.00 (local Flux / ComfyUI) | $0.003 (Flux Schnell on fal.ai) | $0.040–$0.080 (DALL-E 3 HD) | 0 to 8 credits |
+| **AI Video generation** (5-second HD clip: Runway / Kling) | $0.00 (local Wan 2.1) | $0.25–$0.50 (cloud video credits) | – | ~25 to 50 video credits |
+
+**The rule of thumb:**
+- Fast models and local tools are effectively free for individuals.
+- An interactive workday of agentic coding on a mid-tier model costs between **$1.50 and $4.00 (150–400 credits)** on API pricing. This is why subscriptions ($20/mo) are a bargain for heavy daily interactive use.
+- Cloud video and premium voice cloning scale by the minute or character and are drastically more expensive than text models.
+
 ## Keeping it cheap
 
 1. **Short sessions.** The whole context is sent every turn. New task, new session.

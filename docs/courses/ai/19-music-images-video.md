@@ -88,12 +88,13 @@ Linux lacks a unified built-in numbers grid in GNOME, but provides high-performa
 
 If you are studying for certifications (CKA, RHCSA, Vault, Linux) or reading long postmortems, listening is often easier and can be done while resting or walking.
 
-| Tool | Type | Cost | Strength |
+| Tool | Type | Cost & Credits | Strength |
 |---|---|---|---|
-| **Google NotebookLM** | Cloud app | Free | **Audio Overview**: turns your Markdown notes or PDFs into an engaging 2-person podcast |
-| **edge-tts** | CLI / Python | Free | Fast, high-quality neural voices from Microsoft Edge; perfect for scripting `.md` to `.mp3` |
-| **Kokoro** | Local model | Free (open weights) | 82M parameters, Apache 2.0; runs on CPU with studio quality, zero data leakage |
-| **ElevenLabs** | Cloud API | Free tier, then from $5/mo | Industry benchmark for emotion, voice cloning, and custom voice design |
+| **Google NotebookLM** | Cloud app | **Free** (0 credits) | **Audio Overview**: turns your Markdown notes or PDFs into an engaging 2-person podcast |
+| **edge-tts** | CLI / Python | **Free** (0 credits) | Fast, high-quality neural voices from Microsoft Edge; perfect for scripting `.md` to `.mp3` |
+| **Kokoro** | Local model | **Free** (open weights, 0 credits) | 82M parameters, Apache 2.0; runs on CPU with studio quality, zero data leakage |
+| **Azure / Google Cloud TTS** | Cloud API | ~$0.016 / 1k chars (~19 credits / module) | Standard enterprise neural voices for automated pipelines; ~$5.75 for full course |
+| **ElevenLabs** | Cloud API | ~$0.30 / 1k chars (~350 credits / module) | Industry benchmark for emotion, voice cloning, and custom voice design |
 
 **NotebookLM: The study podcast.** Upload your study guide (e.g. `docs/certs/rhcsa.md` or `cka.md`) at <https://notebooklm.google.com>. Click **Generate Audio Overview**. Two AI hosts discuss your material for 10–15 minutes: they explain difficult concepts with real-world analogies, challenge each other, and summarize key exam points. You can download the `.m4a` file and listen on your phone.
 
@@ -110,7 +111,8 @@ edge-tts --voice nb-NO-FinnNeural --text "Systemd håndterer prosesser." --write
 
 Music models generate full songs (vocals, instruments, arrangement) from text prompts.
 
-Tools: **Suno** and **Udio** (complete songs with vocals), **ElevenLabs** (voices, instruments, SFX), Google's **Lyria** through Gemini. Suno has a free level *without* commercial rights; paid plans start at $10 a month.
+Tools: **Suno** and **Udio** (complete songs with vocals), **ElevenLabs** (voices, instruments, SFX), Google's **Lyria** through Gemini.
+- **Cost & credits**: Suno and Udio give ~50 free daily credits (makes ~5–10 song generations). Paid subscriptions start at $10/mo for 2,500 credits (~5–10 credits per generation, or ~$0.02–$0.04 per song). Separating stems locally with Demucs is free.
 
 How people get good results:
 1. **Write lyrics separately**, with a language model or yourself. Mark structure: `[Verse]`, `[Chorus]`, `[Bridge]`, `[Outro]`, `[Guitar Solo]`.
@@ -123,6 +125,12 @@ How people get good results:
 
 Built into Gemini (Imagen), ChatGPT (DALL-E / GPT-4o), Midjourney, and Adobe Firefly. For full local control on your own GPU: **ComfyUI** with open models.
 
+- **Cost & credits**:
+  - Local ComfyUI + Flux: **$0.00** (0 credits, runs on your own GPU).
+  - Hosted open models (fal.ai, Replicate): ~$0.003 (Flux Schnell) to ~$0.03 (Flux Dev) per image (~0.3 to 3 credits).
+  - DALL-E 3 / GPT-4o: $0.040 (standard) to $0.080 (HD) per image (~4 to 8 credits).
+  - Midjourney: Basic $10/mo includes ~200 fast GPU minutes (~$0.02–$0.05 per image grid).
+
 Key tools in modern image generation:
 - **Flux** (Flux.1 Schnell / Dev): open-weights diffusion model by Black Forest Labs. Exceptional photorealism and legible text rendering on signs/labels.
 - **ComfyUI**: node-based workflow editor for local diffusion. Unlike simple web UIs, you connect prompt nodes, model loaders, samplers, and post-processors visually (like n8n for graphics).
@@ -133,12 +141,10 @@ Key tools in modern image generation:
 
 Tools in late 2026: Google's video models in Gemini, **Runway**, **Kling**, **Seedance**; locally **Wan** and **LTX-Video** (which need 16–24 GB VRAM; module 10).
 
-Realistic AI video production workflow:
-1. **Script and shot list**: detailed prompt for each 3–5 second scene.
-2. **Character consistency**: generate a front and side portrait first, and feed it into every subsequent generation as an image reference (IP-Adapter).
-3. **Image-to-video**: animate still frames ("slow camera pan, subtle head turn").
-4. **Lip sync and speech**: tools like **LivePortrait** or **Hedra** synchronize a still portrait to an audio speech track.
-5. **Editing**: combine shots, SFX, and pacing in DaVinci Resolve or CapCut.
+- **Cost & credits**:
+  - Local open models (Wan 2.1, LTX-Video): **$0.00** (needs a local 16–24 GB VRAM GPU).
+  - Cloud video generation (Runway Gen-3, Kling, Luma): billed in video credits. Typically 5–10 credits per 5-second clip. Runway Standard ($15/mo for 625 credits) works out to ~$0.12 per second (~$0.60 per 5s clip, or ~$7.20 per minute of finished video).
+  - Talking-head avatars (HeyGen, Synthesia): ~$1.50–$2.50 per minute of generated video (~150–250 credits/minute). Generating a 15-minute video presentation this way costs ~$25–$35.
 
 ### The line: ethics and law
 

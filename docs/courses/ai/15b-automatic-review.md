@@ -42,7 +42,7 @@ code review**. Two choices below it: *Review new pushes* (otherwise it looks onc
 *Copilot settings > Code review* (paid plans).
 
 - **Depth**: *Lite*, *Balanced* (default), *Max*, or *Adaptive*. GitHub's own estimates per review: about $0.25, $1.50 and $10, plus Actions
-  minutes. An automatic review is billed to the one who opened the request.
+  minutes. In Copilot credits ($0.01/credit), that is ~25 credits (*Lite*), ~150 credits (*Balanced*), and ~1,000 credits (*Max*). An automatic review is billed to the one who opened the request. By contrast, running a focused scripted review (`ai-review.sh`) on a small PR diff via API costs ~$0.002 on Haiku 5.5 (0.2 credit) or ~$0.03 on Sonnet 5.6 (3 credits).
 - It leaves comments, not an approval, unless somebody turns on *Auto-approval*. Leave that off.
 - **Fix with Copilot** on a comment hands it to the cloud agent. A reply in the thread is seen by people, but *not by Copilot*.
 
