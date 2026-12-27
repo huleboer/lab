@@ -49,6 +49,9 @@ middle one for daily work (Claude Sonnet, Gemini Helium), and large ones for har
 split the same way: Luna and Terra fast, Sol for daily work, Astra for the hardest. Start in the middle. Go up when it fails on something
 hard, down for bulk work. "Auto" lets the program choose, and is a fine default.
 
+Beside these are the **open-weight** models, which anybody may download: Qwen, DeepSeek, GLM, Kimi, Mistral, Gemma and others. The largest compete with the
+closed ones and need a server room; the small ones run on your own machine. Module 9 has a table. Names last a few months, so learn the *ladder*, not the names.
+
 ### Prompting: say what a new colleague would need
 
 Magic phrases are mostly gone; information is what helps. A good request has:

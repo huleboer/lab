@@ -86,6 +86,11 @@ ok "a third prompt: mine"             grep -qE '"mine" *:' api/evals.py
 ok "DECISION.md names a model"        grep -qE 'claude-|gpt-|Haiku|Sonnet|Opus|Luna|Sol' api/DECISION.md
 ok "no key in the project"            sh_ '[[ -d api ]] && ! grep -rqE "sk-[A-Za-z0-9_-]{16}" --exclude-dir=.venv api'
 
+head_ "15b. Automatic review (tasks)"
+ok "ai-review.sh is a valid script"   sh_ "[[ -s $t/ai-review.sh ]] && bash -n $t/ai-review.sh"
+ok "it takes the rules from the base" grep -qE 'git show .*REVIEW\.md' $t/ai-review.sh
+ok "REVIEW.md is committed on main"   sh_ "[[ -n \$(git -C $t show main:REVIEW.md) ]]"
+
 head_ "16b. Operations (ops)"
 ok "a postmortem that names the pool" sh_ 'grep -qi "pool" ops/incident/postmortem.md && grep -q 7f3c2a1 ops/incident/postmortem.md'
 ok "look refuses other commands"      sh_ 'HOME= ops/look "rm x"; [[ $? -eq 2 ]]'

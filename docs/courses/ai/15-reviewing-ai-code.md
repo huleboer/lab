@@ -79,6 +79,8 @@ before you report it. No style. If you find nothing, say so.
 Then *you* sort: real, false, or unimportant. Don't let the author agent "fix all comments" uncritically; some are wrong. The same model that wrote the
 code should never be the only one to approve it.
 
+How to have this done automatically on GitHub and GitLab, and how to go through a change *together with* an agent: [module 15b](15b-automatic-review.md).
+
 ### The workflow, for every level
 
 | | You alone, learning | You alone, seriously | A team | Critical systems |

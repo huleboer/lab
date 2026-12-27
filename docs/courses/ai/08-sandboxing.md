@@ -42,7 +42,7 @@ writable, no network or only through a filter.
 | | On? | Turn on | Note |
 |---|---|---|---|
 | Codex | **by default**, network off | `--sandbox read-only`, `workspace-write` | `--yolo` removes it |
-| Antigravity | **by default**, network off | presets | Turbo removes it |
+| Antigravity | app: **by default**, network off. CLI: no | presets; `--sandbox`, or auto mode, in the CLI | Turbo removes it |
 | Claude Code | no | `/sandbox`, or `"sandbox": {"enabled": true}` | asks for each new domain |
 | Copilot (CLI, VS Code) | no | `/sandbox enable`, `--sandbox`, the Sandbox toggle | network **open** unless you change it |
 

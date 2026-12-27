@@ -337,7 +337,8 @@ Subcommands: `agentview` (everything that runs), `agents` (`agent`), ★ `mcp`, 
 | ★ `/resume` (`/switch`, `/conversation`), `/rename`, `/fork` (`/branch`), `/detach` | conversations |
 | ★ `/rewind` (`/undo`) | back in the *conversation*. Use git for the files |
 | ★ `/plan`, ★ `/grill-me`, ★ `/goal` | plan; be interviewed; keep going to a goal |
-| `/boost`, `/swarm`, `/teamwork`, `/run-workflow` | several agents (paid plans for some) |
+| `/boost`, `/swarm`, `/teamwork`, `/run-workflow` | several agents ([module 7](07-context-and-agents.md)). `/boost` and `/teamwork` need a paid plan |
+| `/swarm board` | the message board, live (`Alt+S`) |
 | `/browser`, `/schedule`, `/btw` | test in a browser; later; side question |
 | ★ `/diff`, ★ `/artifact` | what is changed; approve plans and results |
 | ★ `/permissions`, ★ `/hooks`, ★ `/mcp`, ★ `/skills`, `/plugin` (`/plugins`), `/agents`, `/tasks` | set-up and what runs |

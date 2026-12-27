@@ -82,6 +82,63 @@ git worktree list; git worktree remove ../tasks-export
 
 VS Code's Agents window, Codex (`/worktree`) and Antigravity do it for you.
 
+### Antigravity: five ways to use several agents
+
+Antigravity has the most ready-made patterns, so it is a good place to see the difference between them. From Google's
+[guide to choosing](https://antigravity.google/docs/learn/choosing-an-agent-pattern/), read on 2026-12-27; we haven't run them:
+
+| | What happens | Choose it when | Plan |
+|---|---|---|---|
+| **Subagent** | one helper with a side task, reports back | research, a test run | all |
+| **Orchestrator** (in `/model`) | a large model plans and checks, a fast one does the work; still one conversation | one change through several files | paid |
+| `/boost` | one makes, the next tries to break it, again until it holds | the problem is *deep*: a strange bug | paid |
+| [`/swarm`](https://antigravity.google/docs/swarm/) | a coordinator, named workers and a `@verifier` on a shared message board | the work is *broad*, and the parts must fit together | all, preview |
+| [`/run-workflow`](https://antigravity.google/docs/dynamic-workflows/) | the agent writes a Python script that starts agents side by side or in steps | the same check on many things; you want to run it again | all |
+
+(`/teamwork` is the sixth, for projects of hours and days: it interviews you first, and has its own critics and auditors. Paid.)
+
+**The swarm as a graph.** Each agent is a *node*, with a clean context of its own. The board is what connects them:
+
+```
+                      you
+                       |
+                 coordinator            splits the work, writes no code
+                 /     |     \
+          @parser  @export  @docs       one owner per file
+                 \     |     /
+                   @verifier            reads the diffs, runs the tests, sends errors back
+```
+
+Everything they tell each other is on the board, so you can read it: `/swarm board` in the CLI, and in the app the tabs *Board*, *Members* and **Graph**, which
+draws who talked to whom. Workers waiting for something use no tokens. The rest do, each for itself.
+
+What decides whether it goes well is the task you give:
+
+```
+/swarm Add export to CSV, colours in the list, and tests for both.
+One worker owns tasks.py, one owns tests/. Nobody else edits those files.
+At most 3 workers, on Gemini Helium. The verifier runs: python3 -m unittest discover -s tests
+Done when all tests pass. Stop and ask me if two workers need the same file.
+```
+
+So: **who owns which file, how many at most, which model, how to check, when to stop.** Workers share your folder unless you ask for a working copy each.
+
+**Nodes you define yourself.** A permanent role is a file, `.agents/agents/reviewer/agent.md`, and appears under `/agents`:
+
+```markdown
+---
+name: reviewer
+description: Reviews a diff for bugs and security holes. Reads only.
+---
+Review the diff you are given. For each finding: file:line, the input that triggers it, what happens.
+Never edit files.
+```
+
+"Never edit" is only a request here; the [Python SDK](https://antigravity.google/docs/sdk/subagents/) can enforce it. There you list the subagents in code, each with its
+own instructions, model and tools, and one without a list of tools can only read.
+
+**The same thing elsewhere**: agent teams in Claude Code, `/fleet` in Copilot, CrewAI (module 12) if you want to build it yourself.
+
 ## Exercises
 
 In `~/ai-course/tasks`.
@@ -100,6 +157,10 @@ In `~/ai-course/tasks`.
    "Find bugs in `git diff main~2`". Compare.
 6. **Count the cost.** Do one task with one agent, then `git stash` and do it with "a team of
    three: one implements, one writes tests, one reviews". Compare `/usage`, time and result.
+7. **A swarm.** On a new branch, in `agy`: the `/swarm` task above. Follow it with `/swarm board`. Note `/usage` before and after. Who found the errors: a worker, the
+   verifier, or you?
+8. **A workflow.** `/run-workflow Review each .py file here in parallel, read only, for errors that lose data. One line per file.` *Read the script* before you approve it.
+   What does each agent get to know?
 
 ## How to solve
 
@@ -112,3 +173,7 @@ In `~/ai-course/tasks`.
 5. The new session usually finds something the first one "considered fine".
 6. For a task this small the team is almost always slower and dearer, and no better. That is
    the point of the exercise.
+7. Look for: did the workers keep to their files, and did the verifier *run* the tests or only say so? `git diff --stat main` answers the first, and running the tests yourself the
+   second. On the free plan the quota may end midway: a member then pauses, and continues when you write to it after the quota is back.
+8. Only what the script puts in its prompt: not your conversation, nor the other agents. If something is missing there, say no and ask for it. A good script can be saved in
+   the project and run again.

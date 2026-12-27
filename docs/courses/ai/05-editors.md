@@ -106,9 +106,11 @@ The same idea built around the agents instead of the editor. It exists as an app
 - You work with **artifacts**: the plan, the task list, a walkthrough, screenshots or recordings
   from its browser. You comment on them, and the agent takes it from there.
 - `/grill-me` interviews *you* until the task is clear. `/goal` works until a condition is met.
-  `/browser` tests a web page in a real browser. `/swarm` uses several agents.
-- Presets: **Request Review**, **Auto**, **Turbo**. The terminal sandbox is on by default, hides
-  things like `~/.ssh`, and blocks the network. *Turbo turns the sandbox off.*
+  `/browser` tests a web page in a real browser. `/swarm` and four other ways use several agents:
+  see [module 7](07-context-and-agents.md).
+- Presets: **Request Review**, **Auto**, **Turbo**. In the app the terminal sandbox is on by default, hides
+  things like `~/.ssh`, and blocks the network. *Turbo turns the sandbox off.* In the CLI it is
+  off until you use `--sandbox` or auto mode.
 
 Install the app on Ubuntu from Google's apt repository
 (<https://antigravity.google/download/linux>), and sign in with a Google account.

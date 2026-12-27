@@ -19,6 +19,7 @@ use it for. The large closed ones (Claude, GPT, the largest Gemini) can't be dow
 - **Open WebUI**: a web page like ChatGPT in front of it. In the lab: <http://10.96.0.10:3000>.
 - **LM Studio**, **Jan**: the same with a window, for a PC or a Mac.
 - **vLLM**: for a server with many users at once (module 10).
+- **Gufo**: an engine made only for AMD Ryzen AI with shared memory. See below.
 - **Hugging Face**: where the models are published (module 11).
 
 ### Reading a model name
@@ -33,8 +34,52 @@ in memory: *parameters × bits / 8*, plus the context (module 10 has the sum and
 |---|---|---|---|
 | 1–4 B | `qwen3.5:2b` | 2–4 GB | sort, extract to JSON, learn the mechanics. Not facts |
 | 8–12 B | `gemma4:12b` | about 8 GB | summaries, translation, simple code |
-| 20–35 B | `gemma4:26b-a4b`, `qwen3-coder:30b`, `gpt-oss:20b` | 14–20 GB | useful assistant, small agent tasks |
-| 100 B and up | | 64 GB and up | near the cloud, expensive hardware |
+| 20–35 B | `gemma4:26b-a4b`, `qwen3.8:27b`, `inkling-2-mini`, `qwen4:35b-a3b` | 16–40 GB | useful assistant, small agent tasks |
+| 100 B and up | `mistral-5-nano` (95 B), DeepSeek V4.1 Flash | 60 GB and up | near the cloud, expensive hardware |
+
+### Which models are current?
+
+Read on 2026-12-27 from the models' own pages on [Hugging Face](https://huggingface.co/models?sort=trending) and [Ollama](https://ollama.com/search). Not tried by us. Check the date
+before you trust the table.
+
+| Model | From | Size | Licence | Where it can run |
+|---|---|---|---|---|
+| [Qwen4 35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B) | Alibaba, December 2026 | 36 GB in Ollama | Apache 2.0 | 48 GB card or 64 GB shared memory; fast, since only 3 B are used per token |
+| [Qwen3.8 27B](https://huggingface.co/Qwen/Qwen3.8-27B) | Alibaba, August 2026 | 18 GB in Ollama | Apache 2.0 | a 24 GB card |
+| [Inkling 2 Mini](https://ollama.com/library/inkling-2-mini) | Thinking Machines | 26 B, 20 GB | Apache 2.0 | a 24 GB card, a Mac with 32 GB |
+| [Gemma 4](https://ollama.com/library/gemma4) | Google | 2 B to 31 B | see the page | from a phone to a 24 GB card |
+| [Mistral 5 Nano](https://ollama.com/library/mistral-5-nano) ("NemoChonk"), preview | Mistral, December 2026 | 95 B, from 53 GB | its own, read it | 128 GB shared memory |
+| [DeepSeek V4.1 Flash](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214) | DeepSeek, December 2026 | 511 GB in Ollama | MIT | a server; very hard quantized on 128 GB |
+| [GLM-5.4](https://huggingface.co/zai-org/GLM-5.4), [Kimi K3.1 Pro](https://huggingface.co/moonshotai/Kimi-K3.1-Pro), [Mistral Large 4](https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B) | Z.ai, Moonshot, Mistral | up to 2,800 B | their own, read them | a data centre, or rented |
+
+- **35B-A3B** means 35 billion parameters, of which 3 are used per token (a *mixture of experts*). It needs memory for 35 and has the speed of 3.
+- **`:cloud` in Ollama is not local.** `glm-5.4:cloud` and `kimi-k3.1-pro:cloud` run on Ollama's servers, and your text goes there. If privacy is the reason you are here, look at the name.
+- **"Open" isn't one thing.** Apache 2.0 and MIT let you do nearly anything. The makers' own licences can have limits on commercial use.
+- **The table of results on a model's page is the maker's.** Test on your own tasks (module 12d).
+
+### Gufo: for AMD Ryzen AI
+
+[Gufo](https://github.com/gufo-org/gufo) is not a model but an engine, like llama.cpp: open source (MIT), first published in August 2026, version 0.45 in December. It runs only on AMD's
+chips with shared memory (*Strix Halo*, *Gorgon Halo*, *Strix Point*, *Gorgon Point*; 32 to 192 GB), with a short list of chosen models: text, search, speech, images, video, music.
+
+| For | Against |
+|---|---|
+| tuned for this one chip: the project itself measured 135 tokens per second with Qwen4 35B-A3B on Strix Halo (short answers, one user) | useless on NVIDIA, Intel, Apple and ordinary Radeon cards, and in the lab VM |
+| speaks both OpenAI's and Anthropic's API; made for agents that send the same long conversation again | few models: at most two of each kind |
+| also has a server for speech, images and embeddings | young, and changes fast |
+
+On such a machine, after the [set-up](https://github.com/gufo-org/gufo/blob/main/docs/quickstart.md):
+
+```
+gufo diagnose                                                    # drivers, rights, memory
+gufo serve llm --model qwen4-35b-a3b-q4 --served-model-name qwen # downloads about 37 GB the first time; needs about 40 GB free
+curl -s http://127.0.0.1:8080/v1/models
+```
+
+Codex, OpenCode and others connect to `http://127.0.0.1:8080/v1` ([how](https://github.com/gufo-org/gufo/blob/main/docs/server/clients.md)). **Claude Code with Qwen models isn't
+supported**, says the project: every request reads the whole conversation again. Like Ollama, it has no login: keep it on `127.0.0.1`.
+
+Another machine? Ollama or llama.cpp. Have a Ryzen AI Max? Try both, and measure (exercise 9).
 
 ### Three settings that matter
 
@@ -76,6 +121,8 @@ On the VM, where the `ollama` command is in place.
    call `/v1/chat/completions`. Stop it afterwards.
 7. **Claude Code on a local model.** In `tasks`: "What does tasks.py do?" Then: "Fix the bug in overdue". How far does it get?
 8. **Open WebUI.** Make an account (it exists only on the VM), upload a document, and ask about it.
+9. **Choose a model.** For your own computer, or one you would like: which model in the table fits, with 32,000 tokens of context? Write down size, licence and expected speed. If you have the
+   machine: measure two of them (or Ollama against Gufo on a Ryzen AI) on *the same* three tasks from your own work.
 
 ## How to solve
 
@@ -118,3 +165,5 @@ On the VM, where the `ollama` command is in place.
    read …/tasks.py" it was right, in 40 seconds. Codex with `--oss` ran the command and answered after a little over a minute. So: small models need the
    steps spelled out, and you must check. The fix of the bug is a gamble. With 24 GB of GPU memory and a 27–30 B model it becomes useful.
 8. This is retrieval (RAG): it finds pieces of the document and puts them in the context. Module 11 builds one in 40 lines.
+9. Size of the file plus context must fit in memory, with some to spare (module 10 has the sum). Compare the same quantization, or you measure that instead (see 6). And quality first: a
+   model that is twice as fast and wrong is slower.

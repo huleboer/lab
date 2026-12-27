@@ -51,7 +51,7 @@ reads.
 - **Copilot's cloud agent**: assign an issue to Copilot, or `/delegate` from the CLI. It works in a
   temporary environment on GitHub, and opens a pull request on its own branch.
 - **Code review**: request Copilot as reviewer, or have it automatic. Steer it with
-  `.github/copilot-instructions.md`.
+  `.github/copilot-instructions.md`. Claude, Gemini and Codex can do it too: [module 15b](15b-automatic-review.md).
 - **Agents in Actions**: Claude Code, Codex and Copilot run in workflows, for issue sorting, review or
   repairing a red build. Every vendor has an official action.
 - The **issue is the prompt**: goal, context, limits, done means. A bad issue gives a bad pull request.
@@ -67,8 +67,8 @@ GitLab builds the agents into the platform itself. General availability came wit
   *Fix CI/CD Pipeline* repairs red jobs; *Code Review*; *Resolve SAST Vulnerability* (Ultimate). Custom flows
   are GA since 19.2.
 - **Duo CLI**: `glab duo cli`, or `duo` by itself; interactive with *plan* and *build*, or headless in scripts. GA in 19.2.
-- **Steering**: the same `AGENTS.md` and `SKILL.md` as elsewhere, plus
-  `.gitlab/duo/mr-review-instructions.yaml` for reviews.
+- **Steering**: the same `AGENTS.md` and `SKILL.md` as elsewhere, but reviews read only
+  `.gitlab/duo/mr-review-instructions.yaml` ([module 15b](15b-automatic-review.md)).
 - **MCP server**: Claude Code, Cursor and others can work on GitLab's issues and merge requests. In the Free
   tier since 19.2.
 - **Sandbox**: flows on runners are wrapped in Anthropic's sandbox-runtime, the same `srt` as in module 8, *when
@@ -108,7 +108,7 @@ queue.
    must be valid dates". Assign it to Copilot, or let a local agent do `gh issue view 1` and open a PR. Review
    it as if by a stranger.
 2. **Automatic review.** Ask an agent to make a workflow that reviews each pull request with `claude -p`,
-   `codex exec` or `copilot -p`. Demand: read-only token, comments only, a cost cap. *Read* the workflow: what
+   `codex exec` or `copilot -p` (or use the one in module 15b). Demand: read-only token, comments only, a cost cap. *Read* the workflow: what
    can someone do who sends a PR from a fork?
 3. **Spec.** Use Spec Kit, or `SPEC.md` by hand, for "share a task list between two people". Stop before code. What
    did you have to decide that you hadn't thought of?

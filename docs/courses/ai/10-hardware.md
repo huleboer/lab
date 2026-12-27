@@ -109,6 +109,7 @@ What the program calls to use the card is the real difference:
 | Platform | **CUDA** | ROCm (HIP) | oneAPI (SYCL), OpenVINO | Metal, MLX |
 | Works on any card | – | Vulkan | Vulkan | – |
 | Ollama | yes, driver 550+ | ROCm v7 or Vulkan; a list of cards | Vulkan | yes |
+| Gufo (module 9) | – | only Ryzen AI with shared memory | – | – |
 | llama.cpp | CUDA, Vulkan | ROCm, Vulkan | SYCL, Vulkan | Metal |
 | PyTorch | everything works | official ROCm build, Linux best | `xpu`, official | `mps`, some gaps |
 | vLLM (servers) | first choice | supported, mostly data centre and newest cards | supported, newer | – |
@@ -124,6 +125,7 @@ In short:
 - **Only running models with Ollama or llama.cpp?** All four work. Buy memory and bandwidth.
 - **PyTorch, training, new things from GitHub?** NVIDIA saves you days.
 - **Large MoE models at home, quietly?** 128 GB of shared memory (Ryzen AI Max, DGX Spark, Mac).
+  On a Ryzen AI, also try [Gufo](09-local-models.md#gufo-for-amd-ryzen-ai), an engine made for that chip.
 - **A used RTX 3090** (24 GB, over 900 GB/s) has been the bargain for years. It draws about 350 W.
 
 An **NPU** (the "AI PC" chip in new laptops) is made for small, constant jobs such as background

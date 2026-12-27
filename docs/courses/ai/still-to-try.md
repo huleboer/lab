@@ -57,6 +57,7 @@ Tick them off as you go. When something is different, correct the module: that i
       credit that came with a plan; `claude -p` works with that, the extension didn't. Log in with the plan, or buy a little credit
 - [x] the Agents window: *Compare models* gave the same task to two models, each in its own worktree
 - [ ] Antigravity: `/grill-me`, comments on an artifact, `/browser`
+- [ ] Antigravity with several agents ([module 7](07-context-and-agents.md)): `/swarm` with the board and the *Graph* tab, `/run-workflow`, an agent of your own
 
 **Files that steer, and safety** ([module 6](06-steering-files.md), [module 8](08-sandboxing.md))
 
@@ -95,6 +96,9 @@ Tick them off as you go. When something is different, correct the module: that i
       the right one-character fix and a new test. The review found a planted division by zero. An older `gh` (2.46) can't assign Copilot, but the
       API can: `gh api -X POST repos/OWNER/REPO/issues/N/assignees -f 'assignees[]=copilot-swe-agent[bot]'`
 - [ ] GitLab Duo ([module 16](16-sdlc.md))
+- [ ] automatic review ([module 15b](15b-automatic-review.md)): `ai-review.sh` with a real model (only run with stand-ins), the GitHub workflow, the GitLab job, Copilot's
+      ruleset, Claude's *Code Review*, Gemini Code Assist, Codex on GitHub and GitLab
+- [ ] interactive review: `/code-review` in Claude Code, `/review` in Codex and Copilot CLI
 - [ ] a song, a picture and a short video ([module 19](19-music-images-video.md))
 
 ## Not in the course yet: the cloud side
@@ -142,6 +146,8 @@ The API keys and the GitHub test repository have opened their rows. Next are the
 
 ([module 10](10-hardware.md); the graphics card speeds there are other people's measurements)
 
+- [ ] the current open models in [module 9](09-local-models.md), from Qwen3.8 27B and up: they don't fit in the lab VM
+- [ ] Gufo, on a Ryzen AI machine, against Ollama with the same model
 - [ ] a local model on your own GPU: tokens per second against the table
 - [ ] CUDA in PyTorch: `torch.cuda.is_available()` says `True` ([module 11](11-python-and-cuda.md))
 - [ ] GPU passthrough to a KVM machine

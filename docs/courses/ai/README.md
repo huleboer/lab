@@ -10,7 +10,7 @@ The course is about **use**, not about training models. Each module has a short
 explanation, exercises you do for real, and solutions.
 
 **Everything here was checked against the vendors' own pages on 2026-12-26** unless a line
-says otherwise. Read is not the same as tried: see [Still to try](still-to-try.md). This field changes monthly: prices, model names and menu labels above all.
+says otherwise (module 15b, the Antigravity part of 7 and the model table in 9: 2026-12-27). Read is not the same as tried: see [Still to try](still-to-try.md). This field changes monthly: prices, model names and menu labels above all.
 The ideas (context, permissions, checks, sandboxes) change slowly: learn those, look the
 rest up. When a command fails, `claude --help`, `copilot help`, `agy --help` win over this text.
 
@@ -25,9 +25,9 @@ rest up. When a command fails, `claude --help`, `copilot help`, `agy --help` win
 | 4b | [Really good at the command line](04b-cli-mastery.md) | steer, run in the background, remote control, hooks in all four, tmux and "is it done?"; [full reference](cli-reference.md) | 4 h |
 | 5 | [In the editor](05-editors.md) | plan, review and steer agents in VS Code and Antigravity | 3 h |
 | 6 | [Files that steer agents](06-steering-files.md) | write AGENTS.md, CLAUDE.md, skills, custom agents, hooks; add MCP servers | 4 h |
-| 7 | [Context, memory, many agents](07-context-and-agents.md) | keep a session sharp; decide between one agent and several | 2 h |
+| 7 | [Context, memory, many agents](07-context-and-agents.md) | keep a session sharp; decide between one agent and several; run a swarm in Antigravity | 3 h |
 | 8 | [Sandboxing and security](08-sandboxing.md) | let an agent work alone without betting your machine on it | 3 h |
-| 9 | [Local models](09-local-models.md) | run Ollama and llama.cpp, and point agents at them | 2 h |
+| 9 | [Local models](09-local-models.md) | run Ollama and llama.cpp, and point agents at them; know the current open models, and Gufo for AMD | 2 h |
 | 10 | [Hardware](10-hardware.md) | say what a model needs and how fast it will be; NVIDIA, AMD, Intel, Apple; share a GPU between VMs | 2 h |
 | 11 | [Hugging Face, PyTorch, CUDA](11-python-and-cuda.md) | know what the pieces are, and use a model from Python | 2 h |
 | 12 | [n8n and CrewAI](12-automation.md) | build an AI workflow, and a crew of agents in Python | 3 h |
@@ -37,6 +37,7 @@ rest up. When a command fails, `claude --help`, `copilot help`, `agy --help` win
 | 13 | [AI in the browser](13-browser-agents.md) | use browser agents safely, and turn them into scripts | 2 h |
 | 14 | [Working well, and vibe coding](14-working-well.md) | get reliable results; know when vibe coding is fine | 3 h |
 | 15 | [Reviewing what the AI made](15-reviewing-ai-code.md) | get useful summaries from agents, and review at your own level | 2 h |
+| 15b | [Automatic and interactive review](15b-automatic-review.md) | have Copilot, Claude, Gemini, Codex or Duo review on GitHub and GitLab, and go through a change with an agent | 3 h |
 | 16 | [AI in the SDLC](16-sdlc.md) | use agents from issue to production, on GitHub and GitLab | 3 h |
 | 16b | [Operations, DevOps, SRE](16b-operations.md) | investigate incidents, give an agent safe access, automate, run AI as a service | 4 h |
 | 17 | [ITIL 5 and governance](17-itil-and-governance.md) | place AI in service management; know the rules that apply | 2 h |
@@ -52,7 +53,7 @@ a login or a GPU: the cloud tools, VS Code, Gmail, Outlook), of cloud topics tha
 missing and the access needed to write them, and of the certifications to look into.
 
 In a hurry: 1, 2, 4, 6, 8, 14 and 15 are the core. No programming: 1, 2, 3, 8, 13, 18 and 19.
-**Operations, DevOps or SRE**: 1, 2, 4, 4b, 6, 8, **16b**, 12, 12b, 12c, 12d, 9, 10, 16, 17; then the rest as you like.
+**Operations, DevOps or SRE**: 1, 2, 4, 4b, 6, 8, **16b**, 12, 12b, 12c, 12d, 9, 10, 15b, 16, 17; then the rest as you like.
 
 ## Read, tick and remember
 
