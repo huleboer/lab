@@ -1,6 +1,6 @@
 # 19. Voice, audio, music, images and video
 
-> **Estimate:** Read: ~15 min | Exercises: ~1.8 h | Total: ~2 h
+> **Estimate:** Read: ~22 min | Exercises: ~2.3 h | Total: ~2¾ h
 
 For hands-free working, studying, creativity, and because you will meet it everywhere. What it is, how it is made, and where the limits go.
 
@@ -15,7 +15,7 @@ Typing is slow, and when you have an RSI or shoulder injury, keyboard and mouse 
 | **ChatGPT Advanced Voice** | iOS, Android, macOS, Windows | native audio-to-audio: model hears tone and speaks directly, interruptible in real time | natural spoken dialogue, brainstorming |
 | **Gemini Live** | Android, iOS | native audio-to-audio with Google's speech models | real-time conversational assistance, phone use |
 | **Browser mic buttons** | Claude, ChatGPT, Gemini web | browser Web Speech / Whisper transcription to text | dictating a prompt without typing |
-| **Whisper / nerd-dictation** | Linux desktop & terminal | local open model (`whisper.cpp`, `faster-whisper`) bound to a push-to-talk key | dictating into bash, coding agents, or editors |
+| **whisper.cpp**, or **nerd-dictation** (VOSK) | Linux desktop & terminal | local open model bound to a push-to-talk key. Two different engines: only Whisper knows Norwegian | dictating into bash, coding agents, or editors |
 
 **How real-time voice works.** Older assistants used three steps: Speech-to-Text (STT) → language model → Text-to-Speech (TTS). Each step added latency (1–3 seconds), tone was lost, and you could not interrupt naturally. **Native audio-to-audio models** (ChatGPT Advanced Voice, Gemini Live) process the raw audio tokens directly: latency drops to ~300 ms, laughter and hesitation are understood, and you can speak over the AI to redirect it instantly.
 
@@ -60,8 +60,8 @@ Ideal for studying or communicating from a couch or bed while resting arms and s
 
 Linux lacks a unified built-in numbers grid in GNOME, but provides high-performance modular tools for power users:
 1. **Talon Voice (<https://talonvoice.com>):**
-   - The primary accessibility tool used by software engineers with RSI and shoulder injuries. Works on Ubuntu (X11 and Wayland).
-   - Runs local Whisper models for speech recognition on your CPU or GPU.
+   - The primary accessibility tool used by software engineers with RSI and shoulder injuries. Works on Ubuntu in an **X11 session**; Wayland is [not supported, and not planned](https://talonvoice.com/docs/reference/official.html).
+   - Runs its own local speech engine (Conformer), not Whisper.
    - Features `mouse grid` (divides screens into numbered quadrants to click any coordinate) and noise triggers (e.g. pop your tongue or hiss to click or scroll, saving your voice).
    - Highly programmable via Python for custom macros in editors, terminals, and chat apps.
 2. **Zero-mouse web surfing with Vimium (Chrome / Firefox):**
@@ -70,7 +70,7 @@ Linux lacks a unified built-in numbers grid in GNOME, but provides high-performa
    - Type or speak the letters to click. Works across web applications: **WhatsApp Web**, **Teams Web**, **Messenger Web**, and Chrome's built-in PDF reader.
    - `d` scrolls down half a page, `u` scrolls up.
 3. **Push-to-talk dictation in the terminal:**
-   - Use `nerd-dictation` or `whisper.cpp` bound to a single convenient key (e.g. `Caps Lock`, `F8`, or a foot pedal).
+   - Use `nerd-dictation` (VOSK) or a script around `whisper.cpp` bound to a single convenient key (e.g. `Caps Lock`, `F8`, or a foot pedal).
    - Hold to speak, release to type the transcribed text into your active terminal, Claude Code, Copilot CLI, or text editor. Zero cloud roundtrips, zero subscription fees.
 
 #### Hands-free messaging: Teams, WhatsApp and Messenger side by side
@@ -80,7 +80,7 @@ Linux lacks a unified built-in numbers grid in GNOME, but provides high-performa
 | **Open application** | `"Open Teams"` / `"Open WhatsApp"` | `"Open WhatsApp"` / `"Open Messenger"` | Launch PWA or browser tab via app launcher or Talon |
 | **Select chat or contact** | Say `"Show numbers"`, then speak the number on the contact row; or `"Search John"`, `"Press Enter"` | Say `"Tap [number]"` over the contact row in the chat list | Press `f` in Vimium to hit the 2-letter hint on the chat, or `/` to search |
 | **Focus input field** | `"Show numbers"` -> speak number of the chat box | Automatically focused upon entering chat, or `"Tap [number]"` | Press `gi` (focus first input field) or `f` to select input |
-| **Dictate message** | Speak naturally; neural punctuation inserts commas, periods and question marks | Speak via Gboard mic / Samsung Voice Input; neural punctuation | Push-to-talk `nerd-dictation` (`whisper.cpp`) directly into the active field |
+| **Dictate message** | Speak naturally; neural punctuation inserts commas, periods and question marks | Speak via Gboard mic / Samsung Voice Input; neural punctuation | Push-to-talk with `nerd-dictation` or `whisper.cpp` directly into the active field |
 | **Send** | Say `"Press Enter"` (or `"Click [number for send icon]"`) | Say `"Tap Send"` (or speak number on send button) | Press `Enter` (or Talon voice command `"enter"`) |
 | **Listen to incoming messages** | Windows Narrator (`Win + Ctrl + Enter`) or select message and press read | Say *"Read screen"* / TalkBack reads out incoming text aloud | Trigger text-to-speech on selected text via hotkey |
 
@@ -107,6 +107,50 @@ docs/courses/ai/make-audio.sh docs/certs/lfcs.md
 edge-tts --voice nb-NO-FinnNeural --text "Systemd håndterer prosesser." --write-media test.mp3
 ```
 
+### Norwegian: speech in, speech out, and your own data
+
+Checked on 2026-12-27 in the makers' pages; not tried by us. In short: **dictation and reading aloud work well in Norwegian. Steering the machine by voice doesn't.**
+
+| | Norwegian? | |
+|---|---|---|
+| **Steer** with [Windows Voice Access](https://support.microsoft.com/en-us/accessibility/windows/voice-access/set-up-voice-access) | **no** | English, Spanish, German, French, Italian, Chinese, Japanese. Say the commands in English |
+| **Steer** with [Android Voice Access](https://support.google.com/accessibility/android/answer/6151848) | **no** | English, Spanish, German, Italian, French, Portuguese, Japanese |
+| **Dictate** in Windows: `Win+H` ([voice typing](https://support.microsoft.com/en-us/windows/use-voice-typing-to-talk-instead-of-type-on-your-pc-fec94565-c4bd-329d-e59a-af033fa5689f)) | yes, Bokmål | add the language in Settings, and switch with `Win+Space` |
+| **Dictate** to Claude Code: [`/voice`](https://code.claude.com/docs/en/voice-dictation) | yes | `"language": "no"` in the settings, which also makes it *answer* in Norwegian. Needs a claude.ai login and a local microphone (not over SSH); the sound goes to Anthropic |
+| **Transcribe** locally: [NB-Whisper](https://huggingface.co/NbAiLab/nb-whisper-medium) | **yes, made for it** | the National Library's Whisper: Bokmål, Nynorsk and English, Apache 2.0 |
+| `nerd-dictation` | no | [VOSK](https://alphacephei.com/vosk/models) has a Swedish model, but no Norwegian one |
+| **Read aloud**: `edge-tts` | yes | `nb-NO-FinnNeural`, `nb-NO-PernilleNeural`. The text goes to Microsoft |
+| **Read aloud** locally: [Piper](https://huggingface.co/rhasspy/piper-voices/tree/main/no/no_NO) | yes | the voice `talesyntese`. **Kokoro has no Norwegian** |
+| **Podcast**: NotebookLM's Audio Overview | yes, Bokmål and Nynorsk | Settings > *Output language*; the sources can still be in English |
+| **Talk** with ChatGPT or Gemini Live | try it | we found no official list that names Norwegian; choose the language in the app's voice settings |
+
+**From speech to text on your own machine.** Good for meetings, interviews and voice notes that must not leave the house:
+
+```bash
+git clone --depth 1 https://github.com/ggml-org/whisper.cpp && cd whisper.cpp
+cmake -B build && cmake --build build -j --config Release
+curl -L -o models/nb-medium-q5.bin https://huggingface.co/NbAiLab/nb-whisper-medium/resolve/main/ggml-model-q5_0.bin
+ffmpeg -i opptak.m4a -ar 16000 -ac 1 -c:a pcm_s16le opptak.wav
+build/bin/whisper-cli -m models/nb-medium-q5.bin -l no -otxt -f opptak.wav     # writes opptak.wav.txt
+```
+
+`-l no` matters: without it English is assumed. There are smaller and larger versions, from `tiny` to `large`. Then let a model tidy the text: "Correct obvious
+mishearings, keep the meaning, mark what you are unsure of with [?]". Names, numbers and dialect are where it goes wrong, so check those
+against the recording. Tell people before you record them.
+
+**Norwegian documents and data.** The large models read Norwegian well. What goes wrong is usually before or beside the model:
+
+- **Scanned pages**: `sudo apt install tesseract-ocr-nor`, then `tesseract side.png ut -l nor`. Without `-l nor`, æ, ø and å are guessed.
+- **Old files with `Ã¸` or `�`**: wrong character set. `file -i data.csv`, then `iconv -f WINDOWS-1252 -t UTF-8 data.csv > ny.csv`.
+- **CSV from a Norwegian Excel**: semicolon between columns, and comma as the decimal sign. Say so, or `1,234` becomes over a thousand:
+  `pandas.read_csv("data.csv", sep=";", decimal=",")`. The date `03.04.2026` is 3 April: ask for `2026-04-03` in the answer.
+- **Search in your own documents (RAG)**: the embedding model must be multilingual (module 11, solution 3). Compound words such as *sikkerhetskopieringsrutine* are
+  why keyword search alone misses things.
+- **Price**: Norwegian takes more tokens than English (module 1, exercise 1). Instructions in English and answers in Norwegian work fine.
+- **Local models**: the small ones are clearly worse in Norwegian. Try the National Library's [Borealis](https://ai.nb.no/borealis/) or the University of Oslo's
+  [NorMistral](https://www.mn.uio.no/ifi/english/research/groups/ltg/llms-for-norwegian/) against an ordinary one on *your* text.
+- Say "bokmål" or "nynorsk" in the request, and look for Danish and Swedish words in the answer.
+
 ### 3. Songs and music
 
 Music models generate full songs (vocals, instruments, arrangement) from text prompts.
@@ -123,12 +167,12 @@ How people get good results:
 
 ### 4. Images and visual control
 
-Built into Gemini (Imagen), ChatGPT (DALL-E / GPT-4o), Midjourney, and Adobe Firefly. For full local control on your own GPU: **ComfyUI** with open models.
+Built into Gemini, ChatGPT (GPT Image; DALL-E is shut down), Midjourney, and Adobe Firefly. For full local control on your own GPU: **ComfyUI** with open models.
 
 - **Cost & credits**:
   - Local ComfyUI + Flux: **$0.00** (0 credits, runs on your own GPU).
-  - Hosted open models (fal.ai, Replicate): ~$0.003 (Flux Schnell) to ~$0.03 (Flux Dev) per image (~0.3 to 3 credits).
-  - DALL-E 3 / GPT-4o: $0.040 (standard) to $0.080 (HD) per image (~4 to 8 credits).
+  - Hosted open models (fal.ai, Replicate): ~$0.003 (Flux Schnell) to ~$0.03 (Flux Dev) per image.
+  - OpenAI: the GPT Image models, by size and quality ([prices](https://developers.openai.com/api/docs/pricing)). `dall-e-3` and `gpt-image-1` are [shut down](https://developers.openai.com/api/docs/deprecations).
   - Midjourney: Basic $10/mo includes ~200 fast GPU minutes (~$0.02–$0.05 per image grid).
 
 Key tools in modern image generation:
@@ -160,7 +204,7 @@ Tools in late 2026: Google's video models in Gemini, **Runway**, **Kling**, **Se
 - **Cost & credits**:
   - Local open models (Wan 2.1, LTX-Video): **$0.00** (needs a local 16–24 GB VRAM GPU).
   - Cloud video generation (Runway Gen-3, Kling, Luma): billed in video credits. Typically 5–10 credits per 5-second clip. Runway Standard ($15/mo for 625 credits) works out to ~$0.12 per second (~$0.60 per 5s clip, or ~$7.20 per minute of finished video).
-  - Talking-head avatars (HeyGen, Synthesia): ~$1.50–$2.50 per minute of generated video (~150–250 credits/minute). Generating a 15-minute video presentation this way costs ~$25–$35.
+  - Talking-head avatars (HeyGen, Synthesia): ~$1.50–$2.50 per minute of generated video. Generating a 15-minute video presentation this way costs ~$25–$35.
 
 ### The line: ethics and law
 
@@ -177,6 +221,7 @@ Tools in late 2026: Google's video models in Gemini, **Runway**, **Kling**, **Se
 5. **Prompt a picture with text.** Prompt an image model to make an incident dashboard showing a green status check and the exact text "SYSTEM OK". Which models spell it correctly?
 6. **Spotting the synthetic.** Inspect a generated image or video: check hands, text continuity, ear reflections, and background physics. Verify metadata with Content Credentials (<https://contentcredentials.org/verify>).
 7. **Local workflow.** In ComfyUI, run a built-in workflow with a file you own. Save the workflow with the output, then use `ffprobe` to inspect the media and `ffmpeg` to make a small, clearly named conversion or trim. Note which parts ran locally and which, if any, used a hosted service.
+8. **Norwegian, both ways.** Read a paragraph of Norwegian aloud with `edge-tts`, using a text with a name, a date, an amount and an abbreviation. Transcribe the sound file with NB-Whisper. Compare with the original: what was lost? Then record *yourself* reading the same text, and do it again.
 
 ## How to solve
 
@@ -184,10 +229,16 @@ Tools in late 2026: Google's video models in Gemini, **Runway**, **Kling**, **Se
    ```bash
    docs/courses/ai/make-audio.sh 01-foundations.md
    ```
-   Play with `mpv foundations.mp3` or transfer to your phone.
+   Play with `mpv docs/courses/ai/audio/01-foundations.mp3` or transfer to your phone.
 2. NotebookLM extracts the main arguments and presents them as dialogue. It often invents conversational metaphors to make dry points memorable.
-3. Keep a steady pace and speak punctuation ("period", "comma", "new line"). Local Whisper models (`small` or `medium`) handle English and Norwegian technical terms well. For hands-free app navigation, use *"Show numbers"* (Windows/Android) or Vimium `f` hints (Chrome/Linux) to select links and conversation threads instantly without mouse movements.
+3. Keep a steady pace and speak punctuation ("period", "comma", "new line"). For Norwegian, use NB-Whisper or `Win+H`. For hands-free app navigation, use *"Show numbers"* (Windows/Android, in English) or Vimium `f` hints (Chrome/Linux) to select links and conversation threads instantly without mouse movements.
 4. "Describe sound, not an artist": e.g. "industrial rock, 130 bpm, distorted bass, urgent male vocals". Specify genre and mood rather than copyrighted band names.
-5. Modern models like Flux and GPT-4o handle short text in quotes reliably; older models blur letters together.
+5. Modern models like Flux and GPT Image handle short text in quotes reliably; older models blur letters together.
 6. Look for geometric inconsistencies (e.g., cables that don't connect, asymmetric eyeglass frames, repeating background patterns).
 7. A useful record includes the input, workflow, model and node versions, output settings and the `ffprobe` summary. If the workflow needs a custom node or model download, check its source and licence first.
+8. ```bash
+   edge-tts --voice nb-NO-PernilleNeural --text "Kari Nordmann betalte kr 1 249,50 den 3. april 2026, jf. punkt 4." --write-media prove.mp3
+   ffmpeg -i prove.mp3 -ar 16000 -ac 1 -c:a pcm_s16le prove.wav
+   build/bin/whisper-cli -m models/nb-medium-q5.bin -l no -otxt -f prove.wav
+   ```
+   Expect the meaning to survive, and the form of amounts, dates and abbreviations to change. A machine voice is easy; your own, with dialect and noise in the room, is the real test.

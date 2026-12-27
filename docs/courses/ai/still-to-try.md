@@ -105,6 +105,8 @@ packet and answer key; no hosted account is needed to check the answers by hand.
 - [ ] automatic review ([module 15b](15b-automatic-review.md)): `ai-review.sh` with a real model (only run with stand-ins), the GitHub workflow, the GitLab job, Copilot's
       ruleset, Claude's *Code Review*, Gemini Code Assist, Codex on GitHub and GitLab
 - [ ] interactive review: `/code-review` in Claude Code, `/review` in Codex and Copilot CLI
+- [ ] credits ([module 2](02-plans-and-costs.md)): find what is used and left in each tool and on its web page; estimate a task and measure it
+- [ ] Norwegian ([module 19](19-music-images-video.md)): NB-Whisper on a recording of your own, `/voice` with `"language": "no"`, Piper's Norwegian voice, ChatGPT and Gemini Live
 - [ ] a song, a picture and a short video ([module 19](19-music-images-video.md))
 - [ ] a local ComfyUI workflow saved with its output; inspect and convert the result with `ffprobe` and `ffmpeg` ([module 19](19-music-images-video.md))
 - [ ] a Windows game on Ubuntu via Proton or Wine; compare output and performance with Gamescope and MangoHud ([module 20](20-games.md))

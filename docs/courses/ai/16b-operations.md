@@ -138,7 +138,7 @@ Sooner or later someone asks you to operate it. It is an ordinary service, with 
 Instead of handing vendor API keys to every developer, deploy a LiteLLM container in front of your internal Ollama/vLLM servers and cloud providers:
 ```bash
 docker run -d -p 4000:4000 ghcr.io/berriai/litellm:main-latest \
-  --model ollama/qwen2.5:7b --api_base http://host.docker.internal:11434
+  --model ollama/qwen3.5:2b --api_base http://host.docker.internal:11434
 ```
 It gives your team a standard OpenAI-compatible API (`http://gateway:4000/v1`), manages virtual team keys, tracks budgets per user, and provides automatic failover between models.
 
@@ -163,8 +163,8 @@ In `~/ai-course/ops`. Exercises 1–3 need no login if you use the local model.
 7. **The night watch.** Write `nightly.sh`: failed units, disks over 85%, certificates about to expire. *Only if there is something*: let the local model write three lines about it. Run it from a systemd user timer.
 8. **Runbook to skill.** Take a runbook you have (or write one for "disk full"). Make it a skill. Let an agent follow it on the VM. Where did it get stuck?
 9. **Terraform or Ansible.** In one of your own repositories, on a branch: an `AGENTS.md` with the check command, a deny rule for apply, and a small change. Read the plan before the code.
-10. **Sanitize a log before piping.** Write a filter that masks IP addresses and bearer tokens from `incident/checkout.log` before passing it to an agent. Confirm that no IP addresses remain in the sanitized stream.
-11. **LiteLLM gateway with a budget.** Start a LiteLLM Proxy container connected to Ollama. Test an OpenAI-compatible completion request against `http://localhost:4000/v1/chat/completions`.
+10. **Sanitize a log before piping.** `incident/checkout.log` is clean, so plant something in a copy: a line with an IP address, one with `Authorization: Bearer abc.def-123`, one with `password=hunter2`. Write a filter that masks all three. Prove that none of them is left.
+11. **LiteLLM gateway.** Start a LiteLLM Proxy container connected to Ollama. Test an OpenAI-compatible completion request against `http://localhost:4000/v1/chat/completions`.
 
 ## How to solve
 
@@ -225,11 +225,15 @@ In `~/ai-course/ops`. Exercises 1–3 need no login if you use the local model.
 8. Usually at "check that it looks normal". What *is* normal? Write the number.
 9. In the plan: `0 to destroy`? Any `forces replacement`? If the agent says "no changes to the infrastructure", let the plan say it.
 10. ```bash
+    cp incident/checkout.log /tmp/dirty.log
+    printf '%s\n' 'client 203.0.113.7 refused' 'Authorization: Bearer abc.def-123' 'login password=hunter2 user=x' >> /tmp/dirty.log
     sed -E -e 's/[0-9]{1,3}(\.[0-9]{1,3}){3}/<IP>/g' \
-           -e 's/(token|secret|password)=[^ &]+/\\1=<REDACTED>/gi' \
-           incident/checkout.log | grep -E '<IP>'
+           -e 's/Bearer [A-Za-z0-9._~+\/-]+=*/Bearer <TOKEN>/g' \
+           -e 's/(token|secret|password)=[^ &]+/\1=<REDACTED>/gi' /tmp/dirty.log > /tmp/clean.log
+    tail -3 /tmp/clean.log
+    grep -E '203\.0\.113\.7|abc\.def|hunter2' /tmp/clean.log && echo LEAK || echo clean
     ```
-    Verify with `grep -oE '[0-9]{1,3}(\.[0-9]{1,3}){3}'` that all matched numbers are gone or replaced by `<IP>`.
+    A filter only finds what you thought of: IPv6 addresses, names and customer numbers still go through.
 11. Start LiteLLM Proxy in Docker forwarding to local Ollama on port 11434:
     ```bash
     docker run -d --name litellm -p 4000:4000 ghcr.io/berriai/litellm:main-latest \

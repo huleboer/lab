@@ -37,8 +37,8 @@ All major AI vendors provide their own terminal agent. Most run on Node.js (via 
 | **Claude Code** | Anthropic | `npm install -g @anthropic-ai/claude-code` | `claude` (OAuth login) or `export ANTHROPIC_API_KEY=...` |
 | **Codex CLI** | OpenAI | `npm install -g @openai/codex` | `codex login` or `export OPENAI_API_KEY=...` |
 | **Copilot CLI** | GitHub / MS | `npm install -g @github/copilot` (Node.js 22+) | `copilot login` or `/login` inside `copilot` |
-| **Antigravity CLI** (`agy`) | Google | `curl -fsSL https://antigravity.google/install.sh \| bash` (or `npm install -g @google/antigravity-cli`) | `agy login` (Google account) |
-| **Gemini CLI** (`gemini`) | Google | `npm install -g @google/gemini-cli` | `gemini` (OAuth login / API key) |
+| **Antigravity CLI** (`agy`) | Google | `curl -fsSL https://antigravity.google/install.sh \| bash` | `agy login` (Google account) |
+| **Gemini CLI** (`gemini`) | Google | `npm install -g @google/gemini-cli` | API key, or an enterprise login |
 | **Aider** | Open Source | `pip install -U aider-chat` (or `uv tool install aider-chat`) | `export OPENAI_API_KEY=...` or connects to local Ollama |
 
 Ensure `~/.local/bin` and your global npm prefix bin (e.g. `$(npm config get prefix)/bin`) are in your `$PATH`.
@@ -57,11 +57,11 @@ Keep manual approval for unfamiliar or sensitive work. Compare the modes below o
 | Agent | One-time command flag | Interactive shortcut | Permanent setting (never ask again) |
 |---|---|---|---|
 | **Claude Code** | `claude --dangerously-skip-permissions` (or `--permission-mode auto`) | `Shift+Tab` (cycles: plan → manual → acceptEdits → auto) | In `~/.claude/settings.json`:<br>`"defaultMode": "auto"` |
-| **Gemini CLI** | `gemini -y`<br>(or `gemini --approval-mode yolo`) | N/A | In `~/.gemini/settings.json`:<br>`"approvalMode": "yolo"` |
+| **Gemini CLI** | `gemini -y`<br>(or `gemini --approval-mode yolo`) | N/A | not possible for yolo, only per start. `"general": {"defaultApprovalMode": "auto_edit"}` in `~/.gemini/settings.json` is the most it takes |
 | **Codex CLI** | `codex --yolo`<br>(or `codex -a never`) | `/permissions` | In `~/.codex/config.toml`:<br>`approval_policy = "never"` |
 | **Copilot CLI** | `copilot --allow-all-tools` skips tool approval; `--yolo` also allows all paths and URLs | `/permissions` or `/allow-all`; `Shift+Tab` changes agent mode, not approval mode | `defaultPermissionMode` in `~/.copilot/settings.json`, subject to policy |
-| **Antigravity CLI** | `agy --yolo` (or `agy --turbo`) | `Shift+Tab` | In `/permissions` choose "Auto" or "Turbo" |
-| **Aider** | `aider -y` (or `aider --yes-always`) | `/yes` | In `~/.aider.conf.yml`:<br>`yes: true` |
+| **Antigravity CLI** | `agy --dangerously-skip-permissions`; `--mode auto` keeps the sandbox | `Shift+Tab` | In `/permissions` choose "Auto" or "Turbo" |
+| **Aider** | `aider --yes-always` | – | In `~/.aider.conf.yml`:<br>`yes-always: true` |
 
 > **Git is not containment.** A clean working tree helps you review tracked edits. It cannot undo a push, a leaked token, a cloud change or edits outside the repository. Use narrow approvals first; use [module 8's sandbox](08-sandboxing.md) to limit the effects of a mistake.
 
@@ -84,7 +84,7 @@ While the big four above rely primarily on cloud models, **Aider** (<https://aid
 - **Run with local Ollama:**
   ```bash
   pip install aider-chat
-  aider --model ollama/qwen2.5-coder:7b
+  aider --model ollama_chat/qwen3.5:2b      # the lab's model; a larger one is far better (module 9)
   ```
 - **Automatic git checkpoints:** Aider commits each successful edit with an explanatory message, and offers `/undo` to cleanly roll back the last prompt and git state.
 - **Repository map:** Uses tree-sitter to build a concise index of function signatures across your codebase, giving the local model architectural context without blowing its context window.

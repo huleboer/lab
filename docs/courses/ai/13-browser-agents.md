@@ -31,11 +31,14 @@ When you need to control applications on your computer without constant keyboard
 |---|---|---|
 | **How it works** | Takes a screenshot, sends it to a multimodal vision model, calculates coordinates, and simulates mouse clicks/keystrokes | The operating system places small numbered tags over every clickable button, link, and tab; you speak the number to click |
 | **Speed** | 5–10 seconds per click | <50 milliseconds (instant) |
-| **Cost & Credits** | Expensive: ~$0.05–$0.20 per step (5–20 credits / step). A 20-step flow costs ~$1.50–$3.00 (150–300 credits) | Free: **$0.00** (0 credits, 100% local) |
+| **Cost & Credits** | One model call with a picture per step. The price depends on model and context: do one flow and read `/usage` (module 2) | Free |
 | **Reliability** | Probabilistic: can miss, misinterpret UI changes, or drift | Deterministic: clicks the exact element tagged with that number |
 | **Best for** | Complex, autonomous background workflows across software without APIs | Real-time, everyday interactive use: surfing, reading PDFs, chatting, and working hands-free |
 
-**Why Computer Use fails for interactive desktop work:** Waiting 8 seconds and paying 5–10 cents (5–10 credits) just to flip to the next page in a PDF or switch tabs in Microsoft Teams is frustrating and impractical. Use **Computer Use** (Claude 3.7 Computer Use, OpenAI Operator, OSWorld) only for asynchronous batches where the agent works while you walk away. For your daily interactive work, use **Voice Access**.
+**Why Computer Use fails for interactive desktop work:** Waiting several seconds and paying for a model call just to flip to the next page in a PDF or switch tabs in Microsoft Teams is frustrating and impractical. Use **Computer Use** only for asynchronous batches where the agent works while you walk away. For your daily interactive work, use **Voice Access**.
+
+**Language:** neither Windows Voice Access nor Android Voice Access takes commands in Norwegian (checked 2026-12-27). You can steer in English and
+*dictate* in Norwegian with another tool: see [module 19](19-music-images-video.md#norwegian-speech-in-speech-out-and-your-own-data).
 
 ### Hands-free across everyday desktop apps
 
@@ -62,9 +65,9 @@ A modern hands-free desktop allows you to navigate four core categories of apps 
 - **Windows 11 (Voice Access):** The most polished out-of-the-box experience. Press `Win + Ctrl + S`. Say *"Show numbers"* to place numbers over everything in Chrome, Teams, WhatsApp, and PDF readers. Say *"Click [number]"* and dictate with neural accuracy.
 - **Samsung & Android (Voice Access / TalkBack):** The best setup for couch or bed recovery on a phone or tablet. Turn on Voice Access in Accessibility. Use numbered overlays to control WhatsApp, Messenger, and Teams. Use Google Assistant or Gemini Live to *"Read this page aloud"* for hands-free reading.
 - **Ubuntu / Linux:** Linux lacks a built-in numbered grid in GNOME, but provides powerful modular tools:
-  - **Talon Voice** (<https://talonvoice.com>): the standard among programmers with RSI. Runs local Whisper models, provides a full mouse grid, eye-tracking support, and custom Python voice macros.
+  - **Talon Voice** (<https://talonvoice.com>): the standard among programmers with RSI. Runs its own local speech engine (Conformer), needs an X11 session (not Wayland), provides a full mouse grid, eye-tracking support, and custom Python voice macros.
   - **Vimium** in Chrome: maps letters to all links and buttons, working seamlessly on WhatsApp Web, Teams Web, and Messenger Web.
-  - **nerd-dictation** / **whisper.cpp**: local push-to-talk transcription directly into active windows.
+  - **nerd-dictation** (VOSK engine, no Norwegian model) or a small script around **whisper.cpp** (Norwegian works): local push-to-talk transcription.
 
 ### How it works
 

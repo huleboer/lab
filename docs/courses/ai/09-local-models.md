@@ -34,31 +34,37 @@ in memory: *parameters × bits / 8*, plus the context (module 10 has the sum and
 
 | Size | Example | Memory | Good for |
 |---|---|---|---|
-| 1–4 B | `qwen2.5:1.5b`, `qwen2.5:3b` | 2–4 GB | sort, extract to JSON, learn the mechanics. Not deep facts |
-| 7–14 B | `qwen2.5-coder:7b`, `llama3.1:8b`, `phi4:14b`, `gemma2:9b` | 6–10 GB | daily coding, summaries, translation, simple tool use |
-| 27–35 B | `qwen2.5-coder:32b`, `gemma2:27b`, `deepseek-r1:32b` | 18–24 GB | reliable coding agent, solid reasoning, complex refactoring |
-| 70 B and up | `llama3.3:70b`, `deepseek-r1:70b`, `deepseek-v3` (MoE) | 40 GB to a cluster | near top-tier cloud models, needs high-end hardware |
+| 1–4 B | `qwen3.5:2b` | 2–4 GB | sort, extract to JSON, learn the mechanics. Not facts |
+| 8–12 B | `gemma4:12b` | about 8 GB | summaries, translation, simple code |
+| 20–35 B | `gemma4:26b-a4b`, `qwen3.8:27b`, `inkling-2-mini`, `qwen4:35b-a3b` | 16–40 GB | useful assistant, small agent tasks |
+| 100 B and up | `mistral-5-nano` (95 B), DeepSeek V4.1 Flash | 60 GB and up | near the cloud, expensive hardware |
 
-### Which open models are standard?
+### Which models are current?
 
-Check [Hugging Face Trending](https://huggingface.co/models?sort=trending) and [Ollama Library](https://ollama.com/search).
+Read on 2026-12-27 from the models' own pages on [Hugging Face](https://huggingface.co/models?sort=trending) and [Ollama](https://ollama.com/search). Not tried by us. Check the date
+before you trust the table.
 
-| Model | From | Strength | Licence | Memory (Q4) |
+| Model | From | Size | Licence | Where it can run |
 |---|---|---|---|---|
-| **Qwen 2.5 & 2.5-Coder** (1.5B–72B) | Alibaba | The benchmark for open coding and tool calling; exceptional JSON and instruction following | Apache 2.0 | 7B: ~5 GB, 14B: ~9 GB, 32B: ~20 GB |
-| **DeepSeek-R1** (671B MoE & distilled 7B–70B) | DeepSeek | **Reasoning model**: thinks step-by-step before answering. Superb at complex debugging and logic | MIT | 7B: ~5 GB, 14B: ~9 GB, 32B: ~20 GB |
-| **DeepSeek-V3** (671B MoE, 37B active) | DeepSeek | Open MoE architecture rivaling proprietary frontier models across benchmarks | MIT | Needs multi-GPU or cloud host |
-| **Llama 3.1 & 3.3** (8B, 70B) | Meta | Industry standard generalist models, widely supported everywhere | Llama 3.3 Community | 8B: ~5 GB, 70B: ~42 GB |
-| **Mistral / Codestral** (12B–123B) | Mistral AI | Fast inference, long context (128K), strong multilingual support | Apache 2.0 / Mistral Non-Commercial | 12B: ~8 GB, 22B: ~14 GB |
-| **Phi-4** (14B) | Microsoft | Dense model with high reasoning and mathematical capabilities | MIT | 14B: ~9 GB |
-| **Gemma 2** (2B, 9B, 27B) | Google | High quality per parameter, very clean language output | Gemma Terms | 9B: ~6 GB, 27B: ~17 GB |
+| [Qwen4 35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B) | Alibaba, December 2026 | 36 GB in Ollama | Apache 2.0 | 48 GB card or 64 GB shared memory; fast, since only 3 B are used per token |
+| [Qwen3.8 27B](https://huggingface.co/Qwen/Qwen3.8-27B) | Alibaba, August 2026 | 18 GB in Ollama | Apache 2.0 | a 24 GB card |
+| [Inkling 2 Mini](https://ollama.com/library/inkling-2-mini) | Thinking Machines | 26 B, 20 GB | Apache 2.0 | a 24 GB card, a Mac with 32 GB |
+| [Gemma 4](https://ollama.com/library/gemma4) | Google | 2 B to 31 B | see the page | from a phone to a 24 GB card |
+| [Mistral 5 Nano](https://ollama.com/library/mistral-5-nano) ("NemoChonk"), preview | Mistral, December 2026 | 95 B, from 53 GB | its own, read it | 128 GB shared memory |
+| [DeepSeek V4.1 Flash](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214) | DeepSeek, December 2026 | 511 GB in Ollama | MIT | a server; very hard quantized on 128 GB |
+| [GLM-5.4](https://huggingface.co/zai-org/GLM-5.4), [Kimi K3.1 Pro](https://huggingface.co/moonshotai/Kimi-K3.1-Pro), [Mistral Large 4](https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B) | Z.ai, Moonshot, Mistral | up to 2,800 B | their own, read them | a data centre, or rented |
+
+- **35B-A3B** means 35 billion parameters, of which 3 are used per token (a *mixture of experts*). It needs memory for 35 and has the speed of 3.
+- **`:cloud` in Ollama is not local.** `glm-5.4:cloud` and `kimi-k3.1-pro:cloud` run on Ollama's servers, and your text goes there. If privacy is the reason you are here, look at the name.
+- **"Open" isn't one thing.** Apache 2.0 and MIT let you do nearly anything. The makers' own licences can have limits on commercial use.
+- **The table of results on a model's page is the maker's.** Test on your own tasks (module 12d).
 
 ### Reasoning models vs. Instruction models
 
 A major development in modern models is the distinction between **instruction models** and **reasoning models**:
 
-- **Instruction models** (`qwen2.5`, `llama3.3`): predict the next answer token immediately. Fast, cheap, and ideal for straightforward transforms, log parsing, and routine boilerplate.
-- **Reasoning models** (`deepseek-r1`, OpenAI o1/o3, Claude Thinking): generate hidden internal "chain-of-thought" reasoning tokens before outputting their final answer.
+- **Instruction models** (or a reasoning model with thinking turned off): predict the next answer token immediately. Fast, cheap, and ideal for straightforward transforms, log parsing, and routine boilerplate.
+- **Reasoning models** (most new models, open and closed: many can switch it on and off): generate hidden internal "chain-of-thought" reasoning tokens before outputting their final answer.
   - **When to use them:** Hard architectural dilemmas, tricky race conditions, subtle regex/script bugs, and incident root cause analysis where superficial answers fail.
   - **Trade-off:** Noticeably slower (often 3–5x longer per turn) and produce more tokens. Turn off thinking (`/set nothink`) or use instruction models when you just need fast summaries or formatting.
 

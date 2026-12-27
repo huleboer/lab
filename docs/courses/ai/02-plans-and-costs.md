@@ -1,6 +1,6 @@
 # 2. Plans and costs
 
-> **Estimate:** Read: ~12 min | Exercises: ~50 min | Total: ~1 h
+> **Estimate:** Read: ~15 min | Exercises: ~1 h | Total: ~1¼ h
 
 Prices in US$ before tax (with local NOK notes where available), read on 2026-12-26 from the
 pages linked here. **Check them before you buy**: vendors change tiers and defaults several
@@ -55,7 +55,7 @@ Google has three completely distinct commercial silos that do not cross over:
 
 3. **Cloud & Developer: Google Cloud Billing (Vertex AI & AI Studio)** (<https://cloud.google.com/vertex-ai/pricing>)
    - **Cost:** Pure consumption (pay-per-token / per-image), billed monthly to a Google Cloud Billing Account.
-   - **What it includes:** Direct API access to Gemini 2.5 Flash / Pro, Imagen, Claude (via Model Garden), and embeddings. Authenticated via IAM Service Accounts or API keys, secured behind VPC Service Controls.
+   - **What it includes:** Direct API access to the current Gemini and image models, Claude (via Model Garden), and embeddings. Authenticated via IAM Service Accounts or API keys, secured behind VPC Service Controls.
    - **When to use:** Automated scripts, CI/CD pipelines, n8n, CrewAI, backend applications, or running `gemini` CLI on enterprise service accounts.
 
 ## Microsoft and GitHub (The Licensing Maze: M365 vs. GitHub vs. Copilot)
@@ -107,7 +107,7 @@ or an approved account for programmatic workloads.
    - **Enterprise ($20 per seat/mo base plus usage at API prices):** Minimum 20 seats. Includes SSO (SAML), SCIM directory sync, audit logs, and compliance integrations.
 
 3. **Cloud & API:**
-   - **Direct Anthropic API:** Pay per million tokens (Haiku 5.5 $0.10/$0.50, Sonnet 5.6 $2/$10, Opus 5.6 $4/$20).
+   - **Direct Anthropic API:** Pay per million tokens (Haiku 5.5 $0.10/$0.50, Sonnet 5.6 $2/$10, Opus 5.6 $4/$20, Fable 5.2 $8/$40).
    - **Hyperscaler Hosting:** Anthropic models are also available directly on **AWS Bedrock** and **Google Cloud Vertex AI**, allowing enterprises to draw from existing AWS or Google Cloud commitments and maintain enterprise IAM security.
 
 ## ChatGPT and Codex (OpenAI)
@@ -171,6 +171,70 @@ One GitHub AI credit is US$0.01 of **GitHub** usage. That does not convert an An
 API bill into GitHub charges or make credits comparable to other vendors' credits.
 For audio and video, price the provider's actual unit, such as characters or minutes.
 
+## Checking credits: used, left, and what a task will cost
+
+Read in the vendors' documentation and the programs' own help on 2026-12-27; the pages behind a login were not opened.
+
+### What have I used, and what is left?
+
+| | In the program | On the web | When the plan is empty |
+|---|---|---|---|
+| **Claude Code**, with a plan | `/usage`: bars for the 5-hour and weekly limits | claude.ai > Settings > Usage: credit balance, spend this month, monthly limit | `/usage-credits`, if you have turned on extra use |
+| **Claude API** | `/usage`: tokens and *estimated* cost of this session | <https://platform.claude.com/cost> | calls fail, or your limit stops them |
+| **Codex**, with a plan | `/status`: what is left; `/usage` | the usage dashboard, Settings > Usage: also reset times | Plus and Pro can buy credits |
+| **Copilot** | `/usage`: this session's credits, and *used / limit* for the plan with the reset date | <https://github.com/settings/copilot>, and Billing and licensing | stops, unless you have allowed additional paid use |
+| **Antigravity** | `/usage`, or `agy usage --json` in the shell; `/credits` for bought credits | Settings > Usage in the app | Pro and Ultra can use bought credits |
+
+A **percentage** is a share of the plan's limit; a **credit** is a unit of account; **dollars** in Claude Code are what the tokens would
+have cost by API, and *not your bill* when you have a plan. Copilot's session figure covers this session only, while its *Plan* line
+includes the editor and everything else on the account. To have it in sight all the time in Copilot, turn on `quota` in `/statusline`.
+
+After a script, take the number from the output:
+
+```bash
+claude -p "Summarize README.md" --output-format json | jq '{total_cost_usd, usage}'
+copilot -p "Summarize README.md" --usage-output-file usage.json    # totalNanoAiu / 1e9 = credits
+```
+
+### What will this task cost?
+
+**None of the four shows a price before you press Enter.** An agent decides on the way how many files to read and how many rounds to take.
+If you ask the model itself, you get a guess. What you can do, from quick to accurate:
+
+1. **Use the vendor's typical figure.** OpenAI: a typical Codex task with GPT-6.2 Sol takes
+   [2–15 credits](https://learn.chatgpt.com/docs/pricing). GitHub: a Copilot code review is about $0.25, $1.50 or $10, by depth (module 15b).
+2. **Count the input first**, when you call the API yourself. Claude's
+   [token counting](https://platform.claude.com/docs/en/build-with-claude/token-counting) is free, and close but not exact:
+
+   ```python
+   n = client.messages.count_tokens(model="claude-sonnet-5-6", messages=messages).input_tokens
+   print(f"input: ${n * 2 / 1e6:.4f}")      # $2 per million; the answer comes on top
+   ```
+
+   Gemini has [`count_tokens`](https://ai.google.dev/gemini-api/docs/tokens) too. Count with the model you will use: they split text differently.
+3. **Do the sum for an agent**: *rounds × context*, most of it from the cache, plus the output. 30 rounds with 40,000 tokens on Sonnet 5.6, 90%
+   cached, 500 tokens out per round:
+
+   | | Tokens | Price per million | |
+   |---|---|---|---|
+   | new input | 120,000 | $2 | $0.24 |
+   | from the cache | 1,080,000 | $0.10 | $0.11 |
+   | output | 15,000 | $10 | $0.15 |
+   | **together** | | | **about $0.50** |
+
+   (Writing to the cache costs a little more; module 12c.) At the same rates that is about 50 GitHub credits.
+4. **Try a small piece and multiply.** Best for bulk work: run 5 of 500 files, read the cost, times 100, plus half again for surprises.
+5. **Set a cap anyway**: `claude -p --max-budget-usd 2`, `copilot --max-ai-credits 100` (at least 30, and it can go over by one answer).
+
+**Sound, pictures and songs** are counted in other units, and their sites show the balance on the account page. ElevenLabs: 1 credit per character
+for speech and 330 per minute for transcription ([prices](https://elevenlabs.io/pricing)). Suno: 50 credits a day free, 2,500 a month on Pro
+([prices](https://suno.com/pricing)). A credit at one of them is worth nothing at the others.
+
+## Is my data used for training?
+
+A setting on personal plans, and normally ruled out by contract on business plans. Claude: Settings > Privacy. ChatGPT: Settings > Data controls.
+GitHub: Copilot settings. Gemini: Gemini Apps Activity. Read the free tiers twice.
+
 ## Keeping it cheap
 
 1. **Short sessions.** The whole context is sent every turn. New task, new session.
@@ -199,6 +263,8 @@ For audio and video, price the provider's actual unit, such as characters or min
    VS Code, and wants to run nightly automated customer triage in n8n. Which subscriptions
    and accounts should you set up, what does each cover, and why can't Google AI Pro or
    Gemini for Workspace cover the developers and n8n?
+6. **Estimate, then measure.** Choose a small task, such as "write tests for one function". Note what you have left, and write down what you
+   think it will cost. Run it in a *new* session, and look again. How far off were you, and what did you forget?
 
 ## How to solve
 
@@ -222,3 +288,5 @@ For audio and video, price the provider's actual unit, such as characters or min
    - **Why separate them:** Personal Google AI Pro is not the company workspace.
      Workspace's coding features and quotas must be checked separately, and the
      Workspace licence does not cover n8n's model API calls.
+6. Most people forget that the context is sent again in every round, and that instructions and tools count before the first question (`/context`).
+   Being off by a factor of two is good. Do it three times, and you have a figure of your own for that kind of task, which is worth more than any table.

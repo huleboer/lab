@@ -126,7 +126,9 @@ In `~/ai-course/ml` on the VM. PyTorch is installed there without CUDA, to save 
    worse, with 256 hardly better: larger isn't always the answer.
 2. The first shows `+cpu`. The second shows the CUDA runtime, cuBLAS, cuDNN and more as ordinary Python
    packages: the reason you don't install the Toolkit yourself.
-3. It finds the right piece without a common word, since both were turned into nearby points.
+3. It finds the right piece without a common word, since both were turned into nearby points. **For Norwegian text, change the model**:
+   `all-MiniLM-L6-v2` in `search.py` is made for English. Use a multilingual one, such as
+   `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` (and take out or replace the pinned `revision`). See [module 19](19-music-images-video.md#norwegian-speech-in-speech-out-and-your-own-data).
 4. The core of it:
 
    ```python
@@ -137,7 +139,9 @@ In `~/ai-course/ml` on the VM. PyTorch is installed there without CUDA, to save 
    ```
 
    When a RAG answers wrongly, look first at *which pieces it found*. That is where it usually fails.
-5. Filter by language "no"/"nb" and by size, sort by downloads. Then try it: benchmarks in Norwegian are few.
+5. Filter by language "no"/"nb" and by size, sort by downloads. Look at the National Library's
+   [Borealis](https://huggingface.co/collections/NbAiLab/borealis) (270M to 27B, Gemma licence) beside an ordinary multilingual model.
+   Then try both on the same text: benchmarks in Norwegian are few.
 6. Out of memory: smaller model, fewer bits, shorter context, smaller batch, or another program holds the
    memory (`nvidia-smi`). Not available: nearly always the `+cpu` build of PyTorch, then a driver older than
    the CUDA version in the build, then a container started without `--gpus all`.

@@ -1,6 +1,6 @@
 # 1. How it works
 
-> **Estimate:** Read: ~10 min | Exercises: ~1.5 h | Total: ~2 h
+> **Estimate:** Read: ~10 min | Exercises: ~1.8 h | Total: ~2 h
 
 ## What this means
 

@@ -363,7 +363,7 @@ Subcommands: `agentview` (everything that runs), `agents` (`agent`), ★ `mcp`, 
 | ★ `--approval-mode` | `default` (ask), `auto_edit` (auto-approve edits, ask on shell), `yolo` (never ask), `plan` (read-only) |
 | ★ `-p`, `--prompt` | run headless with prompt, exit on finish |
 | ★ `-i`, `--prompt-interactive` | run initial prompt and stay interactive |
-| ★ `-m`, `--model` | model to use (e.g. `gemini-2.5-pro`, `gemini-2.5-flash`) |
+| ★ `-m`, `--model` | model to use (`/model` shows the current names) |
 | ★ `-r`, `--resume <id\|latest>` | resume previous session |
 | ★ `-s`, `--sandbox` | run inside sandbox |
 | `-w`, `--worktree` | run in an isolated git worktree |
@@ -371,4 +371,4 @@ Subcommands: `agentview` (everything that runs), `agents` (`agent`), ★ `mcp`, 
 
 Subcommands: `mcp`, `skills` (`skill`), `hooks` (`hook`), `extensions` (`extension`), `models`.
 
-Settings file: `~/.gemini/settings.json` (`"approvalMode": "yolo"` to permanently disable prompts).
+Settings file: `~/.gemini/settings.json`. `general.defaultApprovalMode` takes `default`, `auto_edit` or `plan`; yolo only works as a flag.
