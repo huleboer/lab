@@ -196,15 +196,18 @@ account's settings if you lend the machine to anybody.
 
 Reading hours of technical documentation on a screen causes fatigue, especially if you have a physical injury or prefer learning by listening. Here are the three ways to turn this course into audio or video:
 
+**Hear and see how it turns out:** [podcast (Norwegian, 16 min) and video (English, 18 min) of module 16b](https://github.com/huleboer/lab/releases/tag/ai-course-media-2026-12-27),
+made with the recipes below.
+
 ### Duration, file size, cost, and credits estimates
 
 | Format | Per Module | Entire Course (31 modules) | Open / Free Cost | Cloud API Cost | Typical Size |
 |---|---|---|---|---|---|
-| **MP3 Audiobook (`make-audio.sh`)** | 8–18 min (~12k chars) | ~6 hours (~360k chars) | `edge-tts` (online) or Kokoro (local) | per character or plan | ~10–20 MB / module (~350 MB total) |
-| **Podcast (NotebookLM Deep Dive)** | 10–15 min | ~5.5 hours (or ~1.5 h grouped by block) | Google account, subject to limits | model and voice usage if generated separately | ~12–15 MB / episode |
-| **Video with Slides (Marp + ffmpeg)** | 8–18 min | ~6 hours | local slides + audio | per video minute or plan | ~30–50 MB / module (~1.2 GB total) |
+| **MP3 Audiobook (`make-audio.sh`)** | 5–25 min (4–20k chars), the hardware module ~50 | ~6.5 hours (~340k chars) | `edge-tts` (online) or Kokoro (local) | per character or plan | 2–9 MB / module (~140 MB total) |
+| **Podcast (Gemini Notebook, Deep Dive)** | about 15 min | ~8 hours (or ~1.5 h grouped by block) | Google account, subject to limits | model and voice usage if generated separately | ~11 MB / episode |
+| **Video with Slides (`make-video.py`)** | as the MP3 | ~6.5 hours | local slides + audio | per video minute or plan | ~20 MB for 18 min (~450 MB total) |
 
-These are rough output estimates, not provider quotes. For paid speech or video,
+Estimated from the modules made so far (December 2026), not provider quotes. The free speech service can be slow: count on hours for all modules. For paid speech or video,
 multiply the measured character count or duration by the provider's current rate and
 check its minimums and quotas. GitHub AI Credits do not pay for other providers' APIs.
 
@@ -240,37 +243,30 @@ speech service; use only text you can share with it.
    ```
    Play with `mpv docs/courses/ai/audio/*.mp3` or transfer the folder to your phone or audio player.
 
-### 2. Conversational Podcasts (Google NotebookLM)
+### 2. Conversational Podcasts (Gemini Notebook, formerly NotebookLM)
 
 If you prefer an engaging two-person discussion instead of a straight narrator:
 
-1. Open **[Google NotebookLM](https://notebooklm.google.com)** (free with any Google account).
-2. Click **New Notebook**.
-3. Upload the module(s) or certification guides you want to study (e.g. `16b-operations.md` or `cka.md`). You can select up to 50 sources.
-4. In the Notebook guide panel, click **Generate Audio Overview (Deep Dive)**.
-5. Two AI hosts generate a 10–15 minute conversational podcast analyzing your material, comparing tradeoffs, using analogies, and discussing common pitfalls.
-6. Click the three dots menu on the player to **Download Audio (.m4a)** and listen on your phone.
+1. Open **[Gemini Notebook](https://notebooklm.google.com)** with a Google account, and create a new notebook.
+2. Add the module as a source: upload the file, or paste its *raw* address on GitHub under **Websites**.
+3. In the **Studio** panel, choose **Audio Overview**: format *Deep Dive*, the language (Norwegian works), the length, and what the hosts should
+   concentrate on. The dialog shows what you have used and an estimate of what this one will use.
+4. Generate. It takes some minutes; you can close the page.
+5. The three dots by the finished episode have **Download** (`.m4a`).
+
+The hosts are AI, and so is what they say: they can be wrong about the module. Use it for an overview, not as the answer.
 
 ### 3. Video with Slides and Narration
 
 To watch the course as a video presentation with on-screen text and synchronized voiceover:
 
-1. **Option A: Markdown slides + MP3 with Marp and ffmpeg:**
-   - Make one slide per heading, as `slides.001.png` and so on:
-     ```bash
-     { printf -- '---\nmarp: true\nheadingDivider: [2, 3]\n---\n\n'; cat docs/courses/ai/16b-operations.md; } > slides.md
-     npx @marp-team/marp-cli slides.md --images png
-     ```
-     Long sections run off the slide: shorten them in `slides.md` first.
-   - Show each slide equally long while the MP3 from `make-audio.sh` plays:
-     ```bash
-     mp3=docs/courses/ai/audio/16b-operations.mp3
-     n=$(ls slides.*.png | wc -l)
-     sec=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$mp3" | cut -d. -f1)
-     ffmpeg -framerate "1/$((sec / n + 1))" -i slides.%03d.png -i "$mp3" \
-       -c:v libx264 -r 25 -pix_fmt yuv420p -c:a aac -b:a 192k -shortest 16b-operations.mp4
-     ```
-     The slides don't follow the speech exactly. For that, make one MP3 per slide.
+1. **Option A: slides and narrator with [`make-video.py`](make-video.py)** (Marp, `edge-tts`, `ffmpeg`):
+   ```bash
+   docs/courses/ai/make-video.py docs/courses/ai/16b-operations.md 16b.mp4 --slides-only   # look at the slides first
+   docs/courses/ai/make-video.py docs/courses/ai/16b-operations.md 16b.mp4
+   ```
+   It divides long sections over several slides and makes one piece of speech per slide, so picture and voice follow each other. If the speech
+   service stops answering, run it again: it goes on where it was.
 2. **Option B: AI Talking Head / Presenter:**
    Take an image of an instructor or presenter and feed the generated MP3 into an avatar service such as **Hedra** (hosted, paid) to produce a realistic speaking presenter video.
 
