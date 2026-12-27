@@ -11,16 +11,23 @@ explanation, exercises you do for real, and solutions.
 
 *This course is an active collaborative project between Claude (Anthropic), Gemini (Google), OpenAI (Codex / ChatGPT), and GitHub Copilot (Microsoft). Each model reviews and verifies the technical accuracy of its own tools, CLI arguments, and steering files.*
 
-**Everything here was checked against the vendors' own pages on 2026-12-26** unless a line
-says otherwise (module 15b, the Antigravity part of 7 and the model table in 9: 2026-12-27). Read is not the same as tried: see [Still to try](still-to-try.md). This field changes monthly: prices, model names and menu labels above all.
+The original course records vendor documentation checks on 2026-12-26 and
+2026-12-27; individual modules note their sources and tests. Read is not the
+same as tried: see [Still to try](still-to-try.md). Prices, model names and menu
+labels can change quickly.
 The ideas (context, permissions, checks, sandboxes) change slowly: learn those, look the
 rest up. When a command fails, `claude --help`, `copilot help`, `agy --help` win over this text.
 
+**GitHub Copilot review (2026-12-27):** Copilot reviewed the curriculum and exercises,
+checked Copilot-specific guidance against GitHub and VS Code documentation and the
+installed Copilot CLI (1.0.129), added module 3b, and strengthened the capstone.
+This was not a rerun of the lab or of exercises requiring a hosted account.
+
 ## Time estimates & Structure
 
-- **Total Course:** 29 modules | **Read:** ~6.5 hours | **Exercises:** ~65 hours | **Total:** ~71 hours
-- **Fast-Track (Operations, DevOps, SRE):** 16 modules | **Read:** ~3.8 hours | **Exercises:** ~38 hours | **Total:** ~42 hours
-- **Reading only (Audiobook mode):** You can listen to the entire theoretical foundation of the course in ~6.5 hours via `docs/courses/ai/make-audio.sh` without touching keyboard or mouse.
+- **Total Course:** 30 modules | **Read:** ~7 hours | **Exercises:** ~66 hours | **Total:** ~73 hours
+- **Fast-Track (Operations, DevOps, SRE):** 18 modules | **Read:** ~4 hours | **Exercises:** ~42 hours | **Total:** ~46 hours
+- **Reading only (Audiobook mode):** Generate narration with `docs/courses/ai/make-audio.sh`. Playback time depends on the voice and speed; code blocks are omitted.
 
 ### Organized in 5 Bite-Sized Blocks (Bolker)
 
@@ -28,8 +35,8 @@ Break the course into manageable steps so you always have a clear finish line in
 
 | Block | Focus | Modules | Read | Exercises | Total |
 |---|---|---|---|---|---|
-| **Block 1: Foundations & Terminal** | Basics, pricing, CLI agents (`claude`, `codex`, `copilot`, `agy`, `aider`), terminal mastery | 1, 2, 4, 4b | ~50 min | ~9 h | ~10 h |
-| **Block 2: Steering, Context & Safety** | Steering files (`AGENTS.md`, skills), context hygiene, prompt injection & sandboxes, review | 6, 7, 8, 14, 15 | ~1.2 h | ~14 h | ~15 h |
+| **Block 1: Foundations & Terminal** | Basics, pricing, evidence checks, CLI agents (`claude`, `codex`, `copilot`, `agy`, `aider`), terminal mastery | 1, 2, 3b, 4, 4b | ~1 h | ~10 h | ~11 h |
+| **Block 2: Steering, Context & Safety** | Steering files (`AGENTS.md`, skills), context hygiene, prompt injection & sandboxes, and review | 6, 7, 8, 14, 15 | ~1.2 h | ~14 h | ~15 h |
 | **Block 3: Operations, SRE & CI/CD** | Incident response, safe rights, log sanitization, IaC linters, LiteLLM gateway, CI review bots, ITIL 5 | 16b, 15b, 16, 17 | ~1 h | ~11 h | ~12 h |
 | **Block 4: Automation & Agent Building** | Workflows (n8n, CrewAI), coding an agent in Python, model APIs, prompt caching, evaluation | 12, 12b, 12c, 12d, 11 | ~1.2 h | ~11 h | ~12 h |
 | **Block 5: Local Models, Media & Capstone** | Local open models (Ollama, vLLM, Gufo), hardware, TTS/voice, games/media, your own capstone | 9, 10, 19, 20, 20b, 21, 22 | ~1.5 h | ~17 h | ~18 h |
@@ -40,8 +47,9 @@ Break the course into manageable steps so you always have a clear finish line in
 | # | Module | You can afterwards | Read | Lab / Exercises | Total |
 |---|---|---|---|---|---|
 | 1 | [How it works](01-foundations.md) | explain tokens, context, agents; prompt well; spot made-up answers | 10 min | 1.8 h | ~2 h |
-| 2 | [Plans and costs](02-plans-and-costs.md) | choose what to pay for, and cap it | 8 min | 50 min | ~1 h |
+| 2 | [Plans and costs](02-plans-and-costs.md) | choose what to pay for, and cap it | 12 min | 50 min | ~1 h |
 | 3 | [In the browser](03-web-apps.md) | use Projects, Artifacts, Canvas, Deep Research; build an app without an editor | 12 min | 1.8 h | ~2 h |
+| 3b | [Work from evidence](03b-grounded-work.md) | verify sources and numbers, handle missing evidence, choose when to use RAG | 12 min | 1 h | ~1¼ h |
 | 4 | [In the terminal](04-cli-agents.md) | work with Claude Code, Codex, Copilot CLI, Antigravity CLI and Aider; script them | 15 min | 2.5 h | ~3 h |
 | 4b | [Really good at the command line](04b-cli-mastery.md) | steer, run in the background, remote control, hooks in all four, tmux and "is it done?"; [full reference](cli-reference.md) | 20 min | 3.5 h | ~4 h |
 | 5 | [In the editor](05-editors.md) | plan, review and steer agents in VS Code and Antigravity | 15 min | 2.5 h | ~3 h |
@@ -73,8 +81,13 @@ Break the course into manageable steps so you always have a clear finish line in
 a login or a GPU: the cloud tools, VS Code, Gmail, Outlook), of cloud topics that are
 missing and the access needed to write them, and of the certifications to look into.
 
-In a hurry: 1, 2, 4, 6, 8, 14 and 15 are the core. No programming: 1, 2, 3, 8, 13, 18 and 19.
-**Operations, DevOps or SRE**: 1, 2, 4, 4b, 6, 8, **16b**, 12, 12b, 12c, 12d, 9, 10, 15b, 16, 17; then the rest as you like.
+**Start here:** Use one assistant you already have. Do 1, 3b and 14 first to learn
+how to specify a task, check the answer and decide what not to delegate. Then pick a path:
+
+- **Coding:** 2, 4 or 5, 6, 8, 15, 12d and 21. Learn one agent before comparing several.
+- **No programming:** Start with 3b, then try the browser and office exercises in
+  3 and 18. Read 1, 8 and 14 for the principles; use 19 if audio or voice helps.
+- **Operations, DevOps or SRE:** 1, 2, 3b, 4, 4b, 6, 8, **16b**, 12, 12b, 12c, 12d, 9, 10, 15b, 16, 17 and 21.
 
 ## Tracking progress & Countdown (`course`)
 
@@ -84,17 +97,15 @@ The repository includes a dedicated CLI tracker (`course`) that handles progress
 # 1. Initialize your private progress directory (done once):
 course init ~/progress
 
-# 2. View your progress bar and countdown:
-course show ai
-# Output shows:
-# ai  [###.......]  read 4/29, exercises 18/181 (163 exercises remaining)
-
-# 3. What to do next (zero decision fatigue):
+# 2. Start the course and find the next step:
 course next ai
-# Prints: next: 4b.1 A background task
 
-# 4. Mark an item as completed to tick down the remaining counter:
-course done ai 4b.1 -m "tested in tmux"
+# 3. Mark an exercise after doing it:
+course done ai 3b.1 -m "verified the current policy"
+
+# 4. Show progress totals, or individual exercises:
+course
+course show ai
 ```
 
 Two tools are recommended for going through the course, besides `course` in this repo:
@@ -115,16 +126,20 @@ mklab ssh ai ai1
 If the VM exists but is off, start it: `virsh -c qemu:///system start <name>` (`virsh -c qemu:///system list --all` shows the name).
 
 Needs about 10 GB of RAM and 28 GB of disk while it runs; see [docs/labs.md](../../labs.md).
-The VM is not only convenient: it is the outer sandbox. Agents run commands, and in here
-the worst they can do is ruin a VM you can rebuild (`mklab down ai`, `mklab up ai`).
+The VM also limits what local commands can change. It does not isolate credentials,
+network access or cloud permissions you give the agent. Use test accounts and
+synthetic data; rebuild the VM if needed (`mklab down ai`, `mklab up ai`).
 
-You need accounts for the cloud tools. The cheapest way through the course:
+You need accounts for the cloud tools. Start without paying and add access only
+for the exercises you choose:
 
 - **Free**: GitHub Copilot Free, a Google account (Gemini and Antigravity), Claude Free and
   ChatGPT Free (web and apps).
 - **One paid month**: Claude Pro (US$20), for Claude Code, or ChatGPT Plus (US$20), for Codex.
   Or run Claude Code on a local
   model (module 9): free, good enough to learn the mechanics, not to do real work.
+- **Separate access**: model API exercises and workplace integrations may require
+  an API budget or an eligible tenant; neither is included by default in the plans above.
 
 Log in on the VM (each prints a URL or a code to use in the browser on your own machine):
 
@@ -145,25 +160,25 @@ Reading hours of technical documentation on a screen causes fatigue, especially 
 
 ### Duration, file size, cost, and credits estimates
 
-| Format | Per Module | Entire Course (29 modules) | Open / Free Cost | Cloud API Cost | In Credits ($0.01/credit) | Typical Size |
-|---|---|---|---|---|---|---|
-| **MP3 Audiobook (`make-audio.sh`)** | 8–18 min (~12k chars) | ~6 hours (~360k chars) | **$0.00** (`edge-tts` / `Kokoro`) | ~$5.75 (Azure/Google TTS) / ~$108 (ElevenLabs) | **0 credits** (free) or ~575 credits (Azure) | ~10–20 MB / module (~350 MB total) |
-| **Podcast (NotebookLM Deep Dive)** | 10–15 min | ~5.5 hours (or ~1.5 h grouped by block) | **$0.00** (Google account) | ~$15–$25 / module (custom LLM script + 2-voice TTS) | **0 credits** (free) | ~12–15 MB / episode |
-| **Video with Slides (Marp + ffmpeg)** | 8–18 min | ~6 hours | **$0.00** (local Marp + `edge-tts`) | ~$18–$30 / module (HeyGen / Synthesia avatar) | **0 credits** (local) vs ~54,000 credits (cloud video) | ~30–50 MB / module (~1.2 GB total) |
+| Format | Per Module | Entire Course (30 modules) | Open / Free Cost | Cloud API Cost | Typical Size |
+|---|---|---|---|---|---|
+| **MP3 Audiobook (`make-audio.sh`)** | 8–18 min (~12k chars) | ~6 hours (~360k chars) | `edge-tts` (online) or Kokoro (local) | per character or plan | ~10–20 MB / module (~350 MB total) |
+| **Podcast (NotebookLM Deep Dive)** | 10–15 min | ~5.5 hours (or ~1.5 h grouped by block) | Google account, subject to limits | model and voice usage if generated separately | ~12–15 MB / episode |
+| **Video with Slides (Marp + ffmpeg)** | 8–18 min | ~6 hours | local slides + audio | per video minute or plan | ~30–50 MB / module (~1.2 GB total) |
 
-> **What it actually costs:**
-> - **Free routes:** `make-audio.sh` uses Microsoft Edge's neural TTS endpoint (`edge-tts`) and NotebookLM generates 2-person studio discussions; both cost **$0.00 and 0 credits**. Running local open-weights `Kokoro` (82M TTS) on CPU is also 100% free.
-> - **Cloud Speech APIs:** Standard commercial TTS (Azure Speech, Google Cloud TTS, AWS Polly) costs ~$0.016 per 1,000 characters. For the entire course (~360,000 characters across all 29 modules), that is **~$5.75 (approx. 575 Copilot/API credits)**.
-> - **Premium Voice Cloning:** Services like ElevenLabs cost ~$0.30 per 1,000 characters (~$3.60 per module, **~$108 or 10,800 credits** for the full course).
-> - **Cloud AI Video:** Cloud avatar generators (HeyGen, Synthesia) bill ~$1.50–$2.50 per generated minute. Generating 6 hours of full course video in the cloud costs **$540 to $900 (54,000–90,000 credits)**. Combining Marp slides and MP3s locally with ffmpeg produces clear, readable presentation videos for **$0.00**.
+These are rough output estimates, not provider quotes. For paid speech or video,
+multiply the measured character count or duration by the provider's current rate and
+check its minimums and quotas. GitHub AI Credits do not pay for other providers' APIs.
 
 ### 1. Batch MP3 Audiobooks (`make-audio.sh`)
 
-Use the included helper script `make-audio.sh`. It automatically strips code fences, table pipes, and URL noise from the Markdown files so the speech flows naturally, then generates high-quality neural MP3s via Microsoft Edge's free TTS API (`edge-tts`):
+Use `make-audio.sh` to strip Markdown formatting and generate MP3s via
+[`edge-tts`](https://github.com/rany2/edge-tts). It sends the text to Microsoft's online
+speech service; use only text you can share with it.
 
 1. **Prerequisite:** Install `edge-tts`:
    ```bash
-   pip install edge-tts
+   uv tool install edge-tts
    ```
 2. **Convert all modules in one run:**
    ```bash
@@ -217,7 +232,9 @@ To watch the course as a video presentation with on-screen text and synchronized
 
 ## Checking your work
 
-Many exercises leave a file behind. This prints PASS/FAIL for each, and changes nothing:
+This prints PASS/FAIL for checks the lab can automate. It checks local files and
+services, including a synthetic POST to the local n8n triage exercise. Check
+source quality and the other exercises yourself using the solutions and rubrics.
 
 ```
 mklab ssh ai ai1 'bash -s' < docs/courses/ai/verify.sh
@@ -237,3 +254,5 @@ You can say yes when you can, without looking it up:
 - [ ] run a model locally, and say what it is good enough for
 - [ ] show how a hidden text in a document can take over an agent, and how to limit the damage
 - [ ] review AI-written code or text and find the error in it
+- [ ] verify a claim and a calculation against their sources, and tell when evidence is missing
+- [ ] compare AI with a simple baseline using held-out cases, then decide when to fall back to a person

@@ -112,7 +112,8 @@ class Track:
         if (course / "README.md").is_file():
             self.kind, self.text = "course", course / "README.md"
             self.deck = f"Courses::{name}"
-            self.modules = [self.course_module(p) for p in sorted(course.glob("[0-9]*.md"))]
+            self.modules = [self.course_module(p) for p in
+                            sorted(course.glob("[0-9]*.md"), key=lambda p: p.name.split("-")[0])]
         elif cert.is_file():
             self.kind, self.text = "cert", cert
             self.deck = f"Certs::{name}"

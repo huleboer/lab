@@ -1,6 +1,6 @@
 #!/bin/bash
-# verify.sh - read-only checker for the AI course (docs/courses/ai/). Changes nothing, and
-# calls no cloud service. An exercise you haven't done is a FAIL.
+# verify.sh - checks AI course artifacts and local services, including a synthetic n8n
+# request. Calls no cloud service. An exercise you haven't done is a FAIL.
 #   mklab ssh ai ai1 'bash -s' < docs/courses/ai/verify.sh
 pass=0 fail=0
 ok() { # LABEL CMD...
@@ -104,7 +104,7 @@ ok "three verdicts, PASS or FAIL"     sh_ '[[ $(grep -lE "^(PASS|FAIL):" browser
 head_ "14, 20, 21. Your own"
 ok "certcheck: a spec and a README"   test -s certcheck/SPEC.md -a -s certcheck/README.md
 ok "a game, in several commits"       sh_ '[[ $(git -C game rev-list --count HEAD) -gt 2 ]]'
-for f in SPEC.md AGENTS.md PLAN.md REVIEW.md README.md; do ok "capstone: $f" test -s capstone/$f; done
+for f in SPEC.md AGENTS.md PLAN.md REVIEW.md EVAL.md README.md; do ok "capstone: $f" test -s capstone/$f; done
 ok "capstone: a skill"                sh_ 'ls capstone/.agents/skills/*/SKILL.md capstone/.claude/skills/*/SKILL.md 2>/dev/null | grep -q .'
 
 printf '\n%d passed, %d failed\n' "$pass" "$fail"

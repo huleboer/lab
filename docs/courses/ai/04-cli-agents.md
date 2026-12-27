@@ -10,7 +10,7 @@ it read, edit and run commands, and look at the result as a git diff.
 | | Claude Code | Codex CLI | Copilot CLI | Antigravity CLI |
 |---|---|---|---|---|
 | Start | `claude` | `codex` | `copilot` | `agy` |
-| Account | Claude Pro or up, or API key | ChatGPT plan or API key | any Copilot plan | Google account or Gemini key |
+| Account | Claude Pro or up, or API key | ChatGPT Plus or another eligible plan, or API key | Copilot Free or paid, or your own model provider | Google account or Gemini key |
 | One question, no dialogue | `claude -p "…"` | `codex exec "…"` | `copilot -p "…"` | `agy -p "…"` |
 | Plan first | `/plan`, or Shift+Tab to *plan* | `/plan` | `/plan`, Shift+Tab, `--plan` | `/plan`, Shift+Tab |
 | Continue the last session | `claude -c`, `/resume` | `codex resume --last` | `copilot --continue`, `/resume` | `/resume` |
@@ -28,30 +28,54 @@ the model, Esc interrupts, and you can type a correction while it works.
 (Gemini CLI, `gemini`, works like these, but only with a paid API key or enterprise licence
 since June 2026; module 2.)
 
-### Permission modes
+### Installing the CLI tools
 
-How much the agent may do without asking. Names differ, the steps are the same:
+All major AI vendors provide their own terminal agent. Most run on Node.js (via npm) or Python:
 
-| Step | Claude Code | Codex | Copilot CLI | Antigravity |
-|---|---|---|---|---|
-| Look, don't touch | plan | `--sandbox read-only` | plan | plan |
-| Ask before each change | manual (`default`) | `/permissions` | interactive | default |
-| Edit freely, ask for commands | acceptEdits | | | accept-edits |
-| Work alone, a second model or a sandbox stops the dangerous | auto | default (`workspace-write` + `on-request`) | `--sandbox` + allow rules | auto |
-| No brakes | `--dangerously-skip-permissions` | `--yolo` | `--yolo` | turbo preset |
+| Agent | Vendor | Install command | First-time login / Auth |
+|---|---|---|---|
+| **Claude Code** | Anthropic | `npm install -g @anthropic-ai/claude-code` | `claude` (OAuth login) or `export ANTHROPIC_API_KEY=...` |
+| **Codex CLI** | OpenAI | `npm install -g @openai/codex` | `codex login` or `export OPENAI_API_KEY=...` |
+| **Copilot CLI** | GitHub / MS | `npm install -g @github/copilot` (Node.js 22+) | `copilot login` or `/login` inside `copilot` |
+| **Antigravity CLI** (`agy`) | Google | `curl -fsSL https://antigravity.google/install.sh \| bash` (or `npm install -g @google/antigravity-cli`) | `agy login` (Google account) |
+| **Gemini CLI** (`gemini`) | Google | `npm install -g @google/gemini-cli` | `gemini` (OAuth login / API key) |
+| **Aider** | Open Source | `pip install -U aider-chat` (or `uv tool install aider-chat`) | `export OPENAI_API_KEY=...` or connects to local Ollama |
 
-Claude Code starts in *auto* these days, in the terminal; `claude --permission-mode plan` starts
-elsewhere. **No brakes is for a VM like this one**, never for the machine with your SSH keys
-(module 8).
+Ensure `~/.local/bin` and your global npm prefix bin (e.g. `$(npm config get prefix)/bin`) are in your `$PATH`.
+
+### Permission modes: Auto mode vs. asking every time
+
+One of the most noticeable differences between agents is how often they interrupt you to ask for confirmation.
+
+- **Why Claude Code feels fluid:** Since 2.1.283, **`auto` mode** is the built-in default for interactive terminal sessions, subject to settings and policy. A classifier reviews actions instead of you; it is not a guarantee that every destructive action will prompt. See [Claude permission modes](https://code.claude.com/docs/en/permission-modes).
+- **Why Gemini CLI and others prompt constantly by default:** By default, Gemini CLI runs in `default` or `auto_edit` mode. While `auto_edit` automatically approves file modifications (`write_file`, `replace`), it prompts for explicit user confirmation on **every single shell execution** (`run_shell_command`). If an agent runs 10 test or search commands, you have to type `y` 10 times.
+
+#### How to turn off confirmation prompts (YOLO / Auto mode)
+
+Keep manual approval for unfamiliar or sensitive work. Compare the modes below only in a disposable lab without real credentials. Mode, approvals and containment are distinct: an agent can work unattended without being given unrestricted access.
+
+| Agent | One-time command flag | Interactive shortcut | Permanent setting (never ask again) |
+|---|---|---|---|
+| **Claude Code** | `claude --dangerously-skip-permissions` (or `--permission-mode auto`) | `Shift+Tab` (cycles: plan → manual → acceptEdits → auto) | In `~/.claude/settings.json`:<br>`"defaultMode": "auto"` |
+| **Gemini CLI** | `gemini -y`<br>(or `gemini --approval-mode yolo`) | N/A | In `~/.gemini/settings.json`:<br>`"approvalMode": "yolo"` |
+| **Codex CLI** | `codex --yolo`<br>(or `codex -a never`) | `/permissions` | In `~/.codex/config.toml`:<br>`approval_policy = "never"` |
+| **Copilot CLI** | `copilot --allow-all-tools` skips tool approval; `--yolo` also allows all paths and URLs | `/permissions` or `/allow-all`; `Shift+Tab` changes agent mode, not approval mode | `defaultPermissionMode` in `~/.copilot/settings.json`, subject to policy |
+| **Antigravity CLI** | `agy --yolo` (or `agy --turbo`) | `Shift+Tab` | In `/permissions` choose "Auto" or "Turbo" |
+| **Aider** | `aider -y` (or `aider --yes-always`) | `/yes` | In `~/.aider.conf.yml`:<br>`yes: true` |
+
+> **Git is not containment.** A clean working tree helps you review tracked edits. It cannot undo a push, a leaked token, a cloud change or edits outside the repository. Use narrow approvals first; use [module 8's sandbox](08-sandboxing.md) to limit the effects of a mistake.
 
 Allow the boring things permanently, and forbid the expensive ones:
 
 ```
 claude  --allowedTools "Bash(python3 -m unittest *)" --disallowedTools "Bash(git push *)"
-copilot --allow-tool='shell(git:*)' --deny-tool='shell(git push)'
+copilot --allow-tool='shell(git status)' --deny-tool='shell(git push)'
 ```
 
-Deny always beats allow.
+An explicit Copilot deny rule wins over an allow rule, but denying `git push` does
+not prevent the same action through another tool. In `copilot -p`, a tool request that
+would require manual approval is denied unless separately approved. See
+`copilot help permissions` and the [official install guide](https://docs.github.com/en/copilot/how-tos/copilot-cli/install-copilot-cli).
 
 ### Open-source alternatives for local models: Aider
 

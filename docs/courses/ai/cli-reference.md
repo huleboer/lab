@@ -257,7 +257,7 @@ session from there), `Ctrl+R` searches, `Ctrl+O` copies the answer, `!` shell, `
 | ★ `-n`, `--name` | name it |
 | ★ `--plan`, `--autopilot`, `--mode` | the mode to start in; `--max-autopilot-continues` is a brake |
 | ★ `--model`, `--reasoning-effort`, `--context`, `--auto-tier` | model, depth, size of the context |
-| ★ `--allow-tool`, `--deny-tool` | rules: `'shell(git:*)'`, `'write(.env)'`. Deny wins, even over `--yolo` |
+| ★ `--allow-tool`, `--deny-tool` | rules: `'shell(git status)'`, `'write(.env)'`. Deny wins for matching requests, even over `--yolo` |
 | `--available-tools`, `--excluded-tools` | which tools exist at all |
 | `--allow-url`, `--deny-url` | web addresses |
 | `--allow-all-tools`, `--allow-all-paths`, `--allow-all-urls`; all three: `--allow-all`, `--yolo` | no brakes |
@@ -352,3 +352,23 @@ Subcommands: `agentview` (everything that runs), `agents` (`agent`), ★ `mcp`, 
 
 **Keys:** ★ `Shift+Tab` mode, ★ `Esc` stop, `Ctrl+O` details, `Ctrl+R` review results, `Ctrl+G` editor, `Ctrl+B` twice to the background,
 `Alt+J` to the subagent that waits, `Ctrl+K` approve it, `Alt+M` queue or send at once, `!` shell, `@` file, `?` help.
+
+## Gemini CLI
+
+### Starting it: flags
+
+| Flag | What it does |
+|---|---|
+| ★ `-y`, `--yolo` | accept all actions automatically without confirmation prompts |
+| ★ `--approval-mode` | `default` (ask), `auto_edit` (auto-approve edits, ask on shell), `yolo` (never ask), `plan` (read-only) |
+| ★ `-p`, `--prompt` | run headless with prompt, exit on finish |
+| ★ `-i`, `--prompt-interactive` | run initial prompt and stay interactive |
+| ★ `-m`, `--model` | model to use (e.g. `gemini-2.5-pro`, `gemini-2.5-flash`) |
+| ★ `-r`, `--resume <id\|latest>` | resume previous session |
+| ★ `-s`, `--sandbox` | run inside sandbox |
+| `-w`, `--worktree` | run in an isolated git worktree |
+| `--policy <files>` | load policy rule files for fine-grained tool approvals |
+
+Subcommands: `mcp`, `skills` (`skill`), `hooks` (`hook`), `extensions` (`extension`), `models`.
+
+Settings file: `~/.gemini/settings.json` (`"approvalMode": "yolo"` to permanently disable prompts).

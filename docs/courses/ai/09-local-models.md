@@ -131,6 +131,9 @@ On the VM, where the `ollama` command is in place.
 
 ## How to solve
 
+1. `ollama ps` lists currently loaded models. In `/show info`, note the model's
+   size and capabilities. Ask a question with an answer you can check, then see
+   whether the answer stays correct with thinking turned off.
 2. On our VM (6 virtual CPUs, no GPU): `qwen3.5:2b` wrote 13 tokens per second. A reasonable GPU is ten to fifty times faster (module 10).
 3. ```
    curl -s http://localhost:11434/api/chat -d '{
@@ -141,7 +144,8 @@ On the VM, where the `ollama` command is in place.
    }' | jq -r .message.content
    ```
 
-   The *form* is guaranteed. The content isn't.
+   Check the HTTP status, then parse and validate the returned content before
+   using it. A valid shape does not make `birch`, `sda` or `91` correct.
 4. ```
    for ctx in 1024 8192; do
      { echo "The secret word is HERRING."; seq 1 500; echo "What is the secret word?"; } |

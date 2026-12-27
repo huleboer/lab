@@ -42,8 +42,10 @@ it yet. Three things people use it for, from Google's own videos (we have built 
   ([video](https://www.youtube.com/watch?v=TmPGepej5Cw)).
 - **A whole working day in Gemini**, as a competition, which also shows what *doesn't* work ([video](https://www.youtube.com/watch?v=_1PG1s-ZGVM)).
 
-**What it needs**: Workspace Business Starter (€6.80 per user per month) has Gemini in Gmail, but not in Docs, Sheets, Drive or Meet; Standard (€13.60) has them. Prices from
-<https://workspace.google.com/pricing>, billed monthly. Privately: a Google AI plan (module 2). A personal account may also get features through *Workspace Experiments*.
+**What it needs**: Workspace Business Starter includes Gemini in Gmail. Standard
+adds Gemini in Docs, Meet and more. Compare the apps and limits on
+[Workspace pricing](https://workspace.google.com/pricing.html) (checked 2026-12-27).
+Personal accounts have separate plans (module 2).
 
 **Switches**: Gmail > Settings > *Smart features*. There are two: one for Gmail, Chat and Meet, and one for Workspace as a whole. If they are off,
 Gemini doesn't see your data. If something is missing, look here first, then ask the administrator.
@@ -62,8 +64,9 @@ reply for next Friday". Use `/` to point at a person or a file.
 | **Microsoft 365 Copilot** (add-on licence) | the same across *everything* you have access to: mail, chats, files, meetings; the full version in Word, Excel, PowerPoint |
 | **Cowork, Autopilot, Code** | the add-on licence **and** usage-based billing |
 
-We couldn't open Microsoft's price page automatically, so check the price yourself: <https://www.microsoft.com/microsoft-365-copilot/pricing>.
-Overview of the variants: <https://learn.microsoft.com/en-us/copilot/plan/copilot-overview>.
+See [Microsoft's business pricing](https://www.microsoft.com/en-us/copilot/pricing/business)
+for bundles and metered features (checked 2026-12-27); confirm eligibility and
+rollout in your tenant. Overview: <https://learn.microsoft.com/en-us/copilot/plan/copilot-overview>.
 
 **Teams**: summary of a meeting you came late to, decisions and tasks afterwards (needs a transcript). **Word**: draft from other files. **Excel**: formulas,
 analysis, charts. **PowerPoint**: a presentation from a document.

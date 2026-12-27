@@ -91,7 +91,9 @@ Ollama can fetch straight from there: `ollama run hf.co/unsloth/Qwen3.5-2B-GGUF:
 
 ### Train, fine-tune, or neither?
 
-People say "train it on our documents" and mean RAG. In order, and stop when it is good enough:
+People say "train it on our documents" and often mean RAG. First try the no-VM
+[source-checking exercise in module 3b](03b-grounded-work.md). Then, in order, stop
+when it is good enough:
 
 1. a better **prompt**, with examples;
 2. **give it the text**: attach, search, RAG; a skill;

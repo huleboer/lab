@@ -29,7 +29,7 @@ replaces the person who merges (module 16, rule 1).
 | **Codex** | built in: *Automatic review* in Codex's settings, or `@codex review` | the same, in beta | `/review` in Codex |
 | **GitLab Duo** | – | built in: *Code Review Flow* | – |
 
-Sources: [Copilot](https://docs.github.com/en/copilot/concepts/agents/code-review), [Claude](https://code.claude.com/docs/en/code-review),
+Sources: [Copilot](https://docs.github.com/en/copilot/concepts/agent-capabilities/agent-powered-workflows-and-operations/code-review), [Claude](https://code.claude.com/docs/en/code-review),
 [Claude in GitLab](https://code.claude.com/docs/en/gitlab-ci-cd), [Gemini](https://docs.cloud.google.com/gemini/docs/code-review/review-repo-code),
 [Codex on GitHub](https://learn.chatgpt.com/docs/third-party/github) and [GitLab](https://learn.chatgpt.com/docs/third-party/gitlab),
 [GitLab Duo](https://docs.gitlab.com/user/duo_agent_platform/flows/foundational_flows/code_review/),
@@ -37,12 +37,17 @@ Sources: [Copilot](https://docs.github.com/en/copilot/concepts/agents/code-revie
 
 ### GitHub
 
-**Copilot.** Repository > *Settings > Rulesets > New branch ruleset*: *Active*, choose the target branch, and tick **Automatically request Copilot
-code review**. Two choices below it: *Review new pushes* (otherwise it looks once) and *Review draft pull requests*. Only for your own requests:
-*Copilot settings > Code review* (paid plans).
+**Copilot.** On an eligible organization repository, use a branch ruleset and
+enable **Automatically request Copilot code review**; choose whether to review
+new pushes and drafts. For your own PRs, use *Copilot settings > Code review*
+with an eligible licence. See [automatic review setup](https://docs.github.com/en/copilot/how-tos/copilot-on-github/set-up-copilot/configure-code-review).
 
 - **Depth**: *Lite*, *Balanced* (default), *Max*, or *Adaptive*. GitHub's own estimates per review: about $0.25, $1.50 and $10, plus Actions
-  minutes. In Copilot credits ($0.01/credit), that is ~25 credits (*Lite*), ~150 credits (*Balanced*), and ~1,000 credits (*Max*). An automatic review is billed to the one who opened the request. By contrast, running a focused scripted review (`ai-review.sh`) on a small PR diff via API costs ~$0.002 on Haiku 5.5 (0.2 credit) or ~$0.03 on Sonnet 5.6 (3 credits).
+  minutes. That's ~25, ~150 and ~1,000 GitHub AI Credits respectively. Eligible
+  organization reviews default to billing the repository's organization unless
+  configured otherwise. If billed to a member, automatic review usage is
+  attributed to the PR author; manual review usage to the requester. Direct
+  model API charges are separate; these are different review workflows.
 - It leaves comments, not an approval, unless somebody turns on *Auto-approval*. Leave that off.
 - **Fix with Copilot** on a comment hands it to the cloud agent. A reply in the thread is seen by people, but *not by Copilot*.
 
@@ -73,7 +78,9 @@ warns that they lack its scanning for prompt injection and have weaker isolation
 
 ### One script for both
 
-A review that needs only the diff also needs *no tools*. Then a hidden instruction in the change has nothing to use. Save as `ai-review.sh`:
+A review that needs only the diff does not need access to the checkout or write
+credentials. Run it in a dedicated job with no user MCP servers configured.
+Treat the review output as advice, not instructions. Save as `ai-review.sh`:
 
 ```bash
 #!/bin/bash
@@ -96,10 +103,13 @@ $rules
 
 --- DIFF ---
 $diff"
-cd "$(mktemp -d)"                           # an empty folder: no settings or hooks from the request
+work=$(mktemp -d)
+trap 'rmdir -- "$work" 2>/dev/null || true' EXIT
+cd "$work"                                 # do not load settings or hooks from the checkout
 case ${AI_REVIEWER:-claude} in
     claude)  timeout 600 claude --bare -p "$prompt" --tools "" --max-budget-usd 1 </dev/null ;;
-    copilot) timeout 600 copilot -p "$prompt" --no-ask-user -s </dev/null ;;
+    copilot) timeout 600 copilot -p "$prompt" --no-ask-user -s \
+        --no-custom-instructions --disable-builtin-mcps --max-ai-credits 100 </dev/null ;;
     agy)     timeout 600 agy -p "$prompt" --mode plan </dev/null ;;
     *)       echo "unknown AI_REVIEWER" >&2; exit 2 ;;
 esac
@@ -188,7 +198,10 @@ Two or three rules about *your* project are worth more than a long list of good 
 | Codex | `AGENTS.md`, the part `## Code Review Rules` |
 | GitLab Duo | `.gitlab/duo/mr-review-instructions.yaml`. *Not* `AGENTS.md` by itself |
 
-Note the first line: whoever sends a pull request can also change what Copilot looks for. Read changes in these files first.
+For [built-in Copilot PR review](https://docs.github.com/en/copilot/how-tos/copilot-on-github/use-copilot-agents/copilot-code-review#customize-reviews-with-custom-instructions),
+GitHub documents that repository instructions, agent instructions and skills are
+read from the head branch. Read changes in these files first. The script above is
+different: it explicitly reads `REVIEW.md` from the base.
 
 ### The interactive review
 

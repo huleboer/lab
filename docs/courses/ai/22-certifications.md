@@ -12,7 +12,7 @@ practice. Do the capstone first; it is what you can show.
 
 | Certification | What it covers | Format | Price | Fits you if |
 |---|---|---|---|---|
-| [GitHub Copilot (GH-300)](https://learn.microsoft.com/en-us/credentials/certifications/github-copilot/) | Copilot in the editor and on GitHub | 100 min, pass 700 | about $99* | you want the easiest start after modules 4–6 |
+| [GitHub Copilot (GH-300)](https://learn.microsoft.com/en-us/credentials/certifications/github-copilot/) | features, responsible use, privacy and prompting | 100 min | check price by region | you use GitHub Copilot routinely |
 | [GitHub Agentic AI Developer (GH-600)](https://learn.microsoft.com/en-us/credentials/certifications/agentic-ai-developer/) | architecture, tools, memory and state, evaluation, several agents, guardrails | 120 min, pass 700 | $99–165* | you want **the closest to this course** |
 | [Model Context Protocol Associate (MCPA)](https://training.linuxfoundation.org/certification/model-context-protocol-associate-mcpa/), Linux Foundation | MCP: how tools are connected to agents, and safely (module 6) | 90 min, multiple choice, one retake, valid 2 years | $250 | you want something not tied to one vendor |
 | [Microsoft AI Business Professional (AB-730)](https://learn.microsoft.com/en-us/credentials/certifications/ai-business-professional/) | Copilot Chat, Cowork, Outlook, Word, Teams, Excel (module 18). No code | 45 min | ? | you use Microsoft 365 at work. The English exam changes on 11 January 2027 |
@@ -91,5 +91,18 @@ hardly touches. None of them is about Gemini in daily use, Canvas or Antigravity
    **NCP-AAI** or **Agentic Architect** if you build agents.
 5. In service management: **ITIL Foundation (Version 5)**, then AI Governance.
 
-Skip the beginner ones if you have done the course: they ask for less than you know. Microsoft's role-based
-certifications last a year, with a free renewal online.
+Choose by the current exam objectives, not just the title. Check duration, price,
+expiry and renewal on the exam page before you book.
+
+## Exercises
+
+1. **Choose an exam or defer it.** Open the current objectives for one certificate
+   above. Map three objectives to things you have actually done. Write down one
+   gap to practise and decide whether the exam is worth paying for.
+
+## How to solve
+
+1. For GH-300 (Microsoft Learn, checked 2026-12-27), map responsible use to module
+   8, Copilot features to modules 4–6 and prompt engineering to modules 1 and 14.
+   If you mostly practise in a terminal, do the editor lab in module 5 before
+   booking. If you need a work sample rather than a credential, do the capstone.

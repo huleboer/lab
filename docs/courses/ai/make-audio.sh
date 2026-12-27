@@ -7,19 +7,19 @@ set -euo pipefail
 
 VOICE=${AI_VOICE:-"en-US-GuyNeural"}
 OUT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/audio"
-mkdir -p "$OUT_DIR"
-
 if ! command -v edge-tts >/dev/null 2>&1; then
-    echo "edge-tts is required. Install with: pip install edge-tts (or pipx install edge-tts)" >&2
+    echo "edge-tts is required. Install with: uv tool install edge-tts" >&2
     exit 1
 fi
+mkdir -p "$OUT_DIR"
 
 clean_markdown() {
     # Strip code blocks, image links, raw URLs, and markdown formatting so speech sounds natural
-    python3 -B - <<'EOF'
+    python3 -B - "$1" <<'EOF'
 import sys, re
+from pathlib import Path
 
-text = sys.stdin.read()
+text = Path(sys.argv[1]).read_text(encoding="utf-8")
 # Replace code blocks with brief note
 text = re.sub(r'```[a-zA-Z0-9_-]*\n.*?```', '\n(Code block omitted)\n', text, flags=re.DOTALL)
 # Strip inline code ticks
@@ -44,17 +44,22 @@ sys.stdout.write(text.strip())
 EOF
 }
 
-convert_file() {
+convert_file() (
     local src=$1
     [[ -f $src ]] || { echo "File not found: $src" >&2; return 1; }
     local base
     base=$(basename "$src" .md)
     local out="$OUT_DIR/${base}.mp3"
+    local partial
+    partial=$(mktemp "$OUT_DIR/.${base}.XXXXXX")
+    trap 'rm -f -- "$partial"' EXIT
 
     echo "Converting $src -> $out (voice: $VOICE)..."
-    clean_markdown < "$src" | edge-tts --voice "$VOICE" --text - --write-media "$out"
+    clean_markdown "$src" | edge-tts --voice "$VOICE" --file /dev/stdin --write-media "$partial"
+    [[ -s $partial ]] || { echo "No audio produced for $src" >&2; return 1; }
+    mv -f -- "$partial" "$out"
     echo "Done: $out"
-}
+)
 
 if [[ $# -gt 0 ]]; then
     for target in "$@"; do

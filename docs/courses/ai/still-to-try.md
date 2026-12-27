@@ -7,6 +7,10 @@ vendors' own pages, read on 2026-12-26. So menus, names and limits may differ fr
 
 Tick them off as you go. When something is different, correct the module: that is what the list is for.
 
+The [Copilot curriculum review](README.md) checked documentation and local CLI
+help, not the hosted features on this list. Module 3b has a self-contained source
+packet and answer key; no hosted account is needed to check the answers by hand.
+
 ## Needs a login
 
 **Browser** ([module 3](03-web-apps.md))

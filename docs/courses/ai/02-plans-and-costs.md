@@ -1,95 +1,131 @@
 # 2. Plans and costs
 
-> **Estimate:** Read: ~8 min | Exercises: ~50 min | Total: ~1 h
+> **Estimate:** Read: ~12 min | Exercises: ~50 min | Total: ~1 h
 
-Prices in US$ before tax, read on 2026-12-26 from the pages linked here. **Check them before
-you buy**: they change several times a year.
+Prices in US$ before tax (with local NOK notes where available), read on 2026-12-26 from the
+pages linked here. **Check them before you buy**: vendors change tiers and defaults several
+times a year.
 
 ## Three ways to pay
 
 - **Subscription**: a fixed price and a usage limit that refills (every few hours, weekly or
   monthly). Best for a person working interactively.
-- **Credits**: a subscription with a pot that each request draws from, by model and tokens.
+- **Credits**: a prepaid or included balance that metered actions draw from.
+  Check how the provider prices each action and whether the balance expires.
 - **API key**: pay per token, no monthly fee. For scripts, n8n, CrewAI, servers. An agent in a
   loop on an API key can spend a lot in one night: *set a cap first*.
 
 A subscription and API access are normally separate products: Claude Pro doesn't pay for the
 API calls of your n8n workflow.
 
+## The three subscription worlds: Personal, Workplace SaaS, and Cloud Billing
+
+The single biggest source of confusion is that vendors reuse the same brand name (such as
+"Gemini" or "Copilot") across three completely separate product silos. Each silo has its own
+billing mechanism, identity system, privacy guarantees, and intended audience:
+
+| Dimension | 1. Personal / Prosumer | 2. Workplace SaaS (Office) | 3. Cloud & Developer Billing |
+|---|---|---|---|
+| **Examples** | Google AI Pro, ChatGPT Plus, Claude Pro, Copilot Pro | Gemini for Workspace, Microsoft 365 Copilot | Google Cloud Vertex AI, Azure AI Foundry, AWS Bedrock, OpenAI/Anthropic API |
+| **How you pay** | Monthly credit card per personal account | Per user/seat on corporate domain invoice | Consumption / pay-per-token on cloud bill (invoiced) |
+| **Identity & Login** | Personal Google/Apple/email ID | Corporate Identity / Google Workspace / Entra ID | Cloud IAM (Service accounts, roles, API keys, VPCs) |
+| **Included products** | Web chat, mobile apps, personal CLI quota (e.g. Claude Code, Codex, Antigravity) | Integrated in Gmail/Docs/Meet or Outlook/Word/Teams/SharePoint | Raw APIs, batch jobs, custom models, backend apps |
+| **Training on data** | Check the product, tier and account setting | Check the agreement, enabled features and retention | Check the API endpoint, contract and logging settings |
+| **Usage model** | Time-window quotas or monthly credits, sometimes with overage | Seat charges, usage limits and sometimes metered agents | Usage, often tokens or time; verify how spending is stopped |
+| **Best suited for** | Individuals, learning, solo freelancers | Office knowledge workers, meetings, corporate docs | Backend apps, n8n/CrewAI automations, CI/CD, enterprise custom agents |
+
+Mixing these up leads to either compliance violations (putting corporate IP into personal plans)
+or wasted budgets (buying $30/mo office seats for developers who need IDE/CLI tools).
+
+## Google (Gemini, Antigravity, Workspace, Vertex AI)
+
+Google has three completely distinct commercial silos that do not cross over:
+
+1. **Personal: Google AI Pro & Ultra** (<https://gemini.google/subscriptions/> and <https://antigravity.google/pricing/>)
+   - **Cost:** AI Pro is $19.99/mo (in Norway: ~259 NOK/mo). AI Ultra starts from $99.99/mo.
+   - **What it includes:** Gemini Advanced web app, 2 TB Google Drive storage, and an **Antigravity** quota (IDE and CLI agent `agy`) that refills every 5 hours within a weekly envelope.
+   - **What it does NOT include:** Cannot be attached to a corporate Google Workspace account. Does not include Google Cloud API tokens.
+   - *Note on Gemini CLI:* The older `gemini` CLI stopped serving personal accounts on 18 June 2026. Personal users use Antigravity CLI (`agy`): <https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli/>.
+
+2. **Workplace SaaS: Gemini for Google Workspace** ([Workspace pricing](https://workspace.google.com/pricing.html), checked 2026-12-27)
+   - **Cost:** Workspace editions include Gemini features; compare the included apps and limits rather than adding a flat Gemini seat charge. Starter includes Gmail features; Standard adds Gemini in Docs, Meet and more.
+   - **What it includes:** Deep integration into Gmail, Google Docs, Sheets, Slides, Drive, and Google Meet (real-time notes and summaries).
+   - **Privacy:** Google's [Workspace privacy hub](https://knowledge.workspace.google.com/admin/gemini/generative-ai-in-google-workspace-privacy-hub) explains how Workspace data is handled; verify enabled services and policies in your tenant.
+   - **Developer usage:** Workspace lists Antigravity access with [separate usage options](https://antigravity.google/docs/workspace). The Workspace seat does not pay for a Vertex AI workload.
+
+3. **Cloud & Developer: Google Cloud Billing (Vertex AI & AI Studio)** (<https://cloud.google.com/vertex-ai/pricing>)
+   - **Cost:** Pure consumption (pay-per-token / per-image), billed monthly to a Google Cloud Billing Account.
+   - **What it includes:** Direct API access to Gemini 2.5 Flash / Pro, Imagen, Claude (via Model Garden), and embeddings. Authenticated via IAM Service Accounts or API keys, secured behind VPC Service Controls.
+   - **When to use:** Automated scripts, CI/CD pipelines, n8n, CrewAI, backend applications, or running `gemini` CLI on enterprise service accounts.
+
+## Microsoft and GitHub (The Licensing Maze: M365 vs. GitHub vs. Copilot)
+
+Microsoft 365, GitHub and Azure have different entitlements, even when bought through the
+same account team. Examples from the linked vendor pages, checked 2026-12-27:
+
+| Ecosystem | Base Platform Licence | AI Add-on Licence | Where the AI works | Who it is for |
+|---|---|---|---|---|
+| **Office & Productivity (M365)** | M365 Business or Enterprise | [Microsoft 365 Copilot](https://www.microsoft.com/en-us/copilot/pricing/business), standalone or bundled depending on plan | Word, Excel, Teams, Outlook, PowerPoint, SharePoint | Knowledge workers, HR, finance, sales |
+| **Code & DevOps (GitHub)** | [GitHub Free / Team / Enterprise Cloud](https://github.com/pricing) | Business or Enterprise seats, or metered Copilot access for eligible enterprises | VS Code, Visual Studio, JetBrains, GitHub.com, terminal CLI (`copilot`) | Software engineers, DevOps, technical leads |
+| **Cloud & API (Azure)** | Azure Subscription (pay-as-you-go or commit) | **Azure AI Foundry / Azure OpenAI** (pay per token) | REST API, Python/Node SDKs, private VNet endpoints | Backend services, automated pipelines (n8n), custom RAG |
+
+### The GitHub platform vs. Copilot add-ons
+
+GitHub Free, Team ($4/user/mo) and Enterprise Cloud ($21/user/mo) are platform plans.
+Compare [Copilot plans](https://docs.github.com/en/copilot/get-started/plans) separately:
+
+- **Individual:** Free includes 2,000 completions/mo and limited chat and CLI. Pro
+  ($10), Pro+ ($39) and Max ($100) include 1,500, 7,000 and 20,000 monthly AI credits,
+  respectively, including variable flex allotments. Check [billing and model access](https://docs.github.com/en/copilot/concepts/billing/usage-based-billing-for-individuals)
+  rather than relying on an old model list.
+- **Organization seats:** Business ($19/user/mo) and Enterprise ($39/user/mo)
+  include pooled credits. Copilot Enterprise seats require GitHub Enterprise Cloud;
+  at public list prices those two seat fees total $60/user/mo before overage.
+- **Copilot access:** Eligible GitHub Enterprise Cloud customers can instead use
+  [metered Copilot access](https://docs.github.com/en/copilot/get-started/whats-changing-with-github-enterprise-and-copilot).
+  No extra Copilot seat fee for licensed Enterprise Cloud users; $10/user/mo
+  Standalone for others in the enterprise. Neither includes usage credits. Seats
+  still need to be assigned; confirm eligibility and budget before switching.
+
+Microsoft 365 Copilot does not license GitHub Copilot in VS Code. Azure API spend
+does not buy an editor seat either, and a GitHub Copilot seat is not a general-purpose
+model API licence. Decide what the team actually needs: editor access, office features,
+or an approved account for programmatic workloads.
+
 ## Claude (Anthropic)
 
-<https://claude.com/pricing>
+<https://claude.com/pricing> (personal plans checked 2026-12-27)
 
-| Plan | Per month | For the course |
-|---|---|---|
-| Free | $0 | web and apps only |
-| **Pro** | $20 ($17 paid yearly) | **includes Claude Code**; enough to learn on |
-| Max | from $100 | 5x Pro; daily heavy use |
-| Ultra | $200 | the largest individual plan |
-| Team | $25 per seat ($20 yearly), premium $125 ($100) | shared admin, from 2 people |
-| Enterprise | $20 per seat plus usage at API prices | from 20 seats |
+1. **Personal:**
+   - **Free ($0):** Web, desktop and mobile chat; no Claude Code in the plan.
+   - **Pro ($20/mo, $17 yearly):** Includes **Claude Code** CLI; 5-hour and weekly refill quotas.
+   - **Max ($100/mo) / Ultra ($200/mo):** Higher limits and separately listed
+     Claude Platform API credits. Check how to claim them and where they apply.
 
-Limits count per five hours and per week, shared by web and Claude Code. `/usage` shows them.
+2. **Workplace & Team:**
+   - **Team ($25 per seat/mo, $20 yearly):** Minimum 2 seats. Shared administrative console, central billing, higher limits than Pro. Zero training on customer data.
+   - **Enterprise ($20 per seat/mo base plus usage at API prices):** Minimum 20 seats. Includes SSO (SAML), SCIM directory sync, audit logs, and compliance integrations.
 
-API, per million tokens in / out: Haiku 5.5 $0.10 / $0.50 (prompts up to 100K tokens; more
-above), Sonnet 5.6 $2 / $10, Opus 5.6 $4 / $20, Fable 5.2 $8 / $40. Batch is half price,
-cached input much cheaper.
+3. **Cloud & API:**
+   - **Direct Anthropic API:** Pay per million tokens (Haiku 5.5 $0.10/$0.50, Sonnet 5.6 $2/$10, Opus 5.6 $4/$20).
+   - **Hyperscaler Hosting:** Anthropic models are also available directly on **AWS Bedrock** and **Google Cloud Vertex AI**, allowing enterprises to draw from existing AWS or Google Cloud commitments and maintain enterprise IAM security.
 
 ## ChatGPT and Codex (OpenAI)
 
-<https://chatgpt.com/pricing/> and <https://learn.chatgpt.com/docs/pricing>
+<https://chatgpt.com/pricing/> and <https://learn.chatgpt.com/docs/pricing> (Codex access checked 2026-12-27)
 
-| Plan | Per month | For the course |
-|---|---|---|
-| Free | $0 | ChatGPT; limited Codex in the desktop app |
-| Go | $8 | more of the same |
-| **Plus** | $20 | **includes Codex** in app, CLI, editor and cloud; about like Claude Pro |
-| Pro | $100, $200 or $500 | much more of it |
-| Business | $25 per seat ($20 yearly), from 2 users | shared admin |
-| Enterprise | by agreement | |
+1. **Personal:**
+   - **Free ($0) / Go ($8/mo):** Limited Codex in the desktop app, subject to rollout.
+   - **Plus ($20/mo) / Pro ($100, $200 or $500/mo):** Include Codex CLI and IDE
+     access. Check the usage dashboard for allowances and reset times.
 
-Codex has no price of its own: it draws on the ChatGPT plan's allowance (per five hours on
-Plus, and weekly), and you can buy credits when it runs out. Or give Codex an API key and pay
-per token. The page shows local prices when you are logged in.
+2. **Workplace & Team:**
+   - **Business / Team ($25 per seat/mo, $20 yearly):** Minimum 2 seats. Shared workspace, admin controls, no model training on company data.
+   - **Enterprise (by agreement):** Unlimited high-speed frontier model access, enterprise SSO, domain verification, and analytics.
 
-## GitHub Copilot
-
-<https://docs.github.com/en/copilot/get-started/plans>
-
-| Plan | Per month | AI credits per month |
-|---|---|---|
-| **Free** | $0 | a small amount, automatic model choice only; 2,000 completions |
-| **Pro** | $10 | 1,500 |
-| Pro+ | $39 | 7,000 |
-| Max | $100 | 20,000 |
-| Business / Enterprise | $19 / $39 per user | pooled by the organisation |
-
-One credit is $0.01. Chat, agents, CLI and code review draw credits by model and tokens;
-code completion is not charged on the paid plans. Credits reset on the 1st and don't carry
-over. The automatic model choice gives a 10% discount. Students get a free plan.
-
-**Two different Copilots.** *GitHub Copilot* is for code. *Microsoft 365 Copilot* is in Word,
-Excel, Outlook and Teams, is licensed per user on top of Microsoft 365, and doesn't include
-GitHub Copilot, or the other way round: <https://www.microsoft.com/microsoft-365-copilot/pricing>.
-
-## Google (Gemini, Antigravity)
-
-<https://gemini.google/subscriptions/> and <https://antigravity.google/pricing/>
-
-| Plan | Per month | What you get |
-|---|---|---|
-| **Free** | $0 | Gemini app with Canvas; Antigravity with a weekly quota |
-| AI Pro | $19.99 | higher limits; Antigravity quota refills every 5 hours, within a weekly limit |
-| AI Ultra | from $99.99 | much higher limits, two sizes |
-
-Google shows local prices (in Norway: Pro 259 NOK, from a search result, not checked on the
-order page). Standard Google Workspace subscriptions don't include Antigravity. Antigravity
-can also run on your own Gemini API key.
-
-**Gemini CLI**, which many guides still show, stopped serving free, Pro and Ultra personal
-accounts on 18 June 2026. It still works with a paid API key or an enterprise licence.
-Personal users move to Antigravity CLI (`agy`):
-<https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli/>
+3. **Cloud & API:**
+   - **OpenAI Platform API:** Pay-per-token with organization spend caps.
+   - **Azure OpenAI Service:** Enterprise-governed endpoints within Microsoft Azure.
 
 ## The rest
 
@@ -99,44 +135,41 @@ Personal users move to Antigravity CLI (`agy`):
 | n8n | Community Edition free when you host it yourself; cloud from €20: <https://n8n.io/pricing/> |
 | CrewAI | the framework is open source; you pay for the model it calls |
 | VS Code | free; the AI in it comes from Copilot or another account |
-| GitLab Duo | GitLab Credits, see module 16 |
+| GitLab Duo | GitLab Credits ($19 / $39 seat or consumption), see module 16 |
 
-## What should I choose?
+## What should I choose? (Decision framework)
 
-- **Learning**: Copilot Free + Antigravity free + local models. Add one month of Claude Pro.
-- **One tool for work in terminal and editor**: Claude Pro, ChatGPT Plus *or* Copilot Pro. Go up when you
-  hit the limit often, not before.
-- **Your company pays**: a business plan (Team, Business, Enterprise). The reason is not the
-  limits but the terms: no training on your data, central login, logs, policy.
-- **Automation**: an API key per purpose, each with its own cap.
+### 1. By role and use case
 
-**Is my data used for training?** Look for yourself; it is a setting on personal plans, and
-off by contract on business plans. Claude: Settings > Privacy. ChatGPT:
-Settings > Data controls. GitHub: Copilot settings.
-Gemini: Gemini Apps Activity. Free tiers are the ones to read twice.
+| You are... | What you should buy | Why |
+|---|---|---|
+| **A student or learner** | Start with the assistant you already have, Copilot Free or Ollama. | Do the core exercises first; API and workplace exercises can require separate access. |
+| **A solo developer / freelancer** | Trial one CLI or editor plan before buying a second. | Check included usage and overage against your own workload. |
+| **An office knowledge worker** | An approved Workspace or Microsoft 365 plan with the features you need. | Works with the appropriate permissions inside the office apps. |
+| **A software team in a company** | Compare GitHub Copilot Business, Claude Team and your existing agreements. | Verify training, retention, access, audit and legal terms for the selected features. |
+| **Building backend apps / automations** | An approved API or an explicitly supported automation integration. | Give each workload its own credentials and enforce request, rate and spend limits. |
+
+### 2. The four golden rules
+
+1. **Use an approved account for work data.** A training opt-out is not a retention
+   policy or a substitute for your company's agreement and permission to share the data.
+2. **Buy for the job and environment.** An office add-on does not license an IDE agent.
+3. **Use supported automation access.** Check the vendor's terms and workload identity.
+   Keep credentials scoped to the workflow, not borrowed from someone's browser session.
+4. **Measure before choosing a billing model.** A subscription can be cheaper or more
+   expensive than API usage. Check quotas and overage; an alert is not a stop.
 
 ## What everyday AI tasks actually cost (USD and Credits)
 
-When working with APIs or plans that draw from credit pots (GitHub Copilot, Cursor, GitLab, or prepaid API accounts where 1 credit = $0.01), it is easy to lose track of what an action actually costs. Here is what typical actions cost across model tiers:
+Use the vendor's input, output and cache rates on the *total* reported tokens across all
+turns. At illustrative rates of $2 per million input and $10 per million output tokens,
+50,000 input and 2,000 output tokens cost `$0.10 + $0.02 = $0.12`, before additional
+tool or hosting charges. Measure a few representative tasks, then multiply by their
+expected frequency. See [module 12d](12d-evaluation.md) for a measured comparison.
 
-| Task | Small / Fast Model (Haiku 5.5, Luna, Flash) | Mid-tier Workhorse (Sonnet 5.6, Sol, Pro) | Frontier / Heavy Reasoning (Opus 5.6, o3, R1) | In Credits ($0.01/credit) |
-|---|---|---|---|---|
-| **A single short question** (500 tokens in, 200 out) | $0.00015 | $0.003 | $0.006 | ~0.02 to 0.6 credits |
-| **Complex code generation** (4,000 tokens in, 1,200 out) | $0.001 | $0.020 | $0.040 | ~0.1 to 4 credits |
-| **CLI agent task** (reading 6 files, 3 turns, running tests; 50k tokens in, 2k out) | $0.006 | $0.120 | $0.240 | ~1 to 24 credits |
-| **Large refactoring session** (25 turns, cached context; 1.2M tokens in, 15k out) | $0.025 | $0.350 | $0.700 | ~3 to 70 credits |
-| **Automated PR review** (diff + repo guidelines, 8k tokens in, 800 out) | $0.001 | $0.024 | $0.048 | ~0.1 to 5 credits |
-| **Visual Desktop Agent (Computer Use)** (15 screenshot steps, ~25k tokens in, 2k out) | *not supported* | $0.075 | $0.150 | ~8 to 15 credits |
-| **Audiobook MP3 conversion** (1 module, ~12k chars) | $0.00 (`edge-tts` / `Kokoro`) | $0.19 (Azure/Google Cloud TTS) | $3.60 (ElevenLabs) | **0 credits** (free) or ~19 credits |
-| **Audiobook MP3 conversion** (full course, 29 modules, ~360k chars) | $0.00 (`edge-tts` / `Kokoro`) | $5.75 (Azure/Google Cloud TTS) | $108.00 (ElevenLabs) | **0 credits** (free) or ~575 credits |
-| **AI Song generation** (Suno / Udio, 1 complete track) | $0.00 (free daily tier) | $0.04 (paid plan credit) | – | ~4 to 10 music credits |
-| **AI Image generation** (1 image: Flux / DALL-E 3) | $0.00 (local Flux / ComfyUI) | $0.003 (Flux Schnell on fal.ai) | $0.040–$0.080 (DALL-E 3 HD) | 0 to 8 credits |
-| **AI Video generation** (5-second HD clip: Runway / Kling) | $0.00 (local Wan 2.1) | $0.25–$0.50 (cloud video credits) | – | ~25 to 50 video credits |
-
-**The rule of thumb:**
-- Fast models and local tools are effectively free for individuals.
-- An interactive workday of agentic coding on a mid-tier model costs between **$1.50 and $4.00 (150–400 credits)** on API pricing. This is why subscriptions ($20/mo) are a bargain for heavy daily interactive use.
-- Cloud video and premium voice cloning scale by the minute or character and are drastically more expensive than text models.
+One GitHub AI credit is US$0.01 of **GitHub** usage. That does not convert an Anthropic
+API bill into GitHub charges or make credits comparable to other vendors' credits.
+For audio and video, price the provider's actual unit, such as characters or minutes.
 
 ## Keeping it cheap
 
@@ -145,19 +178,27 @@ When working with APIs or plans that draw from credit pots (GitHub Copilot, Curs
 3. **Fewer tools.** Every MCP server and every long instruction file rides along each turn.
 4. **Point at the file** instead of letting the agent read the whole repository.
 5. **Don't run five agents** where one will do (module 7).
-6. **Set a cap**: the API console's spend limit; for scripted runs `claude -p --max-budget-usd 2`
-   and `--max-turns`, `copilot -p … --max-ai-credits N`.
+6. **Set limits at more than one layer.** Check whether the provider budget stops
+   requests or only notifies you. Bound turns and retries. For scripted runs, see
+   `claude -p --max-budget-usd 2` and `--max-turns`, and
+   `copilot -p … --max-ai-credits N`; a completed call can already have incurred cost.
 
 ## Exercises
 
 1. Find the training setting in each account you have, and decide.
 2. Find where each account shows what you have used. In the tools: `/usage` in `claude`,
    `codex`, `copilot` and `agy`.
-3. An agent session has 60,000 tokens of context on average, 40 turns, and writes 1,000
-   tokens per turn. What does it cost on Sonnet 5.6 by API, without caching? Assume cached
-   input costs a tenth, and 90% of the input is cached: now what?
-4. Your team of six wants AI in VS Code and must not have its code used for training. What do
-   you buy, and what does it cost per year?
+3. An agent session has 60,000 input tokens per turn, 40 turns and 1,000 output
+   tokens per turn. At $2/M input and $10/M output, what does it cost without caching?
+   Assume cache hits cost a tenth of normal input, 90% of input hits, and ignore cache writes.
+4. Your team of six wants AI in VS Code and must not have its code used for training.
+   Management says: "We already pay for Microsoft 365 E5 with Microsoft 365 Copilot for all
+   employees, just use that." How do you answer, what do you actually need to buy, and what
+   does it cost per year?
+5. Your company has 40 office workers using Google Workspace, 10 developers writing code in
+   VS Code, and wants to run nightly automated customer triage in n8n. Which subscriptions
+   and accounts should you set up, what does each cover, and why can't Google AI Pro or
+   Gemini for Workspace cover the developers and n8n?
 
 ## How to solve
 
@@ -167,5 +208,17 @@ When working with APIs or plans that draw from credit pots (GitHub Copilot, Curs
 3. In: 60,000 × 40 = 2.4 M tokens × $2 = $4.80. Out: 40,000 × $10/M = $0.40. Total **$5.20**.
    With caching: 0.24 M × $2 + 2.16 M × $0.20 = $0.48 + $0.43 = $0.91, plus $0.40: about
    **$1.31**. This is why a stable context matters, and why input dominates.
-4. For example Copilot Business: 6 × $19 × 12 = $1,368 plus use beyond the included credits.
-   Claude Team standard: 6 × $20 × 12 = $1,440 paid yearly. Choose after a trial, not from the table.
+4. Microsoft 365 Copilot is not the entitlement for the GitHub Copilot extension. Six
+   **GitHub Copilot Business** seats are 6 × $19/mo × 12 = **$1,368/year** before
+   platform costs, tax or usage overage. Verify the organization policy and the
+   applicable data terms before sending company code.
+5. You need three distinct channels:
+   - **Office workers:** Check what the existing Workspace edition includes. Use
+     a plan such as Standard if the team needs Gemini in Gmail, Docs and Meet.
+   - **Developers:** 10 seats of **GitHub Copilot Business** ($19/user/mo = $190/mo) or Claude Team.
+     Verify VS Code access and contractual data terms.
+   - **n8n automation:** A **Google Cloud Billing Account** with Vertex AI enabled (or direct API key).
+     Use a budget alert plus a workflow-side quota that stops submissions.
+   - **Why separate them:** Personal Google AI Pro is not the company workspace.
+     Workspace's coding features and quotas must be checked separately, and the
+     Workspace licence does not cover n8n's model API calls.

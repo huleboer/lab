@@ -18,14 +18,40 @@ tickets. About four hours. In `~/ai-course/capstone` on the VM.
 | 6 | A skill for something you do again and again | 6 | `.agents/skills/<name>/SKILL.md` |
 | 7 | A hook that stops a mistake you fear | 6 | `.claude/settings.json` or similar |
 | 8 | Review by *another* model in a new session. Fix what is real | 7, 15 | `REVIEW.md` |
-| 9 | One part that uses a model itself, local or by API, with a limit | 9, 12 | |
-| 10 | Let it run on a schedule, with a message when it fails | 13 | |
+| 9 | Test one model step against a simple baseline, with a cost and quality limit | 3b, 12d | `EVAL.md` |
+| 10 | Run the workflow in dry-run mode, simulate a failure, then decide whether to schedule it | 16b | run log |
 | 11 | One page: what it does, which data, what can go wrong, how it is stopped | 17 | `README.md` |
 
-You are done when a colleague can use it from the README, and you can answer: *what does it cost per month, what happens
-when the model is wrong, and which part of the code do you not understand?*
+You are done when a colleague can reproduce your checks from the README and knows
+what to do when the model is wrong, unavailable or over budget.
 
 Then go through the [checklist](README.md#do-you-know-ai-now-a-checklist).
+
+## Exercises
+
+1. **Build a small workflow.** Use steps 1–8. Start with a manual or rule-based
+   baseline. Add one narrow job for the model, and commit a tested version that uses
+   no real customer data or production credentials.
+2. **Measure before shipping.** Write a small rubric with a quality floor and cost
+   limit. Compare the baseline and model on normal, ambiguous and missing-evidence
+   cases. Keep a few unseen until you have settled on the prompt. Record failures,
+   cost and latency in `EVAL.md`.
+3. **Practice the fallback.** Run a dry run, then force an unavailable model or an
+   invalid response. Verify there is no write or notification to a real recipient,
+   and that a human can see what failed and switch to the baseline.
+
+## How to solve
+
+1. For ticket triage, a baseline routes known alerts by a simple rule and sends the
+   rest to a person. The model proposes a queue and quotes supporting ticket text.
+   Save the specification, plan, tests and review; make the output a draft, not an action.
+2. For example, require no missed high-priority sample and no unsupported claim
+   in the held-out set. Report errors by type, not just a mean. If the model isn't
+   better enough to justify cost and complexity, keep the baseline. A tiny sample
+   supports a decision about the exercise, not a production guarantee.
+3. Stub the model with a timeout or malformed result; observe a handoff or the
+   baseline instead of a success. Record the prompt version, failure reason and
+   rollback in the README. Keep raw inputs out of logs unless approved.
 
 ## Other tools you will meet
 

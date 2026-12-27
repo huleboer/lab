@@ -21,7 +21,7 @@ and use each round for a week before the next.
 | ask something on the side | `/btw` | `/side` | `/ask` | `/btw` |
 | run a command yourself, so that it sees the result | `!command` | `!command` | `!command` | `!`, then the command |
 | write a long prompt in your editor | Ctrl+G | – | Ctrl+G | Ctrl+G |
-| change how much it may do | Shift+Tab | `/permissions` | Shift+Tab, `/permissions` | Shift+Tab |
+| change how much it may do | Shift+Tab | `/permissions` | `/permissions` (Shift+Tab changes agent mode) | Shift+Tab |
 | see all it did | Ctrl+O | – | – | Ctrl+O |
 | go back | Esc Esc, `/rewind` | Esc Esc | `/rewind` | `/rewind`, conversation only |
 

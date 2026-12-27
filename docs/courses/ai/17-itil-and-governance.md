@@ -69,13 +69,25 @@ they belong in the CMDB with owner, model, data and supplier.
 | **ISO/IEC 42001** | a management system for AI, can be certified; like 27001 for security |
 | **NIST AI RMF** | free, practical risk framework: govern, map, measure, manage |
 
-**EU AI Act, dates as of 2026-12-26** (after the "Digital Omnibus" changed them this summer): prohibitions since
-2 February 2025; rules for general models since 2 August 2025; most of the transparency duties since 2 August
-2026; **high-risk uses (Annex III: for example recruitment, credit) moved to 2 December 2027**, and AI in regulated
-products to 2 August 2028. Those who use AI at work must also take measures so that the staff know enough about
-it (Article 4, *AI literacy*). Timeline: <https://artificialintelligenceact.eu/implementation-timeline/>. Norway takes the
-act in through the EEA agreement; check the status with Nkom or Datatilsynet, as it wasn't confirmed here. This is
-an overview, not legal advice.
+**EU AI Act:** The [European Commission's timeline](https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai)
+(checked 2026-12-27) dates the initial prohibitions and AI literacy obligations
+to 2 February 2025, general-purpose model obligations to 2 August 2025, and
+general application to 2 August 2026, with exceptions. Following the AI Omnibus,
+the relevant Annex III high-risk rules apply from 2 December 2027 and Annex I
+high-risk systems in regulated products from 2 August 2028. For Norway, verify
+EEA incorporation and Norwegian implementation separately; EU dates alone
+don't establish Norwegian obligations.
+
+### Before using AI with people or publishing its work
+
+- **Privacy:** Minimize inputs and logs. Use synthetic data in exercises. Removing a
+  name alone does not anonymize a case if other fields can identify the person.
+- **Unequal failure:** Test realistic cases across languages, phrasing and accessibility
+  needs. Look at which users get worse answers or harder handoffs, not just the average.
+- **Rights and disclosure:** Check permission to upload source material and whether
+  code, images or text need attribution or licence review. Tell users when policy or
+  law requires AI disclosure. Name the human owner and give people a way to ask for
+  correction or a human response.
 
 ## Exercises
 
@@ -85,8 +97,9 @@ an overview, not legal advice.
    three measures. Then check every timestamp.
 3. **Change.** Give an agent a change plan (for example "upgrade the lab's Kubernetes to the next version"), and ask:
    "You are on the change advisory board. What is missing before you approve?"
-4. **Chatbot.** Users should be able to ask your service desk's AI. Write: what may it answer, what must it never do, when
-   does a person take over, how do you see that it answers correctly?
+4. **Chatbot.** Users should be able to ask your service desk's AI. Write what it may
+   answer, what it must never do and when a person takes over. Test the same
+   synthetic issue phrased briefly, in detail and in another supported language.
 5. **Register.** Make a table of the AI services in your team: name, owner, model/supplier, data, what it can do by
    itself, risk, how it is stopped.
 
@@ -97,6 +110,8 @@ an overview, not legal advice.
 2. The typical errors are made-up precision ("at 14:03") and a cause that is only the first error in the log.
 3. A good answer: rollback, backup of etcd, version skew, deprecated APIs, maintenance window, who is
    informed, how success is measured. If it only praises the plan: ask for the three weakest points.
-4. Never: promise compensation, ask for passwords, change access. A person takes over: on request, after two misses,
-   at anything about security or health. Measure: a sample read by people every week, not only thumbs up.
+4. Never: promise compensation, ask for passwords, change access. A person takes over
+   on request or when the issue falls outside the approved scope. The equivalent
+   cases should get the same priority, evidence and route to a person. Review samples
+   across languages and cases, not only thumbs up.
 5. If "how it is stopped" is empty anywhere, start there.

@@ -178,7 +178,7 @@ stdin/stdout, remote ones over HTTP with a login.
 
 ```
 claude mcp add --scope project host-facts -- python3 /path/to/server.py     # writes .mcp.json
-copilot mcp add host-facts -- python3 /path/to/server.py
+copilot mcp add host-facts -- python3 -B /path/to/server.py               # user config
 codex mcp add host-facts -- python3 /path/to/server.py
 ```
 

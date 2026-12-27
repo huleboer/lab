@@ -88,21 +88,21 @@ Linux lacks a unified built-in numbers grid in GNOME, but provides high-performa
 
 If you are studying for certifications (CKA, RHCSA, Vault, Linux) or reading long postmortems, listening is often easier and can be done while resting or walking.
 
-| Tool | Type | Cost & Credits | Strength |
+| Tool | Type | Billing | Strength |
 |---|---|---|---|
-| **Google NotebookLM** | Cloud app | **Free** (0 credits) | **Audio Overview**: turns your Markdown notes or PDFs into an engaging 2-person podcast |
-| **edge-tts** | CLI / Python | **Free** (0 credits) | Fast, high-quality neural voices from Microsoft Edge; perfect for scripting `.md` to `.mp3` |
-| **Kokoro** | Local model | **Free** (open weights, 0 credits) | 82M parameters, Apache 2.0; runs on CPU with studio quality, zero data leakage |
-| **Azure / Google Cloud TTS** | Cloud API | ~$0.016 / 1k chars (~19 credits / module) | Standard enterprise neural voices for automated pipelines; ~$5.75 for full course |
-| **ElevenLabs** | Cloud API | ~$0.30 / 1k chars (~350 credits / module) | Industry benchmark for emotion, voice cloning, and custom voice design |
+| **Google NotebookLM** | Cloud app | Free access subject to quotas | **Audio Overview**: a podcast based on your sources |
+| **edge-tts** | CLI / Python | No key required | Microsoft Edge's online speech service; sends your input text to Microsoft |
+| **Kokoro** | Local model | Your hardware and electricity | Open weights. Can run on a CPU without uploading documents |
+| **Azure / Google Cloud TTS** | Cloud API | Check price per character and voice | Speech APIs for automated pipelines |
+| **ElevenLabs** | Cloud API | Check plan and character allowance | Speech generation and custom voices |
 
 **NotebookLM: The study podcast.** Upload your study guide (e.g. `docs/certs/rhcsa.md` or `cka.md`) at <https://notebooklm.google.com>. Click **Generate Audio Overview**. Two AI hosts discuss your material for 10–15 minutes: they explain difficult concepts with real-world analogies, challenge each other, and summarize key exam points. You can download the `.m4a` file and listen on your phone.
 
 **edge-tts: Instant CLI audiobook.** A Python library that reaches Microsoft's neural TTS without an Azure key:
 ```bash
-pip install edge-tts
+uv tool install edge-tts
 # Convert a study guide directly into an MP3 audiobook:
-edge-tts --voice en-US-GuyNeural --text "$(cat docs/certs/lfcs.md)" --write-media lfcs.mp3
+docs/courses/ai/make-audio.sh docs/certs/lfcs.md
 # For Norwegian text:
 edge-tts --voice nb-NO-FinnNeural --text "Systemd håndterer prosesser." --write-media test.mp3
 ```
@@ -154,7 +154,7 @@ Tools in late 2026: Google's video models in Gemini, **Runway**, **Kling**, **Se
 
 ## Exercises
 
-1. **Audiobook from markdown.** Install `edge-tts` with `pip install edge-tts`. Pick a study guide or documentation page from this repo (e.g. `docs/certs/lfcs.md` or `docs/courses/ai/01-foundations.md`), convert it to an MP3 with a high-quality neural voice, and listen to the first five minutes.
+1. **Audiobook from markdown.** Install `edge-tts` with `uv tool install edge-tts`. Pick a study guide or public documentation page from this repo, convert it to an MP3, and listen to the first five minutes.
 2. **Study podcast with NotebookLM.** Go to <https://notebooklm.google.com>, upload `docs/courses/ai/16b-operations.md` (or a cert guide you are studying for), and click *Generate Audio Overview*. How well did the hosts explain the tradeoffs?
 3. **Voice to text and hands-free apps.** Test voice dictation and app navigation: try Windows 11 Voice Access (`Win+Ctrl+S`), Samsung Voice Access on Android, or Talon/Vimium on Ubuntu. Open Chrome, flip pages in a PDF without touching the mouse, then open Teams, WhatsApp, or Messenger and dictate a two-sentence message hands-free.
 4. **A song with structure.** Write lyrics with a language model about an SRE dealing with an outage at 03:00. Mark `[Verse]`, `[Chorus]`, and `[Outro]`. Generate the track in Suno or Udio.
@@ -165,7 +165,7 @@ Tools in late 2026: Google's video models in Gemini, **Runway**, **Kling**, **Se
 
 1. Run:
    ```bash
-   edge-tts --voice en-US-GuyNeural --text "$(cat docs/courses/ai/01-foundations.md)" --write-media foundations.mp3
+   docs/courses/ai/make-audio.sh 01-foundations.md
    ```
    Play with `mpv foundations.mp3` or transfer to your phone.
 2. NotebookLM extracts the main arguments and presents them as dialogue. It often invents conversational metaphors to make dry points memorable.

@@ -36,8 +36,12 @@ VS Code can hold several agents at once, so know what you are talking to:
 Start with one. Docs: <https://code.visualstudio.com/docs/agents/overview>.
 
 **Copilot without a GitHub login.** "Chat: Manage Language Models" > *Add Models* takes a key from Anthropic, OpenAI, Google and
-others, or a *Custom Endpoint* (any address that speaks one of the three common APIs). Chat, plan, inline chat and the Agents
-window then work without signing in. Completion [still needs GitHub](https://code.visualstudio.com/docs/agent-customization/model-providers).
+others, or a *Custom Endpoint* with a supported API. For the Copilot harness, enable
+`chat.agentHost.byokModels.enabled`. Supported BYOK models can work in Chat and the
+desktop Agents window without GitHub sign-in. The browser Agents window, inline
+code suggestions and some search features still require GitHub. See
+[model providers](https://code.visualstudio.com/docs/agent-customization/model-providers)
+and [Agents window accounts](https://code.visualstudio.com/docs/agents/run/agents-window-configuration#_manage-ai-providers-and-accounts).
 With a custom endpoint, a file opens where you fill in the model's name and address. If the list shows an empty name
 afterwards, run "Developer: Reload Window".
 
