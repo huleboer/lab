@@ -25,8 +25,8 @@ This was not a rerun of the lab or of exercises requiring a hosted account.
 
 ## Time estimates & Structure
 
-- **Total Course:** 30 modules | **Read:** ~7 hours | **Exercises:** ~66 hours | **Total:** ~73 hours
-- **Fast-Track (Operations, DevOps, SRE):** 18 modules | **Read:** ~4 hours | **Exercises:** ~42 hours | **Total:** ~46 hours
+- **Total Course:** 31 modules | **Read:** ~7 hours | **Exercises:** ~69 hours | **Total:** ~76 hours
+- **Fast-Track (Operations, DevOps, SRE):** 19 modules | **Read:** ~4.5 hours | **Exercises:** ~45 hours | **Total:** ~49.5 hours
 - **Reading only (Audiobook mode):** Generate narration with `docs/courses/ai/make-audio.sh`. Playback time depends on the voice and speed; code blocks are omitted.
 
 ### Organized in 5 Bite-Sized Blocks (Bolker)
@@ -36,7 +36,7 @@ Break the course into manageable steps so you always have a clear finish line in
 | Block | Focus | Modules | Read | Exercises | Total |
 |---|---|---|---|---|---|
 | **Block 1: Foundations & Terminal** | Basics, pricing, evidence checks, CLI agents (`claude`, `codex`, `copilot`, `agy`, `aider`), terminal mastery | 1, 2, 3b, 4, 4b | ~1 h | ~10 h | ~11 h |
-| **Block 2: Steering, Context & Safety** | Steering files (`AGENTS.md`, skills), context hygiene, prompt injection & sandboxes, and review | 6, 7, 8, 14, 15 | ~1.2 h | ~14 h | ~15 h |
+| **Block 2: Steering, Context & Safety** | Steering files (`AGENTS.md`, skills), context hygiene, prompt injection & sandboxes, cybersecurity & review | 6, 7, 8, 8b, 14, 15 | ~1.5 h | ~17 h | ~18.5 h |
 | **Block 3: Operations, SRE & CI/CD** | Incident response, safe rights, log sanitization, IaC linters, LiteLLM gateway, CI review bots, ITIL 5 | 16b, 15b, 16, 17 | ~1 h | ~11 h | ~12 h |
 | **Block 4: Automation & Agent Building** | Workflows (n8n, CrewAI), coding an agent in Python, model APIs, prompt caching, evaluation | 12, 12b, 12c, 12d, 11 | ~1.2 h | ~11 h | ~12 h |
 | **Block 5: Local Models, Media & Capstone** | Local open models (Ollama, vLLM, Gufo), hardware, TTS/voice, games/media, your own capstone | 9, 10, 19, 20, 20b, 21, 22 | ~1.5 h | ~17 h | ~18 h |
@@ -56,6 +56,7 @@ Break the course into manageable steps so you always have a clear finish line in
 | 6 | [Files that steer agents](06-steering-files.md) | write AGENTS.md, CLAUDE.md, skills, custom agents, hooks; add and discover MCP servers | 15 min | 3.5 h | ~4 h |
 | 7 | [Context, memory, many agents](07-context-and-agents.md) | keep a session sharp; needle in a haystack; improve the harness, not just the prompt; one agent or many | 15 min | 2.5 h | ~3 h |
 | 8 | [Sandboxing and security](08-sandboxing.md) | let an agent work alone without betting your machine on it | 15 min | 2.5 h | ~3 h |
+| 8b | [AI in cybersecurity](08b-cybersecurity.md) | triage network alerts, interpret Trivy and Semgrep findings, review integrity checks | 18 min | 3 h | ~3.5 h |
 | 9 | [Local models](09-local-models.md) | run Ollama and llama.cpp; know current open models (Qwen, DeepSeek R1, Llama 3), and Gufo for AMD | 12 min | 1.8 h | ~2 h |
 | 10 | [Hardware](10-hardware.md) | say what a model needs and how fast it will be; NVIDIA, AMD, Intel, Apple; share a GPU between VMs | 15 min | 1.8 h | ~2 h |
 | 11 | [Hugging Face, PyTorch, CUDA](11-python-and-cuda.md) | know what the pieces are, and use a model from Python | 12 min | 1.8 h | ~2 h |
@@ -87,7 +88,7 @@ how to specify a task, check the answer and decide what not to delegate. Then pi
 - **Coding:** 2, 4 or 5, 6, 8, 15, 12d and 21. Learn one agent before comparing several.
 - **No programming:** Start with 3b, then try the browser and office exercises in
   3 and 18. Read 1, 8 and 14 for the principles; use 19 if audio or voice helps.
-- **Operations, DevOps or SRE:** 1, 2, 3b, 4, 4b, 6, 8, **16b**, 12, 12b, 12c, 12d, 9, 10, 15b, 16, 17 and 21.
+- **Operations, DevOps or SRE:** 1, 2, 3b, 4, 4b, 6, 8, 8b, **16b**, 12, 12b, 12c, 12d, 9, 10, 15b, 16, 17 and 21.
 
 ## Tracking progress & Countdown (`course`)
 
@@ -160,7 +161,7 @@ Reading hours of technical documentation on a screen causes fatigue, especially 
 
 ### Duration, file size, cost, and credits estimates
 
-| Format | Per Module | Entire Course (30 modules) | Open / Free Cost | Cloud API Cost | Typical Size |
+| Format | Per Module | Entire Course (31 modules) | Open / Free Cost | Cloud API Cost | Typical Size |
 |---|---|---|---|---|---|
 | **MP3 Audiobook (`make-audio.sh`)** | 8–18 min (~12k chars) | ~6 hours (~360k chars) | `edge-tts` (online) or Kokoro (local) | per character or plan | ~10–20 MB / module (~350 MB total) |
 | **Podcast (NotebookLM Deep Dive)** | 10–15 min | ~5.5 hours (or ~1.5 h grouped by block) | Google account, subject to limits | model and voice usage if generated separately | ~12–15 MB / episode |
