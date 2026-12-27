@@ -45,7 +45,7 @@ fast-changing vendor command.
 
 ## Time estimates & Structure
 
-- **Total Course:** 31 modules | **Read:** ~7 hours | **Exercises:** ~70 hours | **Total:** ~77 hours
+- **Total Course:** 31 modules | **Read:** ~7.5 hours | **Exercises:** ~72 hours | **Total:** ~79 hours
 - **Fast-Track (Operations, DevOps, SRE):** 19 modules | **Read:** ~4.5 hours | **Exercises:** ~47 hours | **Total:** ~51 hours
 - **Reading only (Audiobook mode):** Generate narration with `docs/courses/ai/make-audio.sh`. Playback time depends on the voice and speed; code blocks are omitted.
 
@@ -59,9 +59,9 @@ Break the course into manageable steps so you always have a clear finish line in
 | **Block 2: Steering, Context & Safety** | Steering files (`AGENTS.md`, skills), context hygiene, prompt injection & sandboxes, cybersecurity & review | 6, 7, 8, 8b, 14, 15 | ~1.5 h | ~16 h | ~17 h |
 | **Block 3: Operations, SRE & CI/CD** | Incident response, safe rights, log sanitization, IaC linters, LiteLLM gateway, CI review bots, ITIL 5 | 16b, 15b, 16, 17 | ~1 h | ~10 h | ~11 h |
 | **Block 4: Automation & Agent Building** | Workflows (n8n, CrewAI), coding an agent in Python, model APIs, prompt caching, evaluation | 12, 12b, 12c, 12d, 11 | ~1.1 h | ~10.5 h | ~11.5 h |
-| **Block 5: Local Models, Media & Capstone** | Local open models (Ollama, vLLM, Gufo), hardware, TTS/voice, games/media, your own capstone | 9, 10, 19, 20, 20b, 21, 22 | ~1.6 h | ~15.5 h | ~17 h |
+| **Block 5: Local Models, Media & Capstone** | Local open models (Ollama, vLLM, Gufo), hardware, TTS/voice, games/media, your own capstone | 9, 10, 19, 20, 20b, 21, 22 | ~2 h | ~17.5 h | ~19.5 h |
 | *(Optional Extras)* | Browser web apps, editor UI, browser automation, office apps | 3, 5, 13, 18 | ~50 min | ~8 h | ~9 h |
-| **Everything** | | **31 modules** | **~7 h** | **~70 h** | **~77 h** |
+| **Everything** | | **31 modules** | **~7.5 h** | **~72 h** | **~79 h** |
 
 ## Modules
 
@@ -79,7 +79,7 @@ Break the course into manageable steps so you always have a clear finish line in
 | 8 | [Sandboxing and security](08-sandboxing.md) | let an agent work alone without betting your machine on it | 15 min | 2.5 h | ~3 h |
 | 8b | [AI in cybersecurity](08b-cybersecurity.md) | triage network alerts, interpret Trivy and Semgrep findings, review integrity checks | 18 min | 3 h | ~3.5 h |
 | 9 | [Local models](09-local-models.md) | run Ollama and llama.cpp; know the current open models (Qwen, Gemma, Mistral, DeepSeek), and Gufo for AMD | 12 min | 1.8 h | ~2 h |
-| 10 | [Hardware](10-hardware.md) | say what a model needs and how fast it will be; NVIDIA, AMD, Intel, Apple; share a GPU between VMs | 15 min | 1.8 h | ~2 h |
+| 10 | [Hardware](10-hardware.md) | say what a model needs and how fast it will be; choose, specify and set up CPU, NVIDIA, AMD, Intel and Apple; judge a GPU, CPU or ready-made machine; put each job on the right machine; share a GPU between VMs | 42 min | 4 h | ~4¾ h |
 | 11 | [Hugging Face, PyTorch, CUDA](11-python-and-cuda.md) | know what the pieces are, and use a model from Python | 12 min | 1.8 h | ~2 h |
 | 12 | [n8n and CrewAI](12-automation.md) | build an AI workflow, and a crew of agents in Python | 15 min | 2.5 h | ~3 h |
 | 12b | [Build an agent yourself](12b-build-an-agent.md) | write the loop, the tools and the brakes in plain Python | 12 min | 1.8 h | ~2 h |
@@ -98,9 +98,9 @@ Break the course into manageable steps so you always have a clear finish line in
 | 20b | [Apps, and a swarm of testers](20b-apps.md) | plan a phone app; let several agents test at once | 12 min | 1.8 h | ~2 h |
 | 21 | [Capstone and cheat sheet](21-capstone.md) | do it all once, end to end; find your way in tools not covered | 10 min | 3.8 h | ~4 h |
 | 22 | [Certifications](22-certifications.md) | pick one that says something about use | 10 min | 20 min | ~½ h |
-| | **Total, 31 modules** | | **~7 h** | **~70 h** | **~77 h** |
+| | **Total, 31 modules** | | **~7.5 h** | **~72 h** | **~79 h** |
 
-**Only reading: about 7 hours. With all the exercises: about 77 hours**, or 15 weeks at 5 hours a week. The totals add up the unrounded
+**Only reading: about 7.5 hours. With all the exercises: about 79 hours**, or 16 weeks at 5 hours a week. The totals add up the unrounded
 reading and exercise times.
 
 **[Still to try](still-to-try.md)** is a checklist of what was not tested when the course was written (everything that needs
