@@ -25,7 +25,7 @@ rest up. When a command fails, `claude --help`, `copilot help`, `agy --help` win
 | 4b | [Really good at the command line](04b-cli-mastery.md) | steer, run in the background, remote control, hooks in all four, tmux and "is it done?"; [full reference](cli-reference.md) | 4 h |
 | 5 | [In the editor](05-editors.md) | plan, review and steer agents in VS Code and Antigravity | 3 h |
 | 6 | [Files that steer agents](06-steering-files.md) | write AGENTS.md, CLAUDE.md, skills, custom agents, hooks; add MCP servers | 4 h |
-| 7 | [Context, memory, many agents](07-context-and-agents.md) | keep a session sharp; decide between one agent and several; run a swarm in Antigravity | 3 h |
+| 7 | [Context, memory, many agents](07-context-and-agents.md) | keep a session sharp; improve the harness, not just the prompt; decide between one agent and several; run a swarm in Antigravity | 3 h |
 | 8 | [Sandboxing and security](08-sandboxing.md) | let an agent work alone without betting your machine on it | 3 h |
 | 9 | [Local models](09-local-models.md) | run Ollama and llama.cpp, and point agents at them; know the current open models, and Gufo for AMD | 2 h |
 | 10 | [Hardware](10-hardware.md) | say what a model needs and how fast it will be; NVIDIA, AMD, Intel, Apple; share a GPU between VMs | 2 h |

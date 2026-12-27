@@ -26,6 +26,8 @@ repeat, at most 6 times:
 Notice who does what. **The model never runs anything.** It asks, and your code decides. That is where every brake belongs: which tools exist, which
 values are allowed, how many rounds.
 
+Everything in `agent.py` except the model is a **harness**, a very small one. Module 7 lists the parts a big one has.
+
 ### Chatbot, workflow, agent, agents
 
 - **Chatbot**: question in, text out.

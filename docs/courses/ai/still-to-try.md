@@ -57,6 +57,7 @@ Tick them off as you go. When something is different, correct the module: that i
       credit that came with a plan; `claude -p` works with that, the extension didn't. Log in with the plan, or buy a little credit
 - [x] the Agents window: *Compare models* gave the same task to two models, each in its own worktree
 - [ ] Antigravity: `/grill-me`, comments on an artifact, `/browser`
+- [ ] The same model in two harnesses ([module 7](07-context-and-agents.md), exercise 9): Claude Code and Copilot CLI, the same request, two or three runs in each
 - [ ] Antigravity with several agents ([module 7](07-context-and-agents.md)): `/swarm` with the board and the *Graph* tab, `/run-workflow`, an agent of your own
 
 **Files that steer, and safety** ([module 6](06-steering-files.md), [module 8](08-sandboxing.md))

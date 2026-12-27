@@ -36,6 +36,38 @@ Read what it has saved about you now and then (`/memory` in Claude Code, setting
 apps), and delete what is wrong. A wrong memory is repeated in every session. Requirements
 belong in `AGENTS.md`, not in memory.
 
+### The harness: everything around the model
+
+The harness (module 1) is the program that puts things on the desk and carries out what the model asks for. All of them have
+the same parts, so these are what to look for in a new one:
+
+| Part | The question it answers | More in |
+|---|---|---|
+| **The loop** | when does it call the model again, and when does it stop? | module 12b |
+| **Instructions** | what is always on the desk? The system prompt, `AGENTS.md`, skills | module 6 |
+| **Tools** | what can it do: read, edit, run, search, MCP? | module 6 |
+| **Context** | what is fetched, cut short, compacted? | this module |
+| **Memory and state** | what survives a new session? | this module |
+| **Brakes** | what needs a yes, and what is impossible? | module 8 |
+| **Checks** | how does it find out that it was wrong? Tests, linters, hooks | modules 6 and 15 |
+| **Helpers** | can it start other agents, and what do they get to know? | this module |
+
+You can't change the model. Most of the harness you can, and that work is often called **harness engineering**. The habit behind
+it: *when the agent makes the same mistake twice, don't only correct it. Change something so that it can't happen again, or is
+found at once.*
+
+| It keeps... | Weak: say it again | Better: change the harness |
+|---|---|---|
+| using the wrong test command | "no, use unittest" | the command in `AGENTS.md` |
+| saying "done" with failing tests | "remember to run the tests" | a hook that runs them and sends the errors back |
+| touching files it shouldn't | "don't edit `migrations/`" | a deny rule, or a sandbox |
+| filling the desk with logs | "read less" | a script that prints only the errors |
+| forgetting where it was | explaining again | `PLAN.md` |
+
+From weak to strong: a request in the chat, a line in `AGENTS.md`, a check that reports the error, a limit that makes it impossible.
+Use the weakest one that works. And **clear out now and then**: every rule takes space on the desk, and a rule made for last
+year's model may only be in the way today.
+
 ### Several agents: is it because of memory?
 
 **Yes, mostly**, if by memory you mean the context window. A **subagent** gets an empty desk of
@@ -161,6 +193,9 @@ In `~/ai-course/tasks`.
    verifier, or you?
 8. **A workflow.** `/run-workflow Review each .py file here in parallel, read only, for errors that lose data. One line per file.` *Read the script* before you approve it.
    What does each agent get to know?
+9. **One model, two harnesses.** Choose a model that two of your programs both offer, for example the same Claude Sonnet in Claude Code and in Copilot CLI (`/model`), with
+   the same effort if both let you set it. Two worktrees from the same commit, and the same request, word for word: "Add `edit ID TEXT`, with tests." Compare the diff,
+   the number of tool calls, what it asked you about, and whether it ran the tests. Then find one mistake or detour, and change the *harness* so that it doesn't come back.
 
 ## How to solve
 
@@ -177,3 +212,7 @@ In `~/ai-course/tasks`.
    second. On the free plan the quota may end midway: a member then pauses, and continues when you write to it after the quota is back.
 8. Only what the script puts in its prompt: not your conversation, nor the other agents. If something is missing there, say no and ask for it. A good script can be saved in
    the project and run again.
+9. The model is the same, so what differs comes from the harness, or from chance: the same program gives different answers from one run to the next. Do two or three runs in
+   each before you conclude. Look at which files it read first, whether it found the test command, and when it thought it was done. The fix is right if a *new* session, with
+   the same request and no extra hint, now avoids the mistake: a line in `AGENTS.md` for something it didn't know, a hook or a rule for something it knew and didn't do.
+   (Module 5's exercise 5 compares two whole packages, model and harness together. Good for choosing a tool, but it doesn't tell you *why* one was better.)
