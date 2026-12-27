@@ -1,5 +1,7 @@
 # 12. n8n and CrewAI
 
+> **Estimate:** Read: ~15 min | Exercises: ~2.5 h | Total: ~3 h
+
 ## What this means
 
 Two ways to make AI part of something that runs by itself:

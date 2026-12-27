@@ -1,5 +1,7 @@
 # 16b. AI for operations, DevOps and SRE
 
+> **Estimate:** Read: ~18 min | Exercises: ~3.5 h | Total: ~4 h
+
 ## What this means
 
 Most AI courses are for developers. In operations the work is different: the answer is seldom in one repository, a mistake hits production at once, and much of the job is
@@ -63,13 +65,47 @@ What works in the middle of the night:
 The usual mistakes: it takes the first strange thing for the cause; it confuses *at the same time* with *because of*; it doesn't say what it hasn't seen. Hypotheses *with counter-arguments* are the cure for
 all three.
 
-### Infrastructure as code
+### Log sanitization and secret scrubbing
 
-- **`plan` is the agent's test**: `terraform plan`, `ansible-playbook --check --diff`, `kubectl diff`, `helm template | kubeconform -`. Put them in `AGENTS.md`.
-- **It may plan, never apply.** `"deny": ["Bash(terraform apply *)", "Bash(terraform destroy *)", "Bash(kubectl delete *)"]`, a hook (module 4b), and *an account that isn't allowed to*. Only the last one is safe.
+Never pipe raw production logs to external model APIs. Even internal logs contain IP addresses, bearer tokens, customer emails, and session cookies.
+
+- **Local scrubbing before the pipe:** Filter before invoking an external model. Use regex (`sed`/`awk`/`python`) or dedicated tools (Microsoft Presidio, vector log transforms) to replace tokens:
+  ```bash
+  cat prod.log | sed -E -e 's/[0-9]{1,3}(\.[0-9]{1,3}){3}/<IP>/g' \
+                        -e 's/Bearer [A-Za-z0-9._~+/-]+=*/Bearer <TOKEN>/g' \
+               | claude -p "Analyze these errors. Group by root cause."
+  ```
+- **Local small models for redaction:** A 2B local model (Ollama) can redact PII locally on your bastion host before data ever leaves your perimeter.
+
+### Infrastructure as code, linter loops and Policy as Code
+
+- **Linters before models:** Tell the agent to run linters before presenting a plan:
+  - Terraform / OpenTofu: `tflint`, `terraform validate`, `trivy config .`
+  - Kubernetes: `kubeconform -strict -summary`, `yamllint`
+  - Ansible: `ansible-lint`
+- **`plan` is the agent's test**: `terraform plan` (or `tofu plan`), `ansible-playbook --check --diff`, `kubectl diff`, `helm template | kubeconform -`. Put them in `AGENTS.md`.
+- **Policy as Code (OPA / Gatekeeper / Kyverno):** LLMs frequently generate broken Rego or invalid Kyverno schemas. Force a deterministic test loop:
+  - Require the agent to write unit tests alongside policies (`policy.rego` + `policy_test.rego`).
+  - Add `opa test .` or `kyverno test .` to `AGENTS.md` so the harness automatically catches rule syntax errors and logic flaws.
+- **It may plan, never apply.** `"deny": ["Bash(terraform apply *)", "Bash(tofu apply *)", "Bash(kubectl delete *)"]`, a hook (module 4b), and *an account that isn't allowed to*. Only the last one is safe.
 - Read the plan for the words that cost: **destroy**, **replace**, **forces replacement**.
-- It mixes versions. "We use provider X version Y; check the arguments in the docs" helps, or the Terraform server above.
-- State files and `plan -out` can contain secrets. Don't give them away.
+- State files and `plan -out` can contain secrets. Don't upload them to third-party tools.
+
+### Secrets and leak prevention
+
+- **Pre-commit hooks stop the leak:** Agents make mistakes and occasionally output API keys or hardcoded tokens in config files. Install `gitleaks` or `trufflehog` as a pre-commit hook or agent guard hook. An agent must fail fast *before* it stages or commits secrets.
+- **Ephemeral credentials:** Never pass long-lived cloud keys or static root passwords into agent prompts or `.env` files. Use short-lived credentials from Vault/OpenBao (AppRole, AWS/database dynamic secrets) or temporary OIDC tokens that expire in minutes.
+
+### RAG for SRE: why naive chunking fails on runbooks
+
+Standard RAG (splitting text every 500 characters) fails badly on operational documentation:
+- It splits YAML indentation, breaking the syntax.
+- It chops IP addresses, CIDR blocks, or command flags in half.
+- It separates an error code from its resolution section.
+
+**What works for SRE knowledge bases:**
+- **Structure-aware chunking:** Split on Markdown headings (`## `) or keep complete runbook steps intact.
+- **Hybrid search (BM25 + Vectors):** Exact keyword search (BM25 / Elasticsearch / OpenSearch) finds the specific error code `ERR_CON_RESET` or flag `--grace-period=0`. Vector embeddings find conceptual queries ("how do I drain a node without downtime"). Combine both with a **reranker** for accurate retrieval.
 
 ### Runbooks become skills
 
@@ -98,6 +134,14 @@ Sooner or later someone asks you to operate it. It is an ordinary service, with 
 | **Quality** | is the answer still good? *An outage without an error code* | a fixed set of questions, run at every change of model or prompt |
 | **What the agents do** | traces: which tools, how long, how many rounds | OpenTelemetry has [conventions for this](https://github.com/open-telemetry/semantic-conventions-genai), still moving; Claude Code sends its own with `CLAUDE_CODE_ENABLE_TELEMETRY=1` ([docs](https://code.claude.com/docs/en/monitoring-usage)) |
 
+**Running a gateway with LiteLLM Proxy:**
+Instead of handing vendor API keys to every developer, deploy a LiteLLM container in front of your internal Ollama/vLLM servers and cloud providers:
+```bash
+docker run -d -p 4000:4000 ghcr.io/berriai/litellm:main-latest \
+  --model ollama/qwen2.5:7b --api_base http://host.docker.internal:11434
+```
+It gives your team a standard OpenAI-compatible API (`http://gateway:4000/v1`), manages virtual team keys, tracks budgets per user, and provides automatic failover between models.
+
 Ollama is fine for you and a few others. For many at a time: vLLM (module 10). Pin the model version like any other dependency, and have a way back. Have a plan for when the *vendor* is down or removes the model.
 
 ### For yourself
@@ -119,6 +163,8 @@ In `~/ai-course/ops`. Exercises 1–3 need no login if you use the local model.
 7. **The night watch.** Write `nightly.sh`: failed units, disks over 85%, certificates about to expire. *Only if there is something*: let the local model write three lines about it. Run it from a systemd user timer.
 8. **Runbook to skill.** Take a runbook you have (or write one for "disk full"). Make it a skill. Let an agent follow it on the VM. Where did it get stuck?
 9. **Terraform or Ansible.** In one of your own repositories, on a branch: an `AGENTS.md` with the check command, a deny rule for apply, and a small change. Read the plan before the code.
+10. **Sanitize a log before piping.** Write a filter that masks IP addresses and bearer tokens from `incident/checkout.log` before passing it to an agent. Confirm that no IP addresses remain in the sanitized stream.
+11. **LiteLLM gateway with a budget.** Start a LiteLLM Proxy container connected to Ollama. Test an OpenAI-compatible completion request against `http://localhost:4000/v1/chat/completions`.
 
 ## How to solve
 
@@ -178,3 +224,17 @@ In `~/ai-course/ops`. Exercises 1–3 need no login if you use the local model.
    `systemctl --user enable --now nightly.timer`, and `loginctl enable-linger` so that it runs when you aren't logged in.
 8. Usually at "check that it looks normal". What *is* normal? Write the number.
 9. In the plan: `0 to destroy`? Any `forces replacement`? If the agent says "no changes to the infrastructure", let the plan say it.
+10. ```bash
+    sed -E -e 's/[0-9]{1,3}(\.[0-9]{1,3}){3}/<IP>/g' \
+           -e 's/(token|secret|password)=[^ &]+/\\1=<REDACTED>/gi' \
+           incident/checkout.log | grep -E '<IP>'
+    ```
+    Verify with `grep -oE '[0-9]{1,3}(\.[0-9]{1,3}){3}'` that all matched numbers are gone or replaced by `<IP>`.
+11. Start LiteLLM Proxy in Docker forwarding to local Ollama on port 11434:
+    ```bash
+    docker run -d --name litellm -p 4000:4000 ghcr.io/berriai/litellm:main-latest \
+      --model ollama/qwen3.5:2b --api_base http://10.96.0.10:11434
+    curl -fsS http://localhost:4000/v1/chat/completions \
+      -H "Content-Type: application/json" \
+      -d '{"model": "ollama/qwen3.5:2b", "messages": [{"role": "user", "content": "say ok"}]}'
+    ```

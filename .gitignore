@@ -4,3 +4,6 @@
 *.orig
 lib/iso/*.iso
 __pycache__/
+docs/courses/ai/audio/
+*.mp3
+*.m4a

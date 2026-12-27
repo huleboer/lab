@@ -1,5 +1,7 @@
 # 8. Sandboxing and security
 
+> **Estimate:** Read: ~15 min | Exercises: ~2.5 h | Total: ~3 h
+
 ## What this means
 
 An agent runs commands **as you**. It can read your SSH keys, delete your files, push to your

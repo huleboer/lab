@@ -1,5 +1,7 @@
 # 1. How it works
 
+> **Estimate:** Read: ~10 min | Exercises: ~1.5 h | Total: ~2 h
+
 ## What this means
 
 **A large language model (LLM)** predicts the next piece of text, a *token* (about ¾ of an

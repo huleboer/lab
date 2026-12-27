@@ -1,91 +1,110 @@
-# 19. Songs, images and video
+# 19. Voice, audio, music, images and video
 
-For fun, and because you will see a lot of it. What it is, how it is made, and where the limits go.
+> **Estimate:** Read: ~15 min | Exercises: ~1.8 h | Total: ~2 h
+
+For hands-free working, studying, creativity, and because you will meet it everywhere. What it is, how it is made, and where the limits go.
 
 ## What this means
 
-### How it works
+### 1. Talking to AI: speech-to-text and hands-free interaction
 
-Images, video and music are mostly made by **diffusion**: the model has learnt to remove noise. It starts with pure
-noise and removes a little at a time, steered by your text, until something is left. Video does this for many frames at
-once, so that they fit together. That is why it is heavy, why clips are short, and why hands, text and physics go wrong.
+Typing is slow, and when you have an RSI or shoulder injury, keyboard and mouse use should be kept to a minimum. Talking to an AI is often faster than typing, especially for brainstorming, explaining an issue, or giving context.
 
-The same request with the same **seed** gives the same result; a new seed, a new variant. Professionals make many and
-throw most away.
+| Tool | Where | How it works | Best for |
+|---|---|---|---|
+| **ChatGPT Advanced Voice** | iOS, Android, macOS, Windows | native audio-to-audio: model hears tone and speaks directly, interruptible in real time | natural spoken dialogue, brainstorming |
+| **Gemini Live** | Android, iOS | native audio-to-audio with Google's speech models | real-time conversational assistance, phone use |
+| **Browser mic buttons** | Claude, ChatGPT, Gemini web | browser Web Speech / Whisper transcription to text | dictating a prompt without typing |
+| **Whisper / nerd-dictation** | Linux desktop & terminal | local open model (`whisper.cpp`, `faster-whisper`) bound to a push-to-talk key | dictating into bash, coding agents, or editors |
 
-### Songs
+**How real-time voice works.** Older assistants used three steps: Speech-to-Text (STT) → language model → Text-to-Speech (TTS). Each step added latency (1–3 seconds), tone was lost, and you could not interrupt naturally. **Native audio-to-audio models** (ChatGPT Advanced Voice, Gemini Live) process the raw audio tokens directly: latency drops to ~300 ms, laughter and hesitation are understood, and you can speak over the AI to redirect it instantly.
 
-Tools: **Suno** and **Udio** (whole songs with vocals), **ElevenLabs** (voices, effects, music), Google's **Lyria** through
-Gemini. Suno has a free level *without* commercial rights; paid from $10 a month ($8 yearly)
-(<https://suno.com/pricing>). ElevenLabs: from $6 (<https://elevenlabs.io/pricing>).
+**Hands-free on Linux (push-to-talk in the terminal):**
+To speak directly into your terminal or editor without mouse clicks:
+1. Use an open speech model: **Whisper** (OpenAI, open weights from `tiny` to `large-v3`).
+2. Tools like `nerd-dictation` or `whisper-typer` run Whisper locally (CPU or GPU).
+3. Bind a key (e.g. `Caps Lock` or `F8` with the healthy hand): hold to speak, release to type the transcribed text into the active window. No cloud, zero subscription cost.
 
-How people get good ones:
+### 2. Text-to-speech (TTS): turning documentation into audio
 
-1. **Write the lyrics separately**, with a language model or yourself, and edit them. Concrete pictures, few clichés.
-2. **Mark the structure**: `[Verse]`, `[Chorus]`, `[Bridge]`, `[Outro]`.
-3. **Describe the sound, not an artist**: "Norwegian 80s synth-pop, 118 bpm, female voice, gated drums, bright chorus,
-   melancholic verse". Artist names are usually refused, and describe less precisely anyway.
-4. **Make many**, choose the best, extend or replace the weak part.
-5. **Finish it** in an audio program: export the stems (voice, drums, bass), adjust, master.
+If you are studying for certifications (CKA, RHCSA, Vault, Linux) or reading long postmortems, listening is often easier and can be done while resting or walking.
 
-### Images
+| Tool | Type | Cost | Strength |
+|---|---|---|---|
+| **Google NotebookLM** | Cloud app | Free | **Audio Overview**: turns your Markdown notes or PDFs into an engaging 2-person podcast |
+| **edge-tts** | CLI / Python | Free | Fast, high-quality neural voices from Microsoft Edge; perfect for scripting `.md` to `.mp3` |
+| **Kokoro** | Local model | Free (open weights) | 82M parameters, Apache 2.0; runs on CPU with studio quality, zero data leakage |
+| **ElevenLabs** | Cloud API | Free tier, then from $5/mo | Industry benchmark for emotion, voice cloning, and custom voice design |
 
-Built into Gemini, ChatGPT and others; Midjourney and Adobe Firefly; locally **ComfyUI** with open models. Say: subject,
-action, place, light, lens or style, format. And *edit* instead of starting over: "the same, but in the evening".
+**NotebookLM: The study podcast.** Upload your study guide (e.g. `docs/certs/rhcsa.md` or `cka.md`) at <https://notebooklm.google.com>. Click **Generate Audio Overview**. Two AI hosts discuss your material for 10–15 minutes: they explain difficult concepts with real-world analogies, challenge each other, and summarize key exam points. You can download the `.m4a` file and listen on your phone.
 
-### Video, and all the film stars
+**edge-tts: Instant CLI audiobook.** A Python library that reaches Microsoft's neural TTS without an Azure key:
+```bash
+pip install edge-tts
+# Convert a study guide directly into an MP3 audiobook:
+edge-tts --voice en-US-GuyNeural --text "$(cat docs/certs/lfcs.md)" --write-media lfcs.mp3
+# For Norwegian text:
+edge-tts --voice nb-NO-FinnNeural --text "Systemd håndterer prosesser." --write-media test.mp3
+```
 
-Tools in late 2026: Google's video models in Gemini, **Runway** (its own and others' models), **Kling**, **Seedance**; locally
-**Wan** and **LTX-Video**, which need a good GPU (module 10). OpenAI shut down the Sora app and API in 2026. The names change every few months.
+### 3. Songs and music
 
-The videos you see are seldom one command. They are made roughly like a film:
+Music models generate full songs (vocals, instruments, arrangement) from text prompts.
 
-1. **Idea and script** with a language model: a list of *shots* of a few seconds each.
-2. **A picture per shot**, with the *same* character reference each time. This is the secret behind a face that stays the same.
-3. **Image to video**: each picture gets movement: "slow push-in, he turns, rain". Short, one action per shot.
-4. **Voice and lip sync**, effects and music, each with its own tool.
-5. **Editing** in DaVinci Resolve, CapCut or similar. This is what makes it look like a film, and hides the errors.
+Tools: **Suno** and **Udio** (complete songs with vocals), **ElevenLabs** (voices, instruments, SFX), Google's **Lyria** through Gemini. Suno has a free level *without* commercial rights; paid plans start at $10 a month.
 
-An hour of work gives perhaps thirty seconds. The famous faces come from models that have seen thousands of film pictures, from open
-models where nobody says no, or from swapping a face onto an actor. The large services try to refuse, more and more.
+How people get good results:
+1. **Write lyrics separately**, with a language model or yourself. Mark structure: `[Verse]`, `[Chorus]`, `[Bridge]`, `[Outro]`, `[Guitar Solo]`.
+2. **Describe sound, tempo and instruments**: "Norwegian 80s synth-pop, 118 bpm, female vocal, gated snare, bright analog synth".
+3. **Inpainting and Extending:** Suno and Udio let you highlight a weak 10-second section and regenerate only that segment without throwing away the rest of the song.
+4. **Audio-to-Audio:** Hum or whistle a melody into your microphone; the model arranges real instruments around your melody.
+5. **Separating stems:** Run open models like **Demucs** (Meta) or **UVR (Ultimate Vocal Remover)** locally to split any generated track into 4 clean tracks: vocals, drums, bass, and other instruments. Import them into a DAW (Reaper, Ableton) for mastering.
 
-**The line.** That it is easy doesn't make it allowed:
+### 4. Images and visual control
 
-- **Real people**, famous or not, have the right to their own face and voice. Without their consent: don't make them say
-  or do things. In Norway this touches the right to one's own picture (åndsverkloven § 104), and it can be fraud, harassment
-  or defamation. Sexual content, and anything to deceive people, is out of the question.
-- **Known characters** are somebody's property too.
-- **Say that it is AI.** Since August 2026 the EU AI Act requires deepfakes to be labelled (module 17), and most platforms do.
-- Parody has some room, but the law on it differs between countries, and "it was a joke" doesn't help once it is shared without the label.
+Built into Gemini (Imagen), ChatGPT (DALL-E / GPT-4o), Midjourney, and Adobe Firefly. For full local control on your own GPU: **ComfyUI** with open models.
 
-You lose nothing by inventing your own hero. *"A square-jawed 1980s action hero called Rolf Hammer, moustache, torn vest, film grain"*
-gives the same fun, and is yours.
+Key tools in modern image generation:
+- **Flux** (Flux.1 Schnell / Dev): open-weights diffusion model by Black Forest Labs. Exceptional photorealism and legible text rendering on signs/labels.
+- **ComfyUI**: node-based workflow editor for local diffusion. Unlike simple web UIs, you connect prompt nodes, model loaders, samplers, and post-processors visually (like n8n for graphics).
+- **ControlNet**: forces the model to respect an existing image's layout (depth map, edge detection/canny, human pose/openpose).
+- **LoRA (Low-Rank Adaptation)**: small plug-in files (50–200 MB) trained to inject a specific character, style, or company logo without retraining the whole model.
 
-**Copyright on what you make**: a result with little human contribution may have no protection. The law on training data isn't settled
-either: some record companies have made agreements with Suno and Udio, others were still suing in the autumn of 2026. For anything
-commercial, read the terms of your plan.
+### 5. Video
 
-### Spotting it
+Tools in late 2026: Google's video models in Gemini, **Runway**, **Kling**, **Seedance**; locally **Wan** and **LTX-Video** (which need 16–24 GB VRAM; module 10).
 
-Look at hands, text in the background, reflections, earrings, teeth, and whether things *continue* behind something. Listen for
-breathing. But don't rely on it: it is better every month. Ask instead: *who published it, and does anyone reliable have the same?*
-For money and passwords "from the boss" or "from a daughter": call back on a number you know. Agree on a code word in the family.
+Realistic AI video production workflow:
+1. **Script and shot list**: detailed prompt for each 3–5 second scene.
+2. **Character consistency**: generate a front and side portrait first, and feed it into every subsequent generation as an image reference (IP-Adapter).
+3. **Image-to-video**: animate still frames ("slow camera pan, subtle head turn").
+4. **Lip sync and speech**: tools like **LivePortrait** or **Hedra** synchronize a still portrait to an audio speech track.
+5. **Editing**: combine shots, SFX, and pacing in DaVinci Resolve or CapCut.
+
+### The line: ethics and law
+
+- **Real people**: famous or not, everyone has the right to their own face and voice (Norway: åndsverkloven § 104). Without consent, deepfakes of real people can lead to fraud or defamation charges.
+- **Label AI content**: the EU AI Act (effective August 2026) requires synthetic audio, images, and video to be marked as AI-generated.
+- **Voice authentication warning**: voice cloning can fool bank and phone security systems. Establish a family code word or verify via callback on a trusted number.
 
 ## Exercises
 
-1. **A song about the lab.** Lyrics with Claude, ChatGPT or Gemini: two verses and a chorus about a server that never got its backup
-   tested. Then Suno. Make four, choose one, and improve the weakest part.
-2. **A trailer.** 20 seconds for a film that doesn't exist, with *your own* character: script with five shots, five pictures with the same
-   character, movement, music, editing. The free levels are enough.
-3. **Seed.** Make the same picture three times, then change *one* word. What moves?
-4. **Mark it.** Put "Made with AI" in the video, and look for *Content Credentials* in a picture you have made
-   (<https://contentcredentials.org/verify>).
+1. **Audiobook from markdown.** Install `edge-tts` with `pip install edge-tts`. Pick a study guide or documentation page from this repo (e.g. `docs/certs/lfcs.md` or `docs/courses/ai/01-foundations.md`), convert it to an MP3 with a high-quality neural voice, and listen to the first five minutes.
+2. **Study podcast with NotebookLM.** Go to <https://notebooklm.google.com>, upload `docs/courses/ai/16b-operations.md` (or a cert guide you are studying for), and click *Generate Audio Overview*. How well did the hosts explain the tradeoffs?
+3. **Voice to text.** Test dictation: use the microphone in your browser (ChatGPT, Claude, or Gemini) or test `whisper` locally. Dictate a complex technical question with three sentences without touching the keyboard.
+4. **A song with structure.** Write lyrics with a language model about an SRE dealing with an outage at 03:00. Mark `[Verse]`, `[Chorus]`, and `[Outro]`. Generate the track in Suno or Udio.
+5. **Prompt a picture with text.** Prompt an image model to make an incident dashboard showing a green status check and the exact text "SYSTEM OK". Which models spell it correctly?
+6. **Spotting the synthetic.** Inspect a generated image or video: check hands, text continuity, ear reflections, and background physics. Verify metadata with Content Credentials (<https://contentcredentials.org/verify>).
 
 ## How to solve
 
-1. "Write lyrics about X" gives clichés. Better: "Give me ten concrete pictures from a server room at 03:00 first". Choose three, then
-   ask for the lyrics.
-2. Make the character first: one good portrait from the front, one from the side, neutral light. Use them as reference for every shot. When a face
-   changes: shorter shots, less movement, cut away.
-3. Without a fixed seed, everything moves. With one, you see what the word does.
-4. The marking often disappears when a picture is shared or a screenshot is taken. That is why it is a help and no proof.
+1. Run:
+   ```bash
+   edge-tts --voice en-US-GuyNeural --text "$(cat docs/courses/ai/01-foundations.md)" --write-media foundations.mp3
+   ```
+   Play with `mpv foundations.mp3` or transfer to your phone.
+2. NotebookLM extracts the main arguments and presents them as dialogue. It often invents conversational metaphors to make dry points memorable.
+3. Keep a steady pace and speak punctuation ("period", "comma", "new line"). Local Whisper models (`small` or `medium`) handle English and Norwegian technical terms well.
+4. "Describe sound, not an artist": e.g. "industrial rock, 130 bpm, distorted bass, urgent male vocals". Specify genre and mood rather than copyrighted band names.
+5. Modern models like Flux and GPT-4o handle short text in quotes reliably; older models blur letters together.
+6. Look for geometric inconsistencies (e.g., cables that don't connect, asymmetric eyeglass frames, repeating background patterns).

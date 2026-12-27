@@ -1,5 +1,7 @@
 # 4b. Getting really good at the command line
 
+> **Estimate:** Read: ~20 min | Exercises: ~3.5 h | Total: ~4 h
+
 ## What this means
 
 Module 4 gets you going. This one is about the rest: the flags, commands, hooks and remote control that make the difference

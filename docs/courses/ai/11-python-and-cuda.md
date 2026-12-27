@@ -1,5 +1,7 @@
 # 11. Under the hood: Hugging Face, PyTorch, CUDA
 
+> **Estimate:** Read: ~12 min | Exercises: ~1.8 h | Total: ~2 h
+
 You don't need this to *use* AI. You need it to understand what people talk about, to run a model
 that isn't in Ollama, and to find out why "it doesn't use the GPU".
 

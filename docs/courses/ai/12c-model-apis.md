@@ -1,5 +1,7 @@
 # 12c. Calling the models from code: APIs and agent SDKs
 
+> **Estimate:** Read: ~15 min | Exercises: ~2.5 h | Total: ~3 h
+
 > The programs were run on 2026-12-26 against Claude and OpenAI, through the [sandbox](../../sandbox.md); the numbers are from that day.
 > Batches, hosted agents and Gemini from Python were only read about.
 

@@ -1,5 +1,7 @@
 # 4. In the terminal
 
+> **Estimate:** Read: ~15 min | Exercises: ~2.5 h | Total: ~3 h
+
 ## What this means
 
 Four agents, one way of working: start it *in the project's folder*, describe the task, let
@@ -50,6 +52,18 @@ copilot --allow-tool='shell(git:*)' --deny-tool='shell(git push)'
 ```
 
 Deny always beats allow.
+
+### Open-source alternatives for local models: Aider
+
+While the big four above rely primarily on cloud models, **Aider** (<https://aider.chat>) is the benchmark open-source terminal coding agent for working with **100% local models** (via Ollama or llama.cpp) or custom endpoints without subscription fees or data leaving your machine:
+
+- **Run with local Ollama:**
+  ```bash
+  pip install aider-chat
+  aider --model ollama/qwen2.5-coder:7b
+  ```
+- **Automatic git checkpoints:** Aider commits each successful edit with an explanatory message, and offers `/undo` to cleanly roll back the last prompt and git state.
+- **Repository map:** Uses tree-sitter to build a concise index of function signatures across your codebase, giving the local model architectural context without blowing its context window.
 
 Everything the four can do, flag by flag and command by command: [the reference](cli-reference.md). How to get really good at it, with remote control, background agents and hooks:
 [module 4b](04b-cli-mastery.md).

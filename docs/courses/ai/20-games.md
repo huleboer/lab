@@ -1,5 +1,7 @@
 # 20. Making games, and bringing old ones back
 
+> **Estimate:** Read: ~15 min | Exercises: ~3.5 h | Total: ~4 h
+
 Games are a good place to learn agents: you see at once whether it works, and a mistake hurts nobody.
 
 ## Part 1: a game from scratch

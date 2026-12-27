@@ -1,5 +1,7 @@
 # 12d. Is it good enough? Evaluation and cost
 
+> **Estimate:** Read: ~12 min | Exercises: ~1.8 h | Total: ~2 h
+
 > Run on 2026-12-26 with four models through the [sandbox](../../sandbox.md). Few cases and few runs: the point is the method, not a ranking of models.
 
 ## What this means

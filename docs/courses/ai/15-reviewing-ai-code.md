@@ -1,5 +1,7 @@
 # 15. Reviewing what the AI made
 
+> **Estimate:** Read: ~12 min | Exercises: ~1.8 h | Total: ~2 h
+
 ## What this means
 
 Agents write faster than people read. The queue moves from writing to **reviewing**, and the easy way out is to press

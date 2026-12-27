@@ -1,5 +1,7 @@
 # 12b. Build an agent yourself
 
+> **Estimate:** Read: ~12 min | Exercises: ~1.8 h | Total: ~2 h
+
 ## What this means
 
 You understand agents best by writing one. It is about a hundred lines, and there is no magic in them: Claude Code, Codex and n8n's agent node

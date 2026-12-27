@@ -1,5 +1,7 @@
 # 18. Mail, calendar and documents: Google and Microsoft
 
+> **Estimate:** Read: ~10 min | Exercises: ~1.8 h | Total: ~2 h
+
 > Written from the vendors' pages, not tried with an account. Tick it off in [Still to try](still-to-try.md).
 
 ## What this means

@@ -1,5 +1,7 @@
 # 21. Capstone and cheat sheet
 
+> **Estimate:** Read: ~10 min | Exercises: ~3.8 h | Total: ~4 h
+
 ## Capstone: one thing, all the way
 
 Make something small that you will really use, with everything you have learnt. Suggestions: a status page for your

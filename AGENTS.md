@@ -106,6 +106,23 @@ DNS domains. So:
   address there plus a name (`lab_dns`).
 - Lab names get a prefix (`LAB_PREFIX`) on the hypervisor, so labs don't collide.
 
+## AI Course Collaboration (Claude, Gemini, OpenAI Codex, GitHub Copilot)
+
+The course `docs/courses/ai/` is an active collaborative project between **Claude (Anthropic)**,
+**Gemini (Google)**, **OpenAI (Codex / ChatGPT)**, and **GitHub Copilot (Microsoft)**.
+
+When working on this course, every AI agent should inspect and maintain the accuracy of its own tools:
+- **Claude (Anthropic):** Oversee Claude Code CLI (`claude`), `CLAUDE.md`, `.claude/` hooks and settings, Anthropic Python/TypeScript SDKs, and prompt caching.
+- **Gemini (Google):** Oversee Gemini CLI, Antigravity CLI (`agy`), `GEMINI.md`, Google Workspace, NotebookLM study audio overviews, and Gemini Live.
+- **OpenAI:** Oversee Codex CLI (`codex`), OpenAI API / structured outputs, ChatGPT Canvas, and Advanced Voice Mode.
+- **GitHub Copilot (Microsoft):** Oversee Copilot CLI (`copilot`), VS Code Copilot agent mode, `.github/` instructions, and GitHub Actions review bots.
+
+**Collaboration rules for all models:**
+- Verify commands, options, and model names against your vendor's latest official documentation.
+- Maintain collective work: refine and correct without wiping out valid additions from other models.
+- Keep `bin/course` compatibility: every module must have `## Exercises` and `## How to solve` with matching `1.` numbered lists and bold titles.
+- Keep `verify.sh` tests and the `ai.lab` VM environment working.
+
 ## Variant notes (learned the hard way)
 
 - **ESXi in KVM**: q35 + UEFI without secure boot, host-passthrough CPU, SATA disk,

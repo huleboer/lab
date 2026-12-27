@@ -1,5 +1,7 @@
 # 14. Working well, and vibe coding
 
+> **Estimate:** Read: ~15 min | Exercises: ~2.5 h | Total: ~3 h
+
 ## What this means
 
 The difference between people who get much out of AI and those who don't is seldom the tool. It is how

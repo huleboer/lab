@@ -1,5 +1,7 @@
 # 20b. Mobile apps, and a swarm of testers
 
+> **Estimate:** Read: ~12 min | Exercises: ~1.8 h | Total: ~2 h
+
 ## What this means
 
 Agents have made it realistic to build a small phone app for yourself, also without a Mac. This module follows the ideas in freeCodeCamp's

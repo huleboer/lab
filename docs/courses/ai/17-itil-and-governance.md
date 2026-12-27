@@ -1,5 +1,7 @@
 # 17. ITIL 5, service management and governance
 
+> **Estimate:** Read: ~12 min | Exercises: ~1.8 h | Total: ~2 h
+
 ## What this means
 
 ### ITIL (Version 5) and AI

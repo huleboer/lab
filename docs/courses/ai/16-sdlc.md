@@ -1,5 +1,7 @@
 # 16. AI in the software development lifecycle
 
+> **Estimate:** Read: ~12 min | Exercises: ~2.5 h | Total: ~3 h
+
 ## What this means
 
 So far: one person and an agent. In a team, AI goes into every step from idea to operations, and the

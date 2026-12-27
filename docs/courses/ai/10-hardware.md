@@ -1,5 +1,7 @@
 # 10. Hardware for local AI: GPUs, memory, speed, sharing
 
+> **Estimate:** Read: ~15 min | Exercises: ~1.8 h | Total: ~2 h
+
 ## What this means
 
 Two numbers decide almost everything:

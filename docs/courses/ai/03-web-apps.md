@@ -1,5 +1,7 @@
 # 3. In the browser
 
+> **Estimate:** Read: ~12 min | Exercises: ~1.8 h | Total: ~2 h
+
 > Written from the vendors' pages, not tried with an account. Tick it off in [Still to try](still-to-try.md).
 
 ## What this means

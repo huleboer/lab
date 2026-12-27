@@ -1,5 +1,7 @@
 # 5. In the editor: VS Code and Antigravity
 
+> **Estimate:** Read: ~15 min | Exercises: ~2.5 h | Total: ~3 h
+
 > Tried on 2026-12-26 in VS Code, with models through the [sandbox](../../sandbox.md): Copilot (*Ask*, inline chat, plan with a comment,
 > checkpoint, *Compare models*) and the Codex extension. **Not** tried: completion, a task in Claude's extension, Remote-SSH
 > and Antigravity's app. Those parts are from the vendors' pages: see [Still to try](still-to-try.md).

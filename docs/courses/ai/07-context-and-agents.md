@@ -1,5 +1,7 @@
 # 7. Context, memory, and one agent or many
 
+> **Estimate:** Read: ~15 min | Exercises: ~2.5 h | Total: ~3 h
+
 ## What this means
 
 ### The context is the agent's desk
@@ -20,6 +22,14 @@ So keep the desk clean:
 - **Put what must survive in a file.** A `PLAN.md` that the agent updates survives any
   compaction, any new session, and any change of tool.
 - **Two failed attempts: start again** with a better request that says what didn't work.
+
+### The "Needle in a Haystack" and "Lost in the Middle" traps
+
+Modern models boast context windows from 128,000 to 2,000,000 tokens. But large context windows create two serious traps:
+
+- **Attention dilution:** When you dump 50,000 tokens of raw logs, huge diffs, or entire codebases into the prompt, the model's reasoning and tool-calling accuracy drop sharply.
+- **Lost in the middle:** Empirical benchmarks show that transformer models recall information placed near the very beginning (system prompt) and the very end (latest turn) far better than critical facts buried in the middle third of a large context.
+- **The operational rule:** Filter data *before* the model sees it (`grep -E`, `jq`, `sed`, or targeted file reading). Always point to the exact location rather than hoping the model will fish the needle out of a noisy haystack.
 
 ### Memory
 

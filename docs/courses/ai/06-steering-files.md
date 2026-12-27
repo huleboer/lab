@@ -1,5 +1,7 @@
 # 6. The files that steer agents
 
+> **Estimate:** Read: ~15 min | Exercises: ~3.5 h | Total: ~4 h
+
 ## What this means
 
 An agent starts every session knowing nothing about you or your project. These files tell it.
@@ -183,6 +185,18 @@ codex mcp add host-facts -- python3 /path/to/server.py
 Three warnings. Each server's tools take up context. A server runs with *your* rights. And
 what it returns is text from outside, which can contain instructions (module 8). If a
 command-line tool does the job (`gh`, `kubectl`), the agent can already use that.
+
+### Discovering community MCP servers
+
+The Model Context Protocol has become an open standard (<https://modelcontextprotocol.io>). Instead of writing custom plugins for every AI tool, you or your team connect existing servers:
+
+- **Where to find them:** The official directory at <https://modelcontextprotocol.io> and curated community registries on GitHub (`modelcontextprotocol/servers`).
+- **Key servers for DevOps and Ops:**
+  - **Databases:** PostgreSQL, SQLite, Redis, Elasticsearch (query schema, explain plans, read-only queries).
+  - **Infrastructure:** Kubernetes MCP server (pods, deployments, namespaces, events), Docker MCP, Proxmox VE MCP.
+  - **Observability:** Grafana MCP (PromQL, Loki log queries, dashboards, active alerts).
+  - **Version Control & CI:** GitHub MCP, GitLab Duo MCP.
+- **Context budget warning:** Every tool exposed by an MCP server adds its name, description, and JSON argument schema into the agent's context window on *every single request*. Connecting 10 servers can easily consume 10,000 to 20,000 tokens before you even type your prompt. Keep them scoped to specific projects (via `.mcp.json`) rather than enabling everything globally.
 
 ## Exercises
 

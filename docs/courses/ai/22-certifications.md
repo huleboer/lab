@@ -1,5 +1,7 @@
 # 22. Certifications
 
+> **Estimate:** Read: ~10 min | Exercises: ~20 min | Total: ~½ h
+
 Read on 2026-12-26. Most of these are new and change often: open the link before you pay. Prices are from the
 vendor's page, except those marked *, which are from third parties. "?" means we didn't find it.
 

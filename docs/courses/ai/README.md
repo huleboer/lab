@@ -9,44 +9,65 @@ software delivery (GitHub, GitLab) and service management (ITIL 5). And music, v
 The course is about **use**, not about training models. Each module has a short
 explanation, exercises you do for real, and solutions.
 
+*This course is an active collaborative project between Claude (Anthropic), Gemini (Google), OpenAI (Codex / ChatGPT), and GitHub Copilot (Microsoft). Each model reviews and verifies the technical accuracy of its own tools, CLI arguments, and steering files.*
+
 **Everything here was checked against the vendors' own pages on 2026-12-26** unless a line
 says otherwise (module 15b, the Antigravity part of 7 and the model table in 9: 2026-12-27). Read is not the same as tried: see [Still to try](still-to-try.md). This field changes monthly: prices, model names and menu labels above all.
 The ideas (context, permissions, checks, sandboxes) change slowly: learn those, look the
 rest up. When a command fails, `claude --help`, `copilot help`, `agy --help` win over this text.
 
+## Time estimates & Structure
+
+- **Total Course:** 29 modules | **Read:** ~6.5 hours | **Exercises:** ~65 hours | **Total:** ~71 hours
+- **Fast-Track (Operations, DevOps, SRE):** 16 modules | **Read:** ~3.8 hours | **Exercises:** ~38 hours | **Total:** ~42 hours
+- **Reading only (Audiobook mode):** You can listen to the entire theoretical foundation of the course in ~6.5 hours via `docs/courses/ai/make-audio.sh` without touching keyboard or mouse.
+
+### Organized in 5 Bite-Sized Blocks (Bolker)
+
+Break the course into manageable steps so you always have a clear finish line in sight:
+
+| Block | Focus | Modules | Read | Exercises | Total |
+|---|---|---|---|---|---|
+| **Block 1: Foundations & Terminal** | Basics, pricing, CLI agents (`claude`, `codex`, `copilot`, `agy`, `aider`), terminal mastery | 1, 2, 4, 4b | ~50 min | ~9 h | ~10 h |
+| **Block 2: Steering, Context & Safety** | Steering files (`AGENTS.md`, skills), context hygiene, prompt injection & sandboxes, review | 6, 7, 8, 14, 15 | ~1.2 h | ~14 h | ~15 h |
+| **Block 3: Operations, SRE & CI/CD** | Incident response, safe rights, log sanitization, IaC linters, LiteLLM gateway, CI review bots, ITIL 5 | 16b, 15b, 16, 17 | ~1 h | ~11 h | ~12 h |
+| **Block 4: Automation & Agent Building** | Workflows (n8n, CrewAI), coding an agent in Python, model APIs, prompt caching, evaluation | 12, 12b, 12c, 12d, 11 | ~1.2 h | ~11 h | ~12 h |
+| **Block 5: Local Models, Media & Capstone** | Local open models (Ollama, vLLM, Gufo), hardware, TTS/voice, games/media, your own capstone | 9, 10, 19, 20, 20b, 21, 22 | ~1.5 h | ~17 h | ~18 h |
+| *(Optional Extras)* | Browser web apps, editor UI, browser automation, office apps | 3, 5, 13, 18 | ~50 min | ~7 h | ~8 h |
+
 ## Modules
 
-| # | Module | You can afterwards | Time |
-|---|---|---|---|
-| 1 | [How it works](01-foundations.md) | explain tokens, context, agents; prompt well; spot made-up answers | 2 h |
-| 2 | [Plans and costs](02-plans-and-costs.md) | choose what to pay for, and cap it | 1 h |
-| 3 | [In the browser](03-web-apps.md) | use Projects, Artifacts, Canvas, Deep Research; build an app without an editor | 2 h |
-| 4 | [In the terminal](04-cli-agents.md) | work with Claude Code, Codex, Copilot CLI and Antigravity CLI; script them | 3 h |
-| 4b | [Really good at the command line](04b-cli-mastery.md) | steer, run in the background, remote control, hooks in all four, tmux and "is it done?"; [full reference](cli-reference.md) | 4 h |
-| 5 | [In the editor](05-editors.md) | plan, review and steer agents in VS Code and Antigravity | 3 h |
-| 6 | [Files that steer agents](06-steering-files.md) | write AGENTS.md, CLAUDE.md, skills, custom agents, hooks; add MCP servers | 4 h |
-| 7 | [Context, memory, many agents](07-context-and-agents.md) | keep a session sharp; improve the harness, not just the prompt; decide between one agent and several; run a swarm in Antigravity | 3 h |
-| 8 | [Sandboxing and security](08-sandboxing.md) | let an agent work alone without betting your machine on it | 3 h |
-| 9 | [Local models](09-local-models.md) | run Ollama and llama.cpp, and point agents at them; know the current open models, and Gufo for AMD | 2 h |
-| 10 | [Hardware](10-hardware.md) | say what a model needs and how fast it will be; NVIDIA, AMD, Intel, Apple; share a GPU between VMs | 2 h |
-| 11 | [Hugging Face, PyTorch, CUDA](11-python-and-cuda.md) | know what the pieces are, and use a model from Python | 2 h |
-| 12 | [n8n and CrewAI](12-automation.md) | build an AI workflow, and a crew of agents in Python | 3 h |
-| 12b | [Build an agent yourself](12b-build-an-agent.md) | write the loop, the tools and the brakes in plain Python | 2 h |
-| 12c | [Calling the models from code](12c-model-apis.md) | use the Claude and OpenAI APIs: tools, fixed forms, caching, cost; agent SDKs | 3 h |
-| 12d | [Is it good enough?](12d-evaluation.md) | test models and prompts against each other, and choose by quality and price | 2 h |
-| 13 | [AI in the browser](13-browser-agents.md) | use browser agents safely, and turn them into scripts | 2 h |
-| 14 | [Working well, and vibe coding](14-working-well.md) | get reliable results; know when vibe coding is fine | 3 h |
-| 15 | [Reviewing what the AI made](15-reviewing-ai-code.md) | get useful summaries from agents, and review at your own level | 2 h |
-| 15b | [Automatic and interactive review](15b-automatic-review.md) | have Copilot, Claude, Gemini, Codex or Duo review on GitHub and GitLab, and go through a change with an agent | 3 h |
-| 16 | [AI in the SDLC](16-sdlc.md) | use agents from issue to production, on GitHub and GitLab | 3 h |
-| 16b | [Operations, DevOps, SRE](16b-operations.md) | investigate incidents, give an agent safe access, automate, run AI as a service | 4 h |
-| 17 | [ITIL 5 and governance](17-itil-and-governance.md) | place AI in service management; know the rules that apply | 2 h |
-| 18 | [Mail, calendar, documents](18-office-apps.md) | use Gemini in Workspace and Copilot in Microsoft 365 | 2 h |
-| 19 | [Songs, images, video](19-music-images-video.md) | make them, and know where the limits go | 2 h |
-| 20 | [Games, new and old](20-games.md) | make a game with an agent; modernize an old one the right way | 4 h |
-| 20b | [Apps, and a swarm of testers](20b-apps.md) | plan a phone app; let several agents test at once | 2 h |
-| 21 | [Capstone and cheat sheet](21-capstone.md) | do it all once, end to end; find your way in tools not covered | 4 h |
-| 22 | [Certifications](22-certifications.md) | pick one that says something about use | ½ h |
+| # | Module | You can afterwards | Read | Lab / Exercises | Total |
+|---|---|---|---|---|---|
+| 1 | [How it works](01-foundations.md) | explain tokens, context, agents; prompt well; spot made-up answers | 10 min | 1.8 h | ~2 h |
+| 2 | [Plans and costs](02-plans-and-costs.md) | choose what to pay for, and cap it | 8 min | 50 min | ~1 h |
+| 3 | [In the browser](03-web-apps.md) | use Projects, Artifacts, Canvas, Deep Research; build an app without an editor | 12 min | 1.8 h | ~2 h |
+| 4 | [In the terminal](04-cli-agents.md) | work with Claude Code, Codex, Copilot CLI, Antigravity CLI and Aider; script them | 15 min | 2.5 h | ~3 h |
+| 4b | [Really good at the command line](04b-cli-mastery.md) | steer, run in the background, remote control, hooks in all four, tmux and "is it done?"; [full reference](cli-reference.md) | 20 min | 3.5 h | ~4 h |
+| 5 | [In the editor](05-editors.md) | plan, review and steer agents in VS Code and Antigravity | 15 min | 2.5 h | ~3 h |
+| 6 | [Files that steer agents](06-steering-files.md) | write AGENTS.md, CLAUDE.md, skills, custom agents, hooks; add and discover MCP servers | 15 min | 3.5 h | ~4 h |
+| 7 | [Context, memory, many agents](07-context-and-agents.md) | keep a session sharp; needle in a haystack; improve the harness, not just the prompt; one agent or many | 15 min | 2.5 h | ~3 h |
+| 8 | [Sandboxing and security](08-sandboxing.md) | let an agent work alone without betting your machine on it | 15 min | 2.5 h | ~3 h |
+| 9 | [Local models](09-local-models.md) | run Ollama and llama.cpp; know current open models (Qwen, DeepSeek R1, Llama 3), and Gufo for AMD | 12 min | 1.8 h | ~2 h |
+| 10 | [Hardware](10-hardware.md) | say what a model needs and how fast it will be; NVIDIA, AMD, Intel, Apple; share a GPU between VMs | 15 min | 1.8 h | ~2 h |
+| 11 | [Hugging Face, PyTorch, CUDA](11-python-and-cuda.md) | know what the pieces are, and use a model from Python | 12 min | 1.8 h | ~2 h |
+| 12 | [n8n and CrewAI](12-automation.md) | build an AI workflow, and a crew of agents in Python | 15 min | 2.5 h | ~3 h |
+| 12b | [Build an agent yourself](12b-build-an-agent.md) | write the loop, the tools and the brakes in plain Python | 12 min | 1.8 h | ~2 h |
+| 12c | [Calling the models from code](12c-model-apis.md) | use Claude and OpenAI APIs: tools, structured outputs, prompt caching, cost; agent SDKs | 15 min | 2.5 h | ~3 h |
+| 12d | [Is it good enough?](12d-evaluation.md) | test models and prompts against each other, and choose by quality and price | 12 min | 1.8 h | ~2 h |
+| 13 | [AI in the browser](13-browser-agents.md) | use browser agents safely, and turn them into scripts | 12 min | 1.8 h | ~2 h |
+| 14 | [Working well, and vibe coding](14-working-well.md) | get reliable results; know when vibe coding is fine | 15 min | 2.5 h | ~3 h |
+| 15 | [Reviewing what the AI made](15-reviewing-ai-code.md) | get useful summaries from agents, and review at your own level | 12 min | 1.8 h | ~2 h |
+| 15b | [Automatic and interactive review](15b-automatic-review.md) | have Copilot, Claude, Gemini, Codex or Duo review on GitHub and GitLab, and go through a change with an agent | 15 min | 2.5 h | ~3 h |
+| 16 | [AI in the SDLC](16-sdlc.md) | use agents from issue to production, on GitHub and GitLab | 12 min | 2.5 h | ~3 h |
+| 16b | [Operations, DevOps, SRE](16b-operations.md) | investigate incidents, safe rights, log sanitization, IaC linters, LiteLLM gateway, run AI as a service | 18 min | 3.5 h | ~4 h |
+| 17 | [ITIL 5 and governance](17-itil-and-governance.md) | place AI in service management; know the rules that apply | 12 min | 1.8 h | ~2 h |
+| 18 | [Mail, calendar, documents](18-office-apps.md) | use Gemini in Workspace and Copilot in Microsoft 365 | 10 min | 1.8 h | ~2 h |
+| 19 | [Voice, audio, music, video](19-music-images-video.md) | talk to AI hands-free, turn text to audio, make songs and video | 15 min | 1.8 h | ~2 h |
+| 20 | [Games, new and old](20-games.md) | make a game with an agent; modernize an old one the right way | 15 min | 3.5 h | ~4 h |
+| 20b | [Apps, and a swarm of testers](20b-apps.md) | plan a phone app; let several agents test at once | 12 min | 1.8 h | ~2 h |
+| 21 | [Capstone and cheat sheet](21-capstone.md) | do it all once, end to end; find your way in tools not covered | 10 min | 3.8 h | ~4 h |
+| 22 | [Certifications](22-certifications.md) | pick one that says something about use | 10 min | 20 min | ~½ h |
 
 **[Still to try](still-to-try.md)** is a checklist of what was not tested when the course was written (everything that needs
 a login or a GPU: the cloud tools, VS Code, Gmail, Outlook), of cloud topics that are
@@ -55,18 +76,31 @@ missing and the access needed to write them, and of the certifications to look i
 In a hurry: 1, 2, 4, 6, 8, 14 and 15 are the core. No programming: 1, 2, 3, 8, 13, 18 and 19.
 **Operations, DevOps or SRE**: 1, 2, 4, 4b, 6, 8, **16b**, 12, 12b, 12c, 12d, 9, 10, 15b, 16, 17; then the rest as you like.
 
-## Read, tick and remember
+## Tracking progress & Countdown (`course`)
 
-Two tools are recommended for going through the course, besides `course` in this repo, which keeps track of what you have read, done and passed in the lab:
+The repository includes a dedicated CLI tracker (`course`) that handles progress and Anki cards so you can see your countdown at every step:
+
+```bash
+# 1. Initialize your private progress directory (done once):
+course init ~/progress
+
+# 2. View your progress bar and countdown:
+course show ai
+# Output shows:
+# ai  [###.......]  read 4/29, exercises 18/181 (163 exercises remaining)
+
+# 3. What to do next (zero decision fatigue):
+course next ai
+# Prints: next: 4b.1 A background task
+
+# 4. Mark an item as completed to tick down the remaining counter:
+course done ai 4b.1 -m "tested in tmux"
+```
+
+Two tools are recommended for going through the course, besides `course` in this repo:
 
 - **[Obsidian](https://obsidian.md/download)** to read it, tick the exercises and write your own notes.
 - **[Anki](https://apps.ankiweb.net/)** to remember it: `course anki ai` makes cards of the exercises and solutions.
-
-```
-course next ai
-```
-
-How to set it up, with a private backup in git: [Keeping track, and remembering](../../progress.md).
 
 ## The lab
 
@@ -104,6 +138,76 @@ gh auth login     # for the GitHub exercises
 
 A login leaves a token on the VM. `mklab down ai` deletes it with the VM; also revoke it in the
 account's settings if you lend the machine to anybody.
+
+## Audio and video: listen or watch instead of reading
+
+Reading hours of technical documentation on a screen causes fatigue, especially if you have a physical injury or prefer learning by listening. Here are the three ways to turn this course into audio or video:
+
+### Duration and file size estimates
+
+| Format | Per Module | Entire Course (29 modules) | Fast-Track (16 modules) | Typical Size |
+|---|---|---|---|---|
+| **MP3 Audiobook (`make-audio.sh`)** | 8–18 min | ~6 hours | ~3.8 hours | ~10–20 MB / module (~350 MB total) |
+| **Podcast (NotebookLM Deep Dive)** | 10–15 min | ~5.5 hours (or ~1.5 h grouped by block) | ~3.5 hours | ~12–15 MB / episode |
+| **Video with Slides (Marp + ffmpeg)** | 8–18 min | ~6 hours | ~3.8 hours | ~30–50 MB / module (~1.2 GB total) |
+
+### 1. Batch MP3 Audiobooks (`make-audio.sh`)
+
+Use the included helper script `make-audio.sh`. It automatically strips code fences, table pipes, and URL noise from the Markdown files so the speech flows naturally, then generates high-quality neural MP3s via Microsoft Edge's free TTS API (`edge-tts`):
+
+1. **Prerequisite:** Install `edge-tts`:
+   ```bash
+   pip install edge-tts
+   ```
+2. **Convert all modules in one run:**
+   ```bash
+   docs/courses/ai/make-audio.sh
+   ```
+   All generated files are saved to `docs/courses/ai/audio/*.mp3` (ignored by git).
+3. **Convert a single module or certification guide:**
+   ```bash
+   # A specific course module:
+   docs/courses/ai/make-audio.sh 16b-operations.md
+
+   # Or any certification study guide:
+   docs/courses/ai/make-audio.sh docs/certs/rhcsa.md
+   ```
+4. **Change the voice or language:**
+   The default voice is `en-US-GuyNeural`. Change it via `AI_VOICE`:
+   ```bash
+   AI_VOICE="en-US-JennyNeural" docs/courses/ai/make-audio.sh 01-foundations.md
+   # For Norwegian text:
+   AI_VOICE="nb-NO-FinnNeural" docs/courses/ai/make-audio.sh notater.md
+   ```
+   Play with `mpv docs/courses/ai/audio/*.mp3` or transfer the folder to your phone or audio player.
+
+### 2. Conversational Podcasts (Google NotebookLM)
+
+If you prefer an engaging two-person discussion instead of a straight narrator:
+
+1. Open **[Google NotebookLM](https://notebooklm.google.com)** (free with any Google account).
+2. Click **New Notebook**.
+3. Upload the module(s) or certification guides you want to study (e.g. `16b-operations.md` or `cka.md`). You can select up to 50 sources.
+4. In the Notebook guide panel, click **Generate Audio Overview (Deep Dive)**.
+5. Two AI hosts generate a 10–15 minute conversational podcast analyzing your material, comparing tradeoffs, using analogies, and discussing common pitfalls.
+6. Click the three dots menu on the player to **Download Audio (.m4a)** and listen on your phone.
+
+### 3. Video with Slides and Narration
+
+To watch the course as a video presentation with on-screen text and synchronized voiceover:
+
+1. **Option A: Markdown slides + MP3 with Marp and ffmpeg:**
+   - Render the Markdown file into presentation slide images:
+     ```bash
+     npx @marp-team/marp-cli --images png 16b-operations.md -o slide.png
+     ```
+   - Combine the slide images with the MP3 generated from `make-audio.sh`:
+     ```bash
+     ffmpeg -loop 1 -framerate 1 -i slide.png -i docs/courses/ai/audio/16b-operations.mp3 \
+       -c:v libx264 -tune stillimage -c:a aac -b:a 192k -pix_fmt yuv420p -shortest 16b-operations.mp4
+     ```
+2. **Option B: AI Talking Head / Presenter:**
+   Take an image of an instructor or presenter and feed the generated MP3 audio into open-source avatar animators like **LivePortrait** or **Hedra** to produce a realistic speaking presenter video.
 
 ## Checking your work
 

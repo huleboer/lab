@@ -1,5 +1,7 @@
 # 15b. Automatic and interactive code review
 
+> **Estimate:** Read: ~15 min | Exercises: ~2.5 h | Total: ~3 h
+
 > Read from the vendors' pages on 2026-12-27. Of what is here, only Copilot's review on GitHub has been tried by us, and the script below
 > with stand-ins for the models: see [Still to try](still-to-try.md).
 

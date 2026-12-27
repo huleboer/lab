@@ -1,5 +1,7 @@
 # 13. AI in the browser, and automating it
 
+> **Estimate:** Read: ~12 min | Exercises: ~1.8 h | Total: ~2 h
+
 ## What this means
 
 Three different things are called "AI in the browser":

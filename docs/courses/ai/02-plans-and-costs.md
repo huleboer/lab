@@ -1,5 +1,7 @@
 # 2. Plans and costs
 
+> **Estimate:** Read: ~8 min | Exercises: ~50 min | Total: ~1 h
+
 Prices in US$ before tax, read on 2026-12-26 from the pages linked here. **Check them before
 you buy**: they change several times a year.
 
