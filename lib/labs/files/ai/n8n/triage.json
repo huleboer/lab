@@ -4,7 +4,7 @@
   "nodes": [
     {
       "id": "a1", "name": "Ticket in", "type": "n8n-nodes-base.webhook", "typeVersion": 2,
-      "position": [0, 0], "webhookId": "triage",
+      "position": [0, 0], "webhookId": "5b0c7a52-3f0e-4d0b-9a56-2f6f3c1f7e10",
       "parameters": { "httpMethod": "POST", "path": "triage", "responseMode": "responseNode", "options": {} }
     },
     {

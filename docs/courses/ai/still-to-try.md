@@ -15,9 +15,12 @@ packet and answer key; no hosted account is needed to check the answers by hand.
 
 **Browser** ([module 3](03-web-apps.md))
 
-- [ ] Claude: a Project with files, an Artifact that you publish and take down again
-- [ ] ChatGPT: a Project, and *Sites*
-- [ ] Gemini: a notebook, and an app in **Canvas** that you change by selecting a part
+- [x] Claude: a Project with files and an instruction, and an Artifact that was changed afterwards (2026-12-28)
+- [ ] Claude: publish an Artifact and take it down again
+- [x] ChatGPT: a Project with files and an instruction (2026-12-28)
+- [ ] ChatGPT: *Sites*
+- [x] Gemini: an app in **Canvas**, changed, broken and repaired with *Fix error*; a notebook with sources, citations and audio (2026-12-28)
+- [ ] Gemini: change a Canvas app by *selecting* a part
 - [ ] Deep Research in one of them, with five of the sources opened
 
 **Terminal** ([module 4](04-cli-agents.md))
@@ -66,14 +69,15 @@ packet and answer key; no hosted account is needed to check the answers by hand.
 - [ ] VS Code to the lab VM over Remote-SSH
 - [x] Copilot: *Ask*, inline chat, `/plan` with a comment on the plan, *Restore Checkpoint*. Without a GitHub login, with models of our own
 - [x] Copilot with a GitHub login: completion, *Code Review*, commit message, *Submit Feedback*, a test in the built-in browser, *Add Element to Chat* (2026-12-28)
-- [ ] Copilot Chat on github.com
+- [x] Copilot Chat on github.com, on a pull request (2026-12-28, [module 15b](15b-automatic-review.md))
 - [x] the Codex extension: fixed the failing test in 7 seconds, and *Undo*
 - [ ] the Claude extension: it opens and shows its modes, but a task stopped at "Credit balance is too low". The API account had only
       credit that came with a plan; `claude -p` works with that, the extension didn't. Log in with the plan, or buy a little credit
 - [x] the Agents window: *Compare models* gave the same task to two models, each in its own worktree
 - [x] Antigravity's app: review with comments on lines, `/plan` with a comment, `/browser`, *Select element* (2026-12-28)
 - [ ] Antigravity: `/grill-me`, and a task in the IDE
-- [ ] Pictures of the other graphical tools (Claude, ChatGPT, Gemini, NotebookLM, Outlook): they need an account. n8n can be done without: start the `ai` lab. Take them with a test account, and look for names and mail addresses before they go in
+- [x] Pictures of Claude, ChatGPT, Gemini, NotebookLM, GitHub, n8n and Open WebUI (2026-12-28)
+- [ ] Pictures of Outlook and the other office tools: they need an account. Use a test account, and look for names and mail addresses before they go in
 - [ ] The same model in two harnesses ([module 7](07-context-and-agents.md), exercise 9): Claude Code and Copilot CLI, the same request, two or three runs in each
 - [ ] Antigravity with several agents ([module 7](07-context-and-agents.md)): `/swarm` with the board and the *Graph* tab, `/run-workflow`, an agent of your own
 

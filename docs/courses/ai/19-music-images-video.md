@@ -1,6 +1,6 @@
 # 19. Voice, audio, music, images and video
 
-> **Estimate:** Read: ~22 min | Exercises: ~2.3 h | Total: ~2¾ h
+> **Estimate:** Read: ~25 min | Exercises: ~2.3 h | Total: ~2¾ h
 
 For hands-free working, studying, creativity, and because you will meet it everywhere. What it is, how it is made, and where the limits go.
 
@@ -96,7 +96,43 @@ If you are studying for certifications (CKA, RHCSA, Vault, Linux) or reading lon
 | **Azure / Google Cloud TTS** | Cloud API | Check price per character and voice | Speech APIs for automated pipelines |
 | **ElevenLabs** | Cloud API | Check plan and character allowance | Speech generation and custom voices |
 
-**NotebookLM: The study podcast.** Upload your study guide (e.g. `docs/certs/rhcsa.md` or `cka.md`) at <https://notebooklm.google.com>. Click **Generate Audio Overview**. Two AI hosts discuss your material for 10–15 minutes: they explain difficult concepts with real-world analogies, challenge each other, and summarize key exam points. You can download the `.m4a` file and listen on your phone.
+**NotebookLM: The study podcast.** Upload your study guide (e.g. `docs/certs/rhcsa.md` or `cka.md`) at <https://notebooklm.google.com>. Click **Audio Overview**. In the *Deep Dive* format, two AI hosts discuss your material for 10–15 minutes: they explain difficult concepts with real-world analogies, challenge each other, and summarize key exam points. You can download the `.m4a` file and listen on your phone.
+
+#### NotebookLM, step by step
+
+It now calls itself *Gemini Notebook*; the address is the same. Pictures from 2026-12-28, with modules 15 and 15b as sources. **Ask first, and make sound afterwards**: then you know that it has understood the sources.
+
+![A notebook with two sources](img/notebook-01-sources.png)
+
+1. *Sources* adds files, web pages or text. Our Markdown files went straight in.
+2. The ticks decide which sources it uses *now*. Take one away to ask only about the other.
+3. Ask here.
+4. *Studio*: audio, video, quiz, flashcards and more, made from the same sources.
+
+We asked for the three things to check first in code made by AI.
+
+![A citation and the place it comes from](img/notebook-02-citation.png)
+
+1. The small number after a sentence.
+2. Point at it: the text it is built on.
+3. Click it: the source opens at the left, with the place marked.
+4. *View source* does the same.
+
+**This is the reason to use NotebookLM.** Checking takes seconds, so do it for everything you will repeat to others. We had two sources, but all three points came from the first: look at the
+numbers to see what it *didn't* use, and ask about that.
+
+![The choices for audio](img/notebook-03-audio.png)
+
+1. The format. *Brief* is short; *Deep Dive* is the long conversation.
+2. The language. The sources can be in another one.
+3. **What it should be about.** Empty gives you a bit of everything. Better: `For a system administrator. Only the order to review in, and why the tests come before the code.`
+4. *Generate now*. It takes some minutes, and you can go on working.
+
+![The player](img/notebook-04-player.png)
+
+1. and 2. Ten seconds back and forward. Ours was 1 minute and 41 seconds long, and the speed is at the left.
+
+There are no numbers in the sound, so nothing shows where a claim comes from. Use it to repeat what you have read, not to learn something you can't check.
 
 **edge-tts: Instant CLI audiobook.** A Python library that reaches Microsoft's neural TTS without an Azure key:
 ```bash
@@ -215,7 +251,7 @@ Tools in late 2026: Google's video models in Gemini, **Runway**, **Kling**, **Se
 ## Exercises
 
 1. **Audiobook from markdown.** Install `edge-tts` with `uv tool install edge-tts`. Pick a study guide or public documentation page from this repo, convert it to an MP3, and listen to the first five minutes.
-2. **Study podcast with NotebookLM.** Go to <https://notebooklm.google.com>, upload `docs/courses/ai/16b-operations.md` (or a cert guide you are studying for), and click *Generate Audio Overview*. How well did the hosts explain the tradeoffs?
+2. **Study podcast with NotebookLM.** Go to <https://notebooklm.google.com>, upload `docs/courses/ai/16b-operations.md` (or a cert guide you are studying for), and ask one question and check two of its citations. Then make an *Audio Overview*, with a sentence about what it should cover. How well did the hosts explain the tradeoffs?
 3. **Voice to text and hands-free apps.** Test voice dictation and app navigation: try Windows 11 Voice Access (`Win+Ctrl+S`), Samsung Voice Access on Android, or Talon/Vimium on Ubuntu. Open Chrome, flip pages in a PDF without touching the mouse, then open Teams, WhatsApp, or Messenger and dictate a two-sentence message hands-free.
 4. **A song with structure.** Write lyrics with a language model about an SRE dealing with an outage at 03:00. Mark `[Verse]`, `[Chorus]`, and `[Outro]`. Generate the track in Suno or Udio.
 5. **Prompt a picture with text.** Prompt an image model to make an incident dashboard showing a green status check and the exact text "SYSTEM OK". Which models spell it correctly?

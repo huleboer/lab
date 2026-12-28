@@ -487,6 +487,7 @@ CrewAI, PyTorch and Playwright in virtualenvs. Everything runs on the CPU.
 | `CLAUDE_CHANNEL` | stable | Claude Code's apt channel (or latest) |
 | `COPILOT_VERSION`, `CODEX_VERSION`, `SRT_VERSION`, `UV_VERSION`, `CREWAI_VERSION`, `AI_TORCH_VERSION`, `AI_ST_VERSION`, `AI_PLAYWRIGHT_VERSION`, `AI_PLAYWRIGHT_MCP_VERSION`, `AI_NODE_MAJOR`, `AI_ANTHROPIC_VERSION`, `AI_OPENAI_VERSION`, `AI_CLAUDE_AGENT_VERSION`, `AI_OPENAI_AGENTS_VERSION` | pinned | |
 | `AI_OLLAMA_IMAGE`, `AI_OPENWEBUI_IMAGE`, `N8N_IMAGE`, `LLAMACPP_IMAGE`, `AI_GGUF_URL`, `AI_GGUF_SHA256` | pinned | |
+| `AI_PGVECTOR_IMAGE`, `AI_EMBED_MODEL` | pinned, nomic-embed-text:latest | the database and the model Open WebUI uses to search in uploaded documents |
 | `AI_NET`, `AI_ISO` | 10.96.0, live-server | |
 
 - **Logins are yours.** Nothing is signed in, and no key is copied to the VM. The local models need no account.
@@ -500,6 +501,12 @@ CrewAI, PyTorch and Playwright in virtualenvs. Everything runs on the CPU.
 - CrewAI doesn't support Ubuntu 26.04's Python 3.14, so the virtualenvs get Python 3.13 from uv.
 - Ollama, Open WebUI and n8n listen on the lab network without TLS, and Ollama has no login. Whoever
   opens Open WebUI and n8n first becomes the administrator: do it right away.
+- Open WebUI's slim image can't read uploaded documents by itself, so the lab adds PostgreSQL with pgvector and lets
+  Ollama make the embeddings. Open WebUI remembers its settings from the first start. In a lab from before 2026-12-28,
+  run `mklab setup ai`, and if uploads still fail, start it from empty. **This deletes its accounts and chats:**
+  `cd /opt/ai-lab && docker compose rm -sf open-webui && docker volume rm ai-lab_open-webui && docker compose up -d`.
+- n8n 3.7.6 answers 404 for the ticket flow from before 2026-12-28. Take the new `triage.json` from
+  `lib/labs/files/ai/n8n/`: the setup doesn't overwrite the one in `~/ai-course`.
 - The lab's user is in the `docker` group, which is the same as root on this VM.
 - Existing files in `~/ai-course` are never overwritten. For a fresh start of one project, delete it and run
   `mklab setup ai`.

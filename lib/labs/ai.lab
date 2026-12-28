@@ -30,6 +30,9 @@ AI_PLAYWRIGHT_MCP_VERSION=${AI_PLAYWRIGHT_MCP_VERSION:-0.0.88}
 # the -rocm image runs on the CPU just as well and is half the size (no CUDA libraries)
 AI_OLLAMA_IMAGE=${AI_OLLAMA_IMAGE:-docker.io/ollama/ollama:0.40.26-rocm}
 AI_OPENWEBUI_IMAGE=${AI_OPENWEBUI_IMAGE:-ghcr.io/open-webui/open-webui:v0.14.3-slim}
+# the slim Open WebUI keeps no documents by itself: a small database beside it does
+AI_PGVECTOR_IMAGE=${AI_PGVECTOR_IMAGE:-docker.io/pgvector/pgvector:0.8.7-pg18}
+AI_EMBED_MODEL=${AI_EMBED_MODEL:-nomic-embed-text:latest}      # must be one of AI_MODELS
 N8N_IMAGE=${N8N_IMAGE:-docker.io/n8nio/n8n:3.7.6}
 LLAMACPP_IMAGE=${LLAMACPP_IMAGE:-ghcr.io/ggml-org/llama.cpp@sha256:0bdbfe8a95b3dfb83830697b688eaf14dbd2ca890eab3eb88626d7d42e28d1e9}
 AI_GGUF_URL=${AI_GGUF_URL:-https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/resolve/f6d5376be1edb4d416d56da11e5397a961aca8ae/Qwen3.5-2B-Q4_K_M.gguf}
@@ -46,7 +49,8 @@ tools() {
 lab_step models "local models (Ollama, Open WebUI)"
 models() {
     lab_script ai1 ai-lab.sh OLLAMA_IMAGE="$AI_OLLAMA_IMAGE" OPENWEBUI_IMAGE="$AI_OPENWEBUI_IMAGE" \
-        OLLAMA_MODELS="$AI_MODELS" OLLAMA_CONTEXT_LENGTH="$AI_CONTEXT"
+        OLLAMA_MODELS="$AI_MODELS" OLLAMA_CONTEXT_LENGTH="$AI_CONTEXT" \
+        PGVECTOR_IMAGE="$AI_PGVECTOR_IMAGE" EMBED_MODEL="$AI_EMBED_MODEL"
 }
 lab_step services "n8n and llama.cpp"
 services() {

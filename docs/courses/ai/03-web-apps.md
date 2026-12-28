@@ -1,8 +1,8 @@
 # 3. In the browser
 
-> **Estimate:** Read: ~12 min | Exercises: ~1.8 h | Total: ~2 h
+> **Estimate:** Read: ~17 min | Exercises: ~1.8 h | Total: ~2 h
 
-> Written from the vendors' pages, not tried with an account. Tick it off in [Still to try](still-to-try.md).
+> The parts with pictures were done with real accounts on 2026-12-28. The rest is from the vendors' pages: see [Still to try](still-to-try.md).
 
 ## What this means
 
@@ -47,7 +47,7 @@ for version-specific claims. Don't praise my questions.
 
 ### Gemini Canvas
 
-gemini.google.com > + (Add files) > **Canvas**, or just ask for an app. Google's guide:
+gemini.google.com > **+** > *More tools* > **Canvas**, or just ask for an app. Step by step with pictures [below](#an-app-in-gemini-canvas-step-by-step). Google's guide:
 <https://support.google.com/gemini/answer/16047321>. You get the chat on the left, the result
 on the right, and can:
 
@@ -59,6 +59,97 @@ on the right, and can:
 
 Claude's **Artifacts** work the same way: ask for a page, app, diagram or document, change it
 by chatting, publish it if you want. In ChatGPT, **Sites** makes and publishes a page or app.
+
+### A project, step by step
+
+Pictures from 2026-12-28. The buttons move; the order of the work doesn't.
+
+**In Claude**: *Projects* > *New project*.
+
+![The New project dialog in Claude](img/claude-01-project.png)
+
+1. A name you will recognise.
+2. What it is for.
+3. The files. Look at the project's page afterwards: are they there? Ours weren't the first time, and we added them again under *Context* > **+**.
+4. *Project coordinator* is for large jobs that run in the background. You don't need it to ask about files.
+
+Then open *Instructions* on the project's page and write: `Answer from the files; say so when the answer is not there. Name the file you used.`
+Ask two things in one message: one that is in the files, and one that isn't.
+
+![Claude's answer, with the file names](img/claude-02-answer.png)
+
+1. The question: how to list and delete labs, *and* what a VMware licence costs.
+2. and 3. Each part names its file. **Open the file and check one of them.** The name is a claim, not proof.
+
+About the price, it said that it "isn't in either file", and offered to look on the web. That is the answer you want.
+
+**In ChatGPT**: *New project*, add the files under *Sources*, then open the project's settings.
+
+![Project settings in ChatGPT](img/chatgpt-01-instructions.png)
+
+1. *Instructions* folds out.
+2. The same text as in Claude.
+3. *Save*. It is easy to forget.
+
+The same question gave the right commands here too. For the price it first said that the files don't have it, and then **searched the web without being asked**.
+If you want only the files, write that: `Do not search the web.`
+
+### An app in Gemini Canvas, step by step
+
+![The menu with More tools and Canvas](img/gemini-01-canvas-menu.png)
+
+1. **+** in the message box (it becomes an × while the menu is open).
+2. *More tools*.
+3. *Canvas*.
+
+![The request, with Canvas chosen](img/gemini-02-prompt.png)
+
+1. *Canvas* is on.
+2. The request. It says what goes in, what comes out, the odd cases, and **asks for test cases**. You find the text under *How to solve*, number 2.
+3. Send.
+
+![The finished calculator](img/gemini-04-tests.png)
+
+1. Try it with something you know the answer to.
+2. The page's own tests: 6 of 6 passed. The app wrote both the code and the tests, so check one by hand too.
+3. *Code* and *Preview*: look at the code, or use the app.
+4. *Ask Gemini*: the next change.
+
+We asked for one small thing: a button that copies the values. **That broke the whole app**:
+
+![The app after the change, with an error](img/gemini-03-error.png)
+
+1. The new button is there, but all the fields are empty.
+2. *Fix error* sends the error back to Gemini. It worked at the first try.
+3. The console, with the real message: `SyntaxError: Unexpected token '}'`. Read it yourself, too: it says whether the *code* is broken or the *answer* is wrong. Gemini sees only the first kind.
+
+Lesson: **test everything again after a small change**, not just the new part. The tests in the page make that one glance.
+
+### The same app as a Claude Artifact
+
+The same request in a normal chat with Claude. The app opens beside the conversation.
+
+![A change to the calculator in Claude](img/claude-03-artifact.png)
+
+1. The change: "Add a button that copies all the values as text. **Do not change anything else.**" The last sentence is worth copying.
+2. What it says it did. Compare it with the page: is the rest the same?
+3. *Share*. Nobody else sees the app until you do that. Read habit 5 above first.
+
+### Is what you write used for training?
+
+Look once in each service, before you put anything from work in it. In both our accounts the switch was **on**.
+
+![Privacy in Claude's settings](img/claude-04-privacy.png)
+
+1. Claude: *Settings* > *Privacy*.
+2. *Help improve our AI models*.
+
+![Data controls in ChatGPT's settings](img/chatgpt-02-privacy.png)
+
+1. ChatGPT: *Settings* > *Data controls*.
+2. *Improve the model for everyone*.
+
+A company account has its own rules, set by the administrator. And turning it off doesn't make it right to paste in a password or a customer's data.
 
 ### When to leave the browser
 

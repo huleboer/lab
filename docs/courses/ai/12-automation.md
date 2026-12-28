@@ -1,6 +1,6 @@
 # 12. n8n and CrewAI
 
-> **Estimate:** Read: ~15 min | Exercises: ~2.5 h | Total: ~3 h
+> **Estimate:** Read: ~20 min | Exercises: ~2.5 h | Total: ~3 h
 
 ## What this means
 
@@ -35,6 +35,81 @@ In the lab: <http://10.96.0.10:5678>. The first account you make is the owner, a
 Community Edition may ask to register for a free key: optional. A local model: credential type *Ollama*, base URL
 `http://host.docker.internal:11434` (n8n runs in a container, where `localhost` is the container itself).
 
+### n8n, step by step
+
+Pictures from n8n 3.7.6 in the lab, 2026-12-28. First a flow from nothing, then how to find out what happened in one.
+
+**1. Choose what starts it.** *Create workflow*, then:
+
+![An empty workflow and the list of triggers](img/n8n-01-trigger.png)
+
+1. *Add first step* opens the list at the right.
+2. Search is quicker than reading the list.
+3. *On webhook call*: another system sends something in.
+4. *On chat message*: you write to it yourself. Choose this one now.
+
+**2. Add the agent.** Click **+** after the trigger, search for *AI Agent*, and close its window again.
+
+![The agent before it has a model](img/n8n-02-agent.png)
+
+1. *Open chat* is how you will test it.
+2. The red triangle: something is missing. Point at it and it says what.
+3. **+** under *Chat Model*: choose *Ollama Chat Model*. The star means that it is required.
+4. **+** under *Tool*: choose *Calculator*.
+
+**3. Connect the model.** In the Ollama node, make a new credential.
+
+![Connection refused with localhost](img/n8n-03-wrong-address.png)
+
+1. The address n8n suggests.
+2. *Couldn't connect*. n8n runs in a container, and there `localhost` is the container itself.
+
+![Connection tested with the right address](img/n8n-04-right-address.png)
+
+1. `http://host.docker.internal:11434`: the machine the container runs on.
+2. *Connection tested successfully*.
+
+Then choose `qwen3.5:2b` in the *Model* list. The field starts with a model that the lab doesn't have.
+
+**4. Try it.** *Open chat*, and ask it to multiply 4096 by 1.37.
+
+![The agent has answered, with the log open](img/n8n-05-run.png)
+
+1. The answer. The `$` and `\times` are maths notation that the chat doesn't draw.
+2. The log, step by step: model, *Calculator*, model again. The model asks for the tool, n8n runs it, and the model gets the result (module 12b is this loop in Python).
+3. What the model sent to the calculator.
+4. What came back: 5611.52. **That is the way to check an agent: did it use the tool, or guess?**
+
+**5. See what happened in a real run.** Now the ticket flow from exercise 1: *...* > *Import JSON*, *Publish*, and send a ticket with `curl`.
+
+![The list of runs](img/n8n-06-executions.png)
+
+1. It must say *Published*. Without it the address answers 404.
+2. *Executions*: every run, also those nobody watched.
+3. Click a run.
+4. The green line shows the way it took: here *false*, so *Normal*.
+
+But this ticket said that *nobody in the Oslo office* can log in. Why not *Urgent*? Double-click *Read the answer*:
+
+![What went in and out of one node](img/n8n-07-data.png)
+
+1. In: the model's answer, word for word.
+2. The expression that picks out the part we need.
+3. Out: `people_affected` is `one`. **The flow did what it should. The model was wrong.** Now you know that the prompt needs work, not the drawing.
+
+**6. When it stops.** We turned off Ollama and sent another ticket. The sender got only `Error in workflow`.
+
+![A run that failed](img/n8n-08-error.png)
+
+1. The red run.
+2. The red node. Everything before it worked, and nothing after it ran.
+3. The reason: *The service refused the connection - perhaps it is offline*.
+4. *Debug in editor* takes the data from this run into the editor, so you can try again with the same ticket.
+
+So: **find the red node, read the message, look at what went in.** If no node is red and the answer is still wrong, go through the nodes from the left until you find the first wrong value.
+
+### Before n8n is used for real
+
 **Before you use it for real**: HTTPS and a login in front, back up both the database *and the encryption key* (without it the
 credentials are lost), a limit on runs, an *error workflow* that tells you, and authentication on webhooks. An
 n8n that is open to the Internet is a house with all your keys in the hall.
@@ -66,8 +141,8 @@ What an agent *is* underneath, and how to write one without a framework: [module
 
 ## Exercises
 
-1. **Import a flow.** Make an owner account in n8n. Import `~/ai-course/n8n/triage.json` (copy the text of the file and
-   paste it on an empty canvas), publish it, and send a ticket with the `curl` line in `n8n/README.md`. Look at the run
+1. **Import a flow.** Make an owner account in n8n. Import `~/ai-course/n8n/triage.json` (*...* > *Import JSON*; the same
+   file is in this repo, in `lib/labs/files/ai/n8n/`), publish it, and send a ticket with the `curl` line in `n8n/README.md`. Look at the run
    under *Executions*.
 2. **Judge the judge.** Send ten tickets you know the answer to. How many are right? Change the system prompt. Better?
    (This is an *evaluation*, the most neglected part of AI work.)
@@ -85,7 +160,8 @@ What an agent *is* underneath, and how to write one without a framework: [module
 ## How to solve
 
 1. If you get 404: the workflow isn't published, or you used the test address (`/webhook-test/`), which works only while
-   the editor waits. The first call is slow: the model must be loaded into memory.
+   the editor waits. If it says *Published* and you still get 404, your copy of `triage.json` is from before 2026-12-28: it had an
+   error that made n8n 3.7.6 register another address. The first call is slow: the model must be loaded into memory.
 2. Write the answers in a table *before* you run. Ours called "Nobody in the Oslo office can log in" a *network* problem
    that affects *one* person: wrong twice, in perfect JSON. Examples in the prompt help more than rules.
 3. The wrong queue. The model has no tools, its answer is forced into a fixed JSON format, and an `If` decides. That is

@@ -1,6 +1,6 @@
 # 9. Local models: Ollama and llama.cpp
 
-> **Estimate:** Read: ~15 min | Exercises: ~2.2 h | Total: ~2½ h
+> **Estimate:** Read: ~18 min | Exercises: ~2.2 h | Total: ~2½ h
 
 ## What this means
 
@@ -123,6 +123,32 @@ What can differ, roughly in the order to check it: the context that was cut (abo
 
 In practice: choose the largest quantization that fits *with the context you need*, change one thing at a time, and run the same cases before and after.
 
+### Open WebUI, step by step
+
+In the lab: <http://10.96.0.10:3000>. Pictures from version 0.14.3, 2026-12-28. The first account you make is the administrator, and exists only on the VM.
+
+![The list of models](img/webui-01-model.png)
+
+1. The name in the message box is the model that answers. Click it to change.
+2. `nomic-embed-text` is in the list, but **can't chat**. It turns text into numbers for searching (module 11).
+3. `qwen3.5:2b` is the one to use here. The lab chooses it for you.
+
+![A document and a question](img/webui-02-document.png)
+
+1. **+** > *Upload Files*.
+2. Wait until the file is listed with its size.
+3. A question you can check. This file is ten lines about a backup routine.
+
+![The answer, with its source](img/webui-03-answer.png)
+
+1. *Read file*: it used the document.
+2. Both parts are right: 8 weeks, and no backup of the test machines.
+3. *1 Source* shows which file. **Open the document and find the sentence.** A small model can name the right file and still read it wrong.
+
+**Start with a short document.** This one took under half a minute on our CPU. With this repo's `labs.md` (35 kB) the model was given over 11,000 tokens, and we stopped
+it after three minutes without a word. On a CPU, *reading* is what costs. The lab therefore turns off thinking and the extra calls Open WebUI makes for titles, tags and search words.
+In an Open WebUI of your own you find them under *Admin Panel* > *Settings*.
+
 ### Connecting the agents
 
 Every one of them can use a local model. `ollama launch claude` sets it up for you; by hand:
@@ -155,7 +181,7 @@ On the VM, where the `ollama` command is in place.
 6. **llama.cpp.** `cd /opt/ai-services && docker compose --profile llamacpp up -d`. The same type of model without Ollama: open <http://10.96.0.10:8080>, and
    call `/v1/chat/completions`. Stop it afterwards.
 7. **Claude Code on a local model.** In `tasks`: "What does tasks.py do?" Then: "Fix the bug in overdue". How far does it get?
-8. **Open WebUI.** Make an account (it exists only on the VM), upload a document, and ask about it.
+8. **Open WebUI.** Make an account (it exists only on the VM), upload a short document, and ask about it. Ask also for something that isn't in it.
 9. **Choose a model.** For your own computer, or one you would like: which model in the table fits, with 32,000 tokens of context? Write down size, licence and expected speed. If you have the
    machine: measure two of them (or Ollama against Gufo on a Ryzen AI) on *the same* three tasks from your own work.
 10. **What does quantization cost?** The lab's `qwen3.5:2b` is Q8. Fetch `qwen3.5:2b-q4_K_M` as well, and run the twelve incidents in `~/ai-course/api/cases.jsonl` through both, three times. Count right answers *and* how
@@ -206,6 +232,7 @@ On the VM, where the `ollama` command is in place.
    read …/tasks.py" it was right, in 40 seconds. Codex with `--oss` ran the command and answered after a little over a minute. So: small models need the
    steps spelled out, and you must check. The fix of the bug is a gamble. With 24 GB of GPU memory and a 27–30 B model it becomes useful.
 8. This is retrieval (RAG): it finds pieces of the document and puts them in the context. Module 11 builds one in 40 lines.
+   If the upload fails in a lab you made before 2026-12-28, see the pitfall in [the lab's documentation](../../labs.md).
 9. Size of the file plus context must fit in memory, with some to spare (module 10 has the sum). Compare the same quantization, or you measure that instead (see 6). And quality first: a
    model that is twice as fast and wrong is slower.
 10. ```bash

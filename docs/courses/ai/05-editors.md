@@ -330,7 +330,7 @@ The name is used for several things, and that is confusing:
 
 - **Copilot in VS Code** is what you see here. The *chat* is the window; Copilot is the agent in it, and you can choose Claude or Codex in the same window.
 - **Copilot on github.com** is a chat in the web browser, at <https://github.com/copilot> and on every page there. Ask it about a repository, an issue or a pull request without having the code on your machine
-  ([GitHub's guide](https://docs.github.com/en/copilot/how-tos/chat-with-copilot/chat-in-github), not tried).
+  ([GitHub's guide](https://docs.github.com/en/copilot/how-tos/chat-with-copilot/chat-in-github)). [Module 15b](15b-automatic-review.md#copilots-review-on-github-step-by-step) shows it on a pull request, with pictures.
 - **Copilot as reviewer** writes comments on a pull request: [module 15b](15b-automatic-review.md).
 - **Copilot CLI** is the one in the terminal ([module 4](04-cli-agents.md)).
 - **Microsoft 365 Copilot** in Word and Outlook is another product, with another bill ([module 18](18-office-apps.md)).

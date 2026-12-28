@@ -1,6 +1,6 @@
 # 15b. Automatic and interactive code review
 
-> **Estimate:** Read: ~15 min | Exercises: ~2.5 h | Total: ~3 h
+> **Estimate:** Read: ~19 min | Exercises: ~2.5 h | Total: ~3 h
 
 > Read from the vendors' pages on 2026-12-27. Of what is here, only Copilot's review on GitHub has been tried by us, and the script below
 > with stand-ins for the models: see [Still to try](still-to-try.md).
@@ -64,6 +64,57 @@ preview, with a billing account; [others write](https://krm.fyi/blog/gemini-code
 pull request it answers to `/gemini review` and `/gemini summary`. Without Google Cloud: Google's action
 [`run-gemini-cli`](https://github.com/google-github-actions/run-gemini-cli) with an API key. We found no official action for Antigravity;
 [`run-agy-sdk`](https://github.com/rsamborski/run-agy-sdk) is one person's demonstration of it. Read such a thing before it gets your key.
+
+### Copilot's review on GitHub, step by step
+
+Pictures from 2026-12-28, in a private test repository. The change adds two commands to a small to-do program, *remove* and *export*: 25 lines, and the tests pass.
+Our account asks for a review of every pull request, so it started by itself. Otherwise: *Reviewers* > *Copilot*. It took just under three minutes.
+
+![The pull request after the review](img/github-01-overview.png)
+
+1. *Ready to merge*, in green. **It only means that no rule stops you.**
+2. *3 unresolved*: this is where the news is.
+3. Copilot as reviewer, and how thorough it was (*Balanced*). The arrows beside it ask for a new review.
+4. The Copilot icon opens a chat about this page.
+
+![The summary and the first comment](img/github-02-findings.png)
+
+1. The conclusion.
+2. The findings, each with a severity. Click one to get to the line.
+3. The comment. A good one has **an input and a wrong result**: "Adding tasks 1 and 2, removing 1, then adding another task produces IDs [2, 2]". You can try that in a minute, and you should.
+4. *Resolve comment*, when it is fixed, or when you have decided not to.
+5. Your reply. Write *why* when you say no: the next reader wonders too.
+
+All three were right, and our tests had caught none of them.
+
+**Take a suggestion.** Two of the three came with finished code:
+
+![A suggested change](img/github-03-suggestion.png)
+
+1. What goes out.
+2. What comes in.
+3. *Ask*: a question about this suggestion, before you decide.
+4. *Add to batch*: collect several in one commit.
+5. *Commit suggestions*.
+
+![The commit message](img/github-04-message.png)
+
+1. **Rewrite this.** Copilot called it a "refactor", but it fixes a bug: titles with a comma ruined the file. `Fix CSV export of titles with commas and quotes` is what you will look for in a year.
+2. This makes a commit on the branch. Nobody has run it yet: wait for the tests, or fetch the branch and run them.
+
+**Ask in the chat.** We opened it from the pull request and chose *Help me review*. It works in a machine in the cloud, and stopped to ask:
+
+![The chat asks before it runs a command](img/github-05-chat-asks.png)
+
+1. The icon that opens and closes the chat.
+2. The command. Read all of it. This one starts with `rm -rf`.
+3. GitHub's own warning about it.
+4. *Allow* or *Deny*. The folder is under `/tmp` on the machine in the cloud, and the rest only fetches the code, so we allowed it. On your own machine the same line deserves a longer look.
+
+![The chat's own findings](img/github-06-chat-answer.png)
+
+1. The same three findings, reached separately. That makes them more likely, but **it is the same vendor twice**, not two independent opinions.
+2. Go on from here: *Show me the smallest test that fails because of number 2.*
 
 ### GitLab
 
