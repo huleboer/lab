@@ -160,6 +160,7 @@ The API keys and the GitHub test repository have opened their rows. Next are the
 - [ ] the current open models in [module 9](09-local-models.md), from Qwen3.8 27B and up: they don't fit in the lab VM
 - [ ] Gufo, on a Ryzen AI machine, against Ollama with the same model
 - [ ] a local model on your own GPU: tokens per second against the table
+- [ ] Q8 against Q4 with the same questions ([module 9](09-local-models.md), exercise 10): the lab VM is enough
 - [ ] CUDA in PyTorch: `torch.cuda.is_available()` says `True` ([module 11](11-python-and-cuda.md))
 - [ ] GPU passthrough to a KVM machine
 - [ ] vGPU, on KVM or VMware: needs a supported card, and for NVIDIA a licence
