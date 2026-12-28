@@ -43,6 +43,8 @@ The most complete and responsive out-of-the-box solution for desktop work:
 
 #### Hands-free setup 2: Samsung & Android (Mobile & Tablet)
 
+This is about steering without hands. For using AI on the phone in general, iPhone included, see [module 3c](03c-phone.md).
+
 Ideal for studying or communicating from a couch or bed while resting arms and shoulders:
 1. **Activation:** Go to **Settings → Accessibility → Interaction and dexterity → Voice Access** (or install *Google Voice Access* from Google Play). Turn it on.
 2. **Hands-free communication:**

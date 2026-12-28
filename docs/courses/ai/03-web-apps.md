@@ -151,6 +151,8 @@ Look once in each service, before you put anything from work in it. In both our 
 
 A company account has its own rules, set by the administrator. And turning it off doesn't make it right to paste in a password or a customer's data.
 
+On the phone the camera and the voice matter more than the window: [module 3c](03c-phone.md).
+
 ### When to leave the browser
 
 When there are many files, a git repository, or commands to run. Copying code between a chat

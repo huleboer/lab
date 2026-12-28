@@ -48,7 +48,7 @@ fast-changing vendor command.
 
 ## Time estimates & Structure
 
-- **Total Course:** 34 modules | **Read:** ~9.5 hours | **Exercises:** ~82 hours | **Total:** ~91.5 hours
+- **Total Course:** 35 modules | **Read:** ~9.7 hours | **Exercises:** ~83.5 hours | **Total:** ~93 hours
 - **Fast-Track (Operations, DevOps, SRE):** 21 modules | **Read:** ~5 hours | **Exercises:** ~53 hours | **Total:** ~58 hours
 - **Reading only (Audiobook mode):** Generate narration with `docs/courses/ai/make-audio.sh`. Playback time depends on the voice and speed; code blocks are omitted.
 
@@ -63,8 +63,8 @@ Break the course into manageable steps so you always have a clear finish line in
 | **Block 3: Operations, SRE & CI/CD** | Incident response, safe rights, log sanitization, IaC linters, LiteLLM gateway, a resident agent, CI review bots, pipelines, ITIL 5 | 16b, 15b, 16, 16c, 17 | ~1.4 h | ~13.5 h | ~15 h |
 | **Block 4: Automation & Agent Building** | Workflows (n8n, CrewAI), coding an agent in Python, model APIs, prompt caching, evaluation | 12, 12b, 12c, 12d, 11 | ~1.2 h | ~10.5 h | ~11.5 h |
 | **Block 5: Local Models, Media & Capstone** | Local open models (Ollama, vLLM, Gufo), hardware, AI on Kubernetes, TTS/voice, games/media, your own capstone | 9, 10, 10b, 19, 20, 20b, 21, 22 | ~2.5 h | ~21 h | ~23.5 h |
-| *(Optional Extras)* | Browser web apps, editor UI, browser automation, office apps | 3, 5, 13, 18 | ~1.5 h | ~8.5 h | ~10 h |
-| **Everything** | | **34 modules** | **~9.5 h** | **~82 h** | **~91.5 h** |
+| *(Optional Extras)* | Browser web apps, phone and tablet, editor UI, browser automation, office apps | 3, 3c, 5, 13, 18 | ~1.7 h | ~10 h | ~11.5 h |
+| **Everything** | | **35 modules** | **~9.7 h** | **~83.5 h** | **~93 h** |
 
 ## Modules
 
@@ -74,6 +74,7 @@ Break the course into manageable steps so you always have a clear finish line in
 | 2 | [Plans and costs](02-plans-and-costs.md) | choose what to pay for, cap it, see what is used and left, and estimate a task | 15 min | 1 h | ~1¼ h |
 | 3 | [In the browser](03-web-apps.md) | use Projects, Artifacts, Canvas, Deep Research; build an app without an editor | 17 min | 1.8 h | ~2 h |
 | 3b | [Work from evidence](03b-grounded-work.md) | verify sources and numbers, handle missing evidence, choose when to use RAG | 12 min | 1 h | ~1¼ h |
+| 3c | [On the phone and tablet](03c-phone.md) | get help through camera and voice on Android and iPhone; know what works in Norwegian; make one-tap shortcuts; follow your agents from the sofa | 13 min | 1.5 h | ~1¾ h |
 | 4 | [In the terminal](04-cli-agents.md) | work with Claude Code, Codex, Copilot CLI, Antigravity CLI and Aider; script them | 15 min | 2.5 h | ~3 h |
 | 4b | [Really good at the command line](04b-cli-mastery.md) | steer, run in the background, remote control, hooks in all four, tmux and "is it done?"; [full reference](cli-reference.md) | 20 min | 3.5 h | ~4 h |
 | 5 | [In the editor](05-editors.md) | plan, review and steer agents in VS Code and Antigravity, step by step with pictures | 40 min | 3 h | ~3.5 h |
@@ -104,9 +105,9 @@ Break the course into manageable steps so you always have a clear finish line in
 | 20b | [Apps, and a swarm of testers](20b-apps.md) | plan a phone app; let several agents test at once | 12 min | 1.8 h | ~2 h |
 | 21 | [Capstone and cheat sheet](21-capstone.md) | do it all once, end to end; find your way in tools not covered | 10 min | 3.8 h | ~4 h |
 | 22 | [Certifications](22-certifications.md) | pick one that says something about use; see how much of each exam the course covers | 14 min | 20 min | ~½ h |
-| | **Total, 34 modules** | | **~9.5 h** | **~82 h** | **~91.5 h** |
+| | **Total, 35 modules** | | **~9.7 h** | **~83.5 h** | **~93 h** |
 
-**Only reading: about 9.5 hours. With all the exercises: about 91.5 hours**, or 18 weeks at 5 hours a week. The totals add up the unrounded
+**Only reading: about 9.7 hours. With all the exercises: about 93 hours**, or 19 weeks at 5 hours a week. The totals add up the unrounded
 reading and exercise times.
 
 **[Still to try](still-to-try.md)** is a checklist of what was not tested when the course was written (everything that needs
@@ -123,7 +124,7 @@ Use 8b, 15b, 16 and 17 when I want the security, review, delivery and governance
 depth. Finish with 21 using a home lab or automation project. For the fun track,
 do 19 for voice, audio, music and video, then 20 or 20b if I feel like making a
 game or app. Module 20b is the Android app path; module 20 is the old-game path,
-with Ubuntu compatibility and 4K as goals. The browser and office modules (3, 5,
+with Ubuntu compatibility and 4K as goals. The browser, phone and office modules (3, 3c, 5,
 13, 18) are there when useful.
 
 When comparing Claude, Gemini and Copilot, I can give each the same small task
@@ -210,7 +211,7 @@ made with the recipes below.
 
 ### Duration, file size, cost, and credits estimates
 
-| Format | Per Module | Entire Course (34 modules) | Open / Free Cost | Cloud API Cost | Typical Size |
+| Format | Per Module | Entire Course (35 modules) | Open / Free Cost | Cloud API Cost | Typical Size |
 |---|---|---|---|---|---|
 | **MP3 Audiobook (`make-audio.sh`)** | 5–25 min (4–20k chars), the hardware module ~50 | ~6.5 hours (~340k chars) | `edge-tts` (online) or Kokoro (local) | per character or plan | 2–9 MB / module (~140 MB total) |
 | **Podcast (Gemini Notebook, Deep Dive)** | about 15 min | ~8 hours (or ~1.5 h grouped by block) | Google account, subject to limits | model and voice usage if generated separately | ~11 MB / episode |

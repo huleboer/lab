@@ -122,6 +122,14 @@ packet and answer key; no hosted account is needed to check the answers by hand.
 - [ ] Cowork: one task with approval before each action, and one *Automation*
 - [ ] the [price](https://www.microsoft.com/microsoft-365-copilot/pricing): the page refused our automated look-up
 
+**Phone and tablet** ([module 3c](03c-phone.md)), all written from the makers' pages
+
+- [ ] Siri AI in Norwegian on an iPhone 16 with iOS 27.3; Visual Intelligence with Camera Control
+- [ ] Gemini Live in Norwegian, with camera and screen, on Samsung and Pixel
+- [ ] Writing Assist in Norwegian on a Fold, dictation from the Flip's cover screen, DeX on the tablet with a terminal and an agent
+- [ ] the shortcut *Short version*, and Claude Code from the phone
+- [ ] pictures for the module: a clean profile, no names or notifications
+
 **The rest**
 
 - [ ] a spend cap in Google Cloud ([module 2](02-plans-and-costs.md)): set it very low in a test project, and see how far past it you get
