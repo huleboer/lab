@@ -44,6 +44,11 @@ Docker on the left. Podman is the same command with `podman`, unless something e
 | **Several** | | |
 | up, down, look | `docker compose up -d`, `down`, `ps`, `logs -f` | `podman compose …` |
 | check the file | `docker compose config` | |
+| **Swarm** | | |
+| start, let others in | `docker swarm init`, `docker swarm join-token worker` | |
+| a stack | `docker stack deploy -c shop.yaml shop`, `docker stack ps shop` | |
+| why doesn't it start? | `docker service ps NAME --no-trunc`, `docker service logs NAME` | |
+| secret, config | `docker secret create`, `docker config create` | `podman secret create`; `--secret NAME,type=env,target=VAR` |
 | **Tidy** | | |
 | what takes the space | `docker system df` | |
 | harmless | `docker container prune`, `docker image prune`, `docker builder prune` | |

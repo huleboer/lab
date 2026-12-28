@@ -2,7 +2,7 @@
 
 From `docker run` to your own apps in your own registry, on networks you understand, with limits you have chosen, and the ability to find out what is wrong when it doesn't work. **Docker and Podman side by side.**
 
-You need to know your way around a Linux command line. Each module has a short explanation, exercises, and solutions. *Every command in the solutions was run in the lab on 2026-12-26* (Docker Engine 29.10, Podman 5.7); what wasn't is said in [Not tested](#not-tested).
+You need to know your way around a Linux command line. Each module has a short explanation, exercises, and solutions. *Every command in the solutions was run in the lab on 2026-12-26 (11b and 14b on 2026-12-28)* (Docker Engine 29.10, Podman 5.7); what wasn't is said in [Not tested](#not-tested).
 
 **Easier to read as a web site:** the same text with a menu and search is at <https://huleboer.github.io/lab/courses/containers/>.
 
@@ -21,15 +21,17 @@ You need to know your way around a Linux command line. Each module has a short e
 | 9 | [CPU, memory and other limits](09-resources.md) | set limits, raise them live, prove what is slow | 2 h |
 | 10 | [Compose](10-compose.md) | describe a whole app in one file | 3 h |
 | 11 | [Podman properly](11-podman.md) | rootless, pods, Quadlet and systemd | 3 h |
+| 11b | [Podman on Red Hat](11b-red-hat.md) | SELinux, UBI, firewall, and the trial exam solved: the last bit to EX188 | 4 h |
 | 12 | [Security](12-security.md) | take away rights, scan, sign | 2 h |
 | 13 | [Troubleshooting](13-troubleshooting.md) | repair twelve broken containers | 4 h |
 | 14 | [Running it for real](14-operations.md) | logs, cleaning, updates, swarm, on to Kubernetes | 3 h |
+| 14b | [Swarm in depth](14b-swarm-dca.md) | locks, backup, stacks, certificates, first Kubernetes: the last bit to DCA | 5 h |
 | 15 | [All of it, once](15-capstone.md) | put an app in production | 4 h |
 | 16 | [Certifications](16-certifications.md) | choose; EX188 and DCA mapped to the modules | ½ h |
 
 And the [cheat sheet](cheatsheet.md), to have beside you.
 
-**In a hurry:** 2, 4, 6, 7, 9, 13. **Aiming for EX188:** all but 14, with `podman`.
+**In a hurry:** 2, 4, 6, 7, 9, 13. **Aiming for EX188:** all but 14 and 14b, with `podman`. **Aiming for DCA:** all but 11b. **Neither:** skip 11b and 14b.
 
 ## Read, tick and remember
 
@@ -67,9 +69,10 @@ PASS or FAIL for each thing that leaves a trace. It changes nothing. The broken 
 
 ## Not tested
 
-- **Red Hat with SELinux**: `:Z` and `:z`. The lab is Ubuntu. For EX188, do modules 5 and 11 once more in the lab `rhel`.
+- **RHEL itself**: module 11b was run on AlmaLinux 10 with SELinux, and with Podman 6.1, not the exam's Podman 5.
+- **Mirantis' products** (MKE, MSR) in 14b: described from their documentation.
 - `macvlan`/`ipvlan`, MTU over VPN, `docker compose watch`, and Docker/Podman Desktop on Mac and Windows: described from the documentation.
-- The capstone (15) as a whole, and the trial exam in 16: the parts were run, not the sum.
+- The capstone (15) as a whole: the parts were run, not the sum. The trial exam in 16 was run, except task 7 (the broken containers, translated to Podman).
 
 Things that surprised us while testing are marked in the text: `localhost` that means IPv6 (6, 13), containers that don't come back after `live-restore` is turned off (14), `kill -9` that does nothing to process 1 (2), and Ubuntu's AppArmor that
 stops Podman from tidying up its network (the lab repairs it; see [docs/labs.md](../../labs.md)).

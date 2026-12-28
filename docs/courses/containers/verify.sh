@@ -53,6 +53,13 @@ head_ "14. Running it for real"
 ok "logs have a limit"                      "jq -e '.\"log-opts\".\"max-size\"' /etc/docker/daemon.json"
 ok "no container without a limit on its log" "docker ps -q | xargs -r docker inspect -f '{{.HostConfig.LogConfig.Type}} {{index .HostConfig.LogConfig.Config \"max-size\"}}' | awk '\$1==\"json-file\" && NF<2 {bad=1} END{exit bad}'"
 
+head_ "14b. Swarm in depth (while the swarm is up)"
+ok "this is a manager"                      "docker node ls"
+ok "a host has a label"                     "docker node ls -q | xargs docker node inspect -f '{{.Spec.Labels}}' | grep -q disk:"
+ok "a stack is running"                     "docker stack ls --format '{{.Name}}' | grep -q ."
+ok "  with a secret and a config"           "docker service ls -q | xargs docker service inspect | jq -e '([.[].Spec.TaskTemplate.ContainerSpec.Secrets[]?] | length > 0) and ([.[].Spec.TaskTemplate.ContainerSpec.Configs[]?] | length > 0)'"
+ok "  and every copy is up"                 "docker service ls --format '{{.Replicas}}' | awk -F'[/ ]' '\$1!=\$2{bad=1} END{exit bad || !NR}'"
+
 head_ "15. The big one (prod)"
 ok "a compose file or a Quadlet"            "test -s prod/compose.yaml || ls ~/.config/containers/systemd/prod*"
 ok "visits:2.0 is in your registry"         "docker inspect box1:5000/team/visits:2.0 || podman image exists box1:5000/team/visits:2.0"
