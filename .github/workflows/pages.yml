@@ -1,9 +1,9 @@
-# Publishes the AI course (docs/courses/ai) as a web site on GitHub Pages.
-name: Course site
+# Publishes the web site (docs/site/build.py: a front page and the courses) on GitHub Pages.
+name: Web site
 on:
   push:
     branches: [main]
-    paths: [docs/courses/ai/**, docs/site/**, .github/workflows/pages.yml]
+    paths: [docs/courses/**, docs/site/**, .github/workflows/pages.yml]
   workflow_dispatch:
 permissions:
   contents: read

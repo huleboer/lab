@@ -14,7 +14,7 @@ as my interests and available tools change.
 
 *This course is an active collaborative project between Claude (Anthropic), Gemini (Google), OpenAI (Codex / ChatGPT), and GitHub Copilot (Microsoft). Each model reviews and verifies the technical accuracy of its own tools, CLI arguments, and steering files.*
 
-**Easier to read as a web site:** the same text with a menu, search and a dark theme is at <https://huleboer.github.io/lab/>. It is built from these files at every push
+**Easier to read as a web site:** the same text with a menu, search and a dark theme is at <https://huleboer.github.io/lab/courses/ai/>. It is built from these files at every push
 ([how](../../site/build.py)).
 
 Some details were read in vendor documentation on 2026-12-26 and 2026-12-27;

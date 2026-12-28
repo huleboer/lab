@@ -1,11 +1,17 @@
 #!/usr/bin/env python3
-"""Build the AI course as a web site (a book with a menu and search).
+"""Build the web site: a front page, and each course as a book with a menu and search.
 
   docs/site/build.py [OUTDIR]     default: ~/.cache/lab-site/html
 
 Needs mdbook (https://github.com/rust-lang/mdBook/releases). The pages are the course's own
 Markdown files: nothing is written twice. The menu comes from the module table in the README.
+
+  index.html          the front page, with a card for each entry in COURSES
+  courses/NAME/       the course in docs/courses/NAME
+
+A new course: add it to COURSES. Other documentation can get its own folder beside courses/.
 """
+import html
 import os
 import re
 import shutil
@@ -15,8 +21,12 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
-COURSE = ROOT / "docs/courses/ai"
-EXTRA = [("cli-reference.md", "Command reference"), ("videos.md", "Videos"), ("still-to-try.md", "Still to try")]
+COURSES = [  # folder in docs/courses, title, text on the front page, pages after the modules
+    ("ai", "Using AI: a practical course",
+     "Chat, command line agents, editors, local models, automation and office apps, step by step with pictures.",
+     [("cli-reference.md", "Command reference"), ("videos.md", "Videos"), ("still-to-try.md", "Still to try")]),
+]
+MOVED = "ai"  # this course was at the root until 2026-12-28: its old addresses lead to the new ones
 
 
 def repo_url():
@@ -28,19 +38,20 @@ def repo_url():
     return f"https://{m[1]}/{m[2]}" if m else ""
 
 
-def summary(readme):
+def summary(course, extra):
+    readme = (course / "README.md").read_text()
     rows = re.findall(r"^\| (\d+[a-z]?) \| \[([^\]]+)\]\(([^)]+\.md)\)", readme, re.M)
     listed = {r[2] for r in rows}
-    missing = sorted(p.name for p in COURSE.glob("[0-9]*.md") if p.name not in listed)
+    missing = sorted(p.name for p in course.glob("[0-9]*.md") if p.name not in listed)
     if missing:
         sys.exit(f"not in the README's module table: {', '.join(missing)}")
     lines = ["# Summary", "", "[About the course](README.md)", "", "# Modules", ""]
     lines += [f"- [{n}. {title}]({name})" for n, title, name in rows]
-    lines += ["", "# Reference", ""] + [f"- [{t}]({n})" for n, t in EXTRA if (COURSE / n).exists()]
-    return "\n".join(lines) + "\n", listed | {"README.md"} | {n for n, _ in EXTRA}
+    lines += ["", "# Reference", ""] + [f"- [{t}]({n})" for n, t in extra if (course / n).exists()]
+    return "\n".join(lines) + "\n", listed | {"README.md"} | {n for n, _ in extra}
 
 
-def fix_links(text, pages, url):
+def fix_links(text, course, pages, url):
     """Links to files that aren't pages of the book go to the repository instead."""
     def one(m):
         target = m[2]
@@ -49,7 +60,7 @@ def fix_links(text, pages, url):
             return f"{m[1]}(index.html{'#' + anchor if anchor else ''})"
         if not re.fullmatch(r"[\w./-]+", path) or path in pages or path.startswith("img/"):
             return m[0]
-        real = (COURSE / path).resolve()
+        real = (course / path).resolve()
         if not real.exists() or not real.is_relative_to(ROOT):
             sys.exit(f"dead link: {target}")
         kind = "tree" if real.is_dir() else "blob"
@@ -59,24 +70,21 @@ def fix_links(text, pages, url):
     return "".join(parts)
 
 
-def main():
-    if not shutil.which("mdbook"):
-        sys.exit("mdbook is missing: see https://github.com/rust-lang/mdBook/releases")
-    cache = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "lab-site"
-    out = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else cache / "html"
-    work = cache / "work"
-    shutil.rmtree(work, ignore_errors=True)
+def build_course(name, title, extra, work, out, url):
+    course = ROOT / "docs/courses" / name
     src = work / "src"
-    src.mkdir(parents=True)
-    url = repo_url()
-    menu, pages = summary((COURSE / "README.md").read_text())
+    (work / "theme").mkdir(parents=True)
+    src.mkdir()
+    menu, pages = summary(course, extra)
     (src / "SUMMARY.md").write_text(menu)
-    for name in pages:
-        (src / name).write_text(fix_links((COURSE / name).read_text(), pages, url))
-    shutil.copytree(COURSE / "img", src / "img")
+    for page in pages:
+        (src / page).write_text(fix_links((course / page).read_text(), course, pages, url))
+    if (course / "img").is_dir():
+        shutil.copytree(course / "img", src / "img")
     shutil.copy(HERE / "site.css", work)
+    (work / "theme/header.hbs").write_text('<a class="all-courses" href="{{ path_to_root }}../../index.html">&larr; All courses</a>\n')
     (work / "book.toml").write_text(f'''[book]
-title = "Using AI: a practical course"
+title = "{title}"
 language = "en"
 
 [build]
@@ -94,6 +102,42 @@ git-repository-url = "{url}"
 enable = false
 ''')
     subprocess.run(["mdbook", "build", str(work), "-d", str(out)], check=True)
+    return pages
+
+
+def front_page(url):
+    cards = "\n".join(f'<a class="card" href="courses/{name}/index.html"><h2>{html.escape(title)}</h2><p>{html.escape(text)}</p></a>'
+                      for name, title, text, _ in COURSES)
+    return (HERE / "front.html").read_text().replace("@CARDS@", cards).replace("@REPO@", html.escape(url))
+
+
+def moved_page(target):
+    """The page that stands at an old address; it keeps the #heading."""
+    return f'''<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Moved</title>
+<link rel="canonical" href="{target}">
+<script>location.replace("{target}" + location.hash)</script>
+<noscript><meta http-equiv="refresh" content="0; url={target}"></noscript>
+</head><body><p>This page has moved: <a href="{target}">{target}</a></p></body></html>
+'''
+
+
+def main():
+    if not shutil.which("mdbook"):
+        sys.exit("mdbook is missing: see https://github.com/rust-lang/mdBook/releases")
+    cache = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "lab-site"
+    out = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else cache / "html"
+    work = cache / "work"
+    shutil.rmtree(work, ignore_errors=True)
+    out.mkdir(parents=True, exist_ok=True)
+    url = repo_url()
+    for name, title, _, extra in COURSES:
+        pages = build_course(name, title, extra, work / name, out / "courses" / name, url)
+        if name == MOVED:
+            for page in pages - {"README.md"}:
+                old = page.removesuffix(".md") + ".html"
+                (out / old).write_text(moved_page(f"courses/{name}/{old}"))
+    (out / "index.html").write_text(front_page(url))
     print(out / "index.html")
 
 

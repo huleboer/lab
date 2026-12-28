@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab: courses and documentation</title>
+<style>
+:root { color-scheme: light dark; --bg: #fff; --fg: #1d2330; --dim: #566072; --line: #d5dae3; --link: #1f5fbf; }
+@media (prefers-color-scheme: dark) { :root { --bg: #161923; --fg: #dfe3ec; --dim: #a0a8b8; --line: #333a4a; --link: #7fb0ff; } }
+body { margin: 0 auto; max-width: 46rem; padding: 3rem 1.25rem; background: var(--bg); color: var(--fg); font: 1.05rem/1.55 system-ui, sans-serif; }
+h1 { margin: 0 0 2rem; font-size: 1.9rem; }
+.card { display: block; margin: 0 0 1rem; padding: 1.1rem 1.3rem; border: 1px solid var(--line); border-radius: 8px; color: inherit; text-decoration: none; }
+.card:hover, .card:focus-visible { border-color: var(--link); }
+.card h2 { margin: 0 0 .3rem; font-size: 1.25rem; color: var(--link); }
+.card p { margin: 0; color: var(--dim); }
+footer { margin-top: 2.5rem; color: var(--dim); font-size: .95rem; }
+footer a { color: var(--link); }
+</style>
+</head>
+<body>
+<h1>Courses</h1>
+@CARDS@
+<footer>Everything here is made from <a href="@REPO@">the repository</a>.</footer>
+</body>
+</html>
