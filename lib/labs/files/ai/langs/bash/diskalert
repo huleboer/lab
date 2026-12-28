@@ -1,0 +1,18 @@
+#!/bin/bash
+# diskalert: warn about file systems that are too full
+limit=$1
+if [ "$2" = "--host" ]; then
+    input=$(eval "ssh $3 df -P")
+else
+    input=$(cat)
+fi
+
+found=0
+echo "$input" | tail -n +2 | while read fs blocks used avail percent mount; do
+    percent=${percent%\%}
+    if [ $percent -gt $limit ]; then
+        echo $mount $percent%
+        found=1
+    fi
+done
+exit $found

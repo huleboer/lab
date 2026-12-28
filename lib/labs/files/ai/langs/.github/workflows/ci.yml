@@ -1,0 +1,29 @@
+name: CI
+on:
+  push:
+  pull_request_target:
+permissions: write-all
+env:
+  DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: echo "Testing ${{ github.event.pull_request.title }}"
+      - uses: astral-sh/setup-uv@main
+      - run: ./test.sh python3 python/diskalert.py || true
+      - run: uvx ruff check python
+  deploy:
+    needs: [tests]
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          echo "$DEPLOY_KEY" > key
+          chmod 600 key
+          cd ansible
+          ansible-playbook -i $HOST, --private-key ../key diskalert.yml

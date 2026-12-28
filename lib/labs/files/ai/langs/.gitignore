@@ -1,0 +1,6 @@
+ansible/out/
+.ansible/
+__pycache__/
+.mypy_cache/
+.ruff_cache/
+/go/diskalert

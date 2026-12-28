@@ -48,8 +48,8 @@ fast-changing vendor command.
 
 ## Time estimates & Structure
 
-- **Total Course:** 32 modules | **Read:** ~9 hours | **Exercises:** ~77 hours | **Total:** ~86 hours
-- **Fast-Track (Operations, DevOps, SRE):** 19 modules | **Read:** ~4.5 hours | **Exercises:** ~48 hours | **Total:** ~52 hours
+- **Total Course:** 34 modules | **Read:** ~9.5 hours | **Exercises:** ~82 hours | **Total:** ~91.5 hours
+- **Fast-Track (Operations, DevOps, SRE):** 21 modules | **Read:** ~5 hours | **Exercises:** ~53 hours | **Total:** ~58 hours
 - **Reading only (Audiobook mode):** Generate narration with `docs/courses/ai/make-audio.sh`. Playback time depends on the voice and speed; code blocks are omitted.
 
 ### Five blocks to dip into
@@ -59,12 +59,12 @@ Break the course into manageable steps so you always have a clear finish line in
 | Block | Focus | Modules | Read | Exercises | Total |
 |---|---|---|---|---|---|
 | **Block 1: Foundations & Terminal** | Basics, pricing, evidence checks, CLI agents (`claude`, `codex`, `copilot`, `agy`, `aider`), terminal mastery | 1, 2, 3b, 4, 4b | ~1.2 h | ~10 h | ~11 h |
-| **Block 2: Steering, Context & Safety** | Steering files (`AGENTS.md`, skills), context hygiene, prompt injection & sandboxes, cybersecurity & review | 6, 7, 8, 8b, 14, 15 | ~1.5 h | ~16 h | ~17 h |
-| **Block 3: Operations, SRE & CI/CD** | Incident response, safe rights, log sanitization, IaC linters, LiteLLM gateway, a resident agent, CI review bots, ITIL 5 | 16b, 15b, 16, 17 | ~1.1 h | ~11 h | ~12 h |
+| **Block 2: Steering, Context & Safety** | Steering files (`AGENTS.md`, skills), context hygiene, prompt injection & sandboxes, cybersecurity & review, the languages of operations | 6, 7, 8, 8b, 14, 14b, 15 | ~1.7 h | ~18.5 h | ~20 h |
+| **Block 3: Operations, SRE & CI/CD** | Incident response, safe rights, log sanitization, IaC linters, LiteLLM gateway, a resident agent, CI review bots, pipelines, ITIL 5 | 16b, 15b, 16, 16c, 17 | ~1.4 h | ~13.5 h | ~15 h |
 | **Block 4: Automation & Agent Building** | Workflows (n8n, CrewAI), coding an agent in Python, model APIs, prompt caching, evaluation | 12, 12b, 12c, 12d, 11 | ~1.2 h | ~10.5 h | ~11.5 h |
 | **Block 5: Local Models, Media & Capstone** | Local open models (Ollama, vLLM, Gufo), hardware, AI on Kubernetes, TTS/voice, games/media, your own capstone | 9, 10, 10b, 19, 20, 20b, 21, 22 | ~2.5 h | ~21 h | ~23.5 h |
 | *(Optional Extras)* | Browser web apps, editor UI, browser automation, office apps | 3, 5, 13, 18 | ~1.5 h | ~8.5 h | ~10 h |
-| **Everything** | | **32 modules** | **~9 h** | **~77 h** | **~86 h** |
+| **Everything** | | **34 modules** | **~9.5 h** | **~82 h** | **~91.5 h** |
 
 ## Modules
 
@@ -91,10 +91,12 @@ Break the course into manageable steps so you always have a clear finish line in
 | 12d | [Is it good enough?](12d-evaluation.md) | test models and prompts against each other, and choose by quality and price; let an agent raise the score without fooling you | 14 min | 1.8 h | ~2 h |
 | 13 | [In the browser & desktop](13-browser-agents.md) | use browser & desktop agents, voice access vs computer use, control apps (Teams, WhatsApp, Chrome, PDF) | 15 min | 1.8 h | ~2 h |
 | 14 | [Working well, and vibe coding](14-working-well.md) | get reliable results; know when vibe coding is fine | 15 min | 2.5 h | ~3 h |
+| 14b | [Python, Go, C++, Bash and Ansible](14b-languages.md) | choose the language by its checks; know what linters find and what only tests find; stop text from becoming a command | 13 min | 2.5 h | ~2¾ h |
 | 15 | [Reviewing what the AI made](15-reviewing-ai-code.md) | get useful summaries from agents, and review at your own level | 12 min | 1.8 h | ~2 h |
 | 15b | [Automatic and interactive review](15b-automatic-review.md) | have Copilot, Claude, Gemini, Codex or Duo review on GitHub and GitLab, and go through a change with an agent | 19 min | 2.5 h | ~3 h |
 | 16 | [AI in the SDLC](16-sdlc.md) | use agents from issue to production, on GitHub and GitLab; let one work on a schedule behind a fence | 15 min | 3 h | ~3¼ h |
 | 16b | [Operations, DevOps, SRE](16b-operations.md) | investigate incidents, safe rights, log sanitization, IaC linters, LiteLLM gateway, a resident agent (Hermes), run AI as a service | 22 min | 4.5 h | ~5 h |
+| 16c | [CI/CD, and the rest of GitHub](16c-cicd-github.md) | have an agent write a pipeline that can be red; lock actions, roll out without giving away the key; rulesets, environments, `gh`, GitLab | 15 min | 2.5 h | ~2¾ h |
 | 17 | [ITIL 5 and governance](17-itil-and-governance.md) | place AI in service management; know the rules that apply | 12 min | 1.8 h | ~2 h |
 | 18 | [Mail, calendar, documents](18-office-apps.md) | use Gemini in Workspace and Copilot in Microsoft 365 | 16 min | 1.8 h | ~2 h |
 | 19 | [Voice, audio, music, video](19-music-images-video.md) | talk to AI hands-free, voice access setup (Windows, Android, Linux), speech and data in Norwegian, turn text to audio, make songs and video | 25 min | 2.3 h | ~2¾ h |
@@ -102,9 +104,9 @@ Break the course into manageable steps so you always have a clear finish line in
 | 20b | [Apps, and a swarm of testers](20b-apps.md) | plan a phone app; let several agents test at once | 12 min | 1.8 h | ~2 h |
 | 21 | [Capstone and cheat sheet](21-capstone.md) | do it all once, end to end; find your way in tools not covered | 10 min | 3.8 h | ~4 h |
 | 22 | [Certifications](22-certifications.md) | pick one that says something about use | 10 min | 20 min | ~½ h |
-| | **Total, 32 modules** | | **~9 h** | **~77 h** | **~86 h** |
+| | **Total, 34 modules** | | **~9.5 h** | **~82 h** | **~91.5 h** |
 
-**Only reading: about 9 hours. With all the exercises: about 86 hours**, or 17 weeks at 5 hours a week. The totals add up the unrounded
+**Only reading: about 9.5 hours. With all the exercises: about 91.5 hours**, or 18 weeks at 5 hours a week. The totals add up the unrounded
 reading and exercise times.
 
 **[Still to try](still-to-try.md)** is a checklist of what was not tested when the course was written (everything that needs
@@ -116,6 +118,7 @@ missing and the access needed to write them, and of the certifications to look i
 **My route:** Start with 1, 3b and 14, then focus on the work I already know:
 Linux and terminal agents (4, 4b), steering and safety (6, 8), operations (16b),
 automation and building agents (12, 12b, 12c, 12d), then local models (9, 10) and AI on Kubernetes (10b).
+For the tools I write and the pipelines around them: 14b and 16c.
 Use 8b, 15b, 16 and 17 when I want the security, review, delivery and governance
 depth. Finish with 21 using a home lab or automation project. For the fun track,
 do 19 for voice, audio, music and video, then 20 or 20b if I feel like making a
@@ -207,7 +210,7 @@ made with the recipes below.
 
 ### Duration, file size, cost, and credits estimates
 
-| Format | Per Module | Entire Course (32 modules) | Open / Free Cost | Cloud API Cost | Typical Size |
+| Format | Per Module | Entire Course (34 modules) | Open / Free Cost | Cloud API Cost | Typical Size |
 |---|---|---|---|---|---|
 | **MP3 Audiobook (`make-audio.sh`)** | 5–25 min (4–20k chars), the hardware module ~50 | ~6.5 hours (~340k chars) | `edge-tts` (online) or Kokoro (local) | per character or plan | 2–9 MB / module (~140 MB total) |
 | **Podcast (Gemini Notebook, Deep Dive)** | about 15 min | ~8 hours (or ~1.5 h grouped by block) | Google account, subject to limits | model and voice usage if generated separately | ~11 MB / episode |

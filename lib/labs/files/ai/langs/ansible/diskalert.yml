@@ -1,0 +1,23 @@
+- hosts: localhost
+  connection: local
+  gather_facts: no
+  vars:
+    dest: "{{ lookup('env', 'HOME') }}/ai-course/langs/ansible/out"
+    limit: 80
+    api_token: not-a-real-token
+  tasks:
+    - shell: mkdir -p {{ dest }}
+    - name: config file
+      copy:
+        content: "# diskalert\n"
+        dest: "{{ dest }}/diskalert.conf"
+        force: no
+    - name: set the limit
+      lineinfile:
+        path: "{{ dest }}/diskalert.conf"
+        line: "limit={{ limit }}"
+    - name: set the token
+      shell: echo "token={{ api_token }}" > {{ dest }}/token
+    - name: note that we were here
+      shell: date > {{ dest }}/installed
+      ignore_errors: yes

@@ -52,6 +52,15 @@ packet and answer key; no hosted account is needed to check the answers by hand.
 - [ ] Nod, with test accounts only: try to fool it with a mail that asks for something
 - [ ] Hermes Agent in a container with the key that can only look (exercise 12), and what a week of it costs. Written from its documentation, read 2026-12-28
 
+**Languages and CI/CD** ([module 14b](14b-languages.md), [module 16c](16c-cicd-github.md))
+
+- [x] the five drafts, all the checkers and tests, and the attacks through `--host` (2026-12-28, on a workstation, not on `ai1`)
+- [ ] the same with a real agent doing the repair
+- [ ] the workflow on GitHub, with a ruleset, an environment and a rollout to a test machine; the GitLab file on the `gitlab` lab
+- [ ] `gh actions-lock`, and an update from Dependabot
+- [ ] OIDC to a cloud or to Vault
+- [ ] the MCP servers for Go (`gopls mcp`) and Ansible
+
 **Kubernetes** ([module 10b](10b-kubernetes.md))
 
 - [ ] exercises 1, 2 and 4 on a cluster. The manifests were checked against the schemas of Kubernetes 1.37, Kueue 0.21.2 and Agent Sandbox 1.0.15 on 2026-12-28, but not run

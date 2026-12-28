@@ -94,7 +94,7 @@ Never pipe raw production logs to external model APIs. Even internal logs contai
 - **Linters before models:** Tell the agent to run linters before presenting a plan:
   - Terraform / OpenTofu: `tflint`, `terraform validate`, `trivy config .`
   - Kubernetes: `kubeconform -strict -summary`, `yamllint`
-  - Ansible: `ansible-lint`
+  - Ansible: `ansible-lint`, and run the playbook twice ([module 14b](14b-languages.md))
 - **`plan` is the agent's test**: `terraform plan` (or `tofu plan`), `ansible-playbook --check --diff`, `kubectl diff`, `helm template | kubeconform -`. Put them in `AGENTS.md`.
 - **Policy as Code (OPA / Gatekeeper / Kyverno):** LLMs frequently generate broken Rego or invalid Kyverno schemas. Force a deterministic test loop:
   - Require the agent to write unit tests alongside policies (`policy.rego` + `policy_test.rego`).

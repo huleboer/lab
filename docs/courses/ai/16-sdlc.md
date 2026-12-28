@@ -161,7 +161,7 @@ queue.
    Refuse dates that aren't valid YYYY-MM-DD, with a message on stderr and exit code 1. Old files must still
    load. Done: a test for 2030-02-30 and one for a valid date."* `datetime.date.fromisoformat` does the job (note:
    it also takes `20300131`: does that matter?).
-2. The trap is `pull_request_target`, and text from the PR in a prompt with secrets at hand: anyone can write
+2. The trap is `pull_request_target` (blocked by default in public repositories since 2 December 2026, see [module 16c](16c-cicd-github.md)), and text from the PR in a prompt with secrets at hand: anyone can write
    instructions in a pull request (module 8). Use `pull_request`, which gives forks no secrets, or run only after a
    person has approved it. `permissions: { contents: read, pull-requests: write }`.
 3. Who can delete? What if both change at once? Login? Offline? This is where the time is worth spending.

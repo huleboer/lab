@@ -1,6 +1,6 @@
 #!/bin/bash
 # verify.sh - checks AI course artifacts and local services, including a synthetic n8n
-# request. Calls no cloud service. An exercise you haven't done is a FAIL.
+# request. Calls no cloud service, but downloads the checkers of module 14b the first time. An exercise you haven't done is a FAIL.
 #   mklab ssh ai ai1 'bash -s' < docs/courses/ai/verify.sh
 pass=0 fail=0
 ok() { # LABEL CMD...
@@ -85,6 +85,14 @@ ok "20 cases or more, all valid"      sh_ 'jq -es "length >= 20 and all(.[]; (.t
 ok "a third prompt: mine"             grep -qE '"mine" *:' api/evals.py
 ok "DECISION.md names a model"        grep -qE 'claude-|gpt-|Haiku|Sonnet|Opus|Luna|Sol' api/DECISION.md
 ok "no key in the project"            sh_ '[[ -d api ]] && ! grep -rqE "sk-[A-Za-z0-9_-]{16}" --exclude-dir=.venv api'
+
+head_ "14b, 16c. Languages and CI (langs)"
+for l in python go cpp bash ansible; do ok "check.sh $l is green" sh_ "cd langs && ./check.sh $l"; done
+ok "test.sh, check.sh are untouched"   sh_ 'git -C langs diff --quiet "$(git -C langs rev-list --max-parents=0 HEAD)" -- test.sh check.sh'
+wf=langs/.github/workflows/ci.yml
+ok "actionlint accepts ci.yml"        sh_ "cd langs && uvx --from actionlint-py actionlint"
+ok "ci.yml: no way out, no target"    sh_ "[[ -s $wf ]] && ! grep -qE '\\|\\| *true|pull_request_target|write-all' $wf"
+ok "the playbook goes to all hosts"   grep -qE 'hosts: *all' langs/ansible/diskalert.yml
 
 head_ "15b. Automatic review (tasks)"
 ok "ai-review.sh is a valid script"   sh_ "[[ -s $t/ai-review.sh ]] && bash -n $t/ai-review.sh"
