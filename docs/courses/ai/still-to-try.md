@@ -46,6 +46,7 @@ packet and answer key; no hosted account is needed to check the answers by hand.
 
 - [ ] the Kubernetes, Grafana and Terraform MCP servers against one of your own labs (`cka`, `platform`)
 - [ ] HolmesGPT or k8sgpt on a fault you have made yourself
+- [ ] Hermes Agent in a container with the key that can only look (exercise 12), and what a week of it costs. Written from its documentation, read 2026-12-28
 
 **Apps** ([module 20b](20b-apps.md))
 

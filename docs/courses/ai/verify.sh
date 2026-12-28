@@ -97,6 +97,7 @@ ok "look refuses other commands"      sh_ 'HOME= ops/look "rm x"; [[ $? -eq 2 ]]
 ok "look: cert refuses an option"     sh_ 'grep -q "cert)" ops/look && ! HOME= timeout 10 ops/look "cert -x"'
 ok "a key is tied to look"            grep -qE 'command="[^"]*ops/look"' ~/.ssh/authorized_keys
 ok "the night watch has a timer"      sh_ 'grep -lqs nightly.sh ~/.config/systemd/user/*.service && ls ~/.config/systemd/user/*.timer'
+ok "Hermes: a check through the key"  sh_ 'grep -qs "/opt/data/look" ~/hermes/scripts/*.sh'
 
 head_ "20b. Testers (browser)"
 ok "three verdicts, PASS or FAIL"     sh_ '[[ $(grep -lE "^(PASS|FAIL):" browser/verdicts/*/verdict.md 2>/dev/null | wc -l) -ge 3 ]]'

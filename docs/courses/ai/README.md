@@ -45,8 +45,8 @@ fast-changing vendor command.
 
 ## Time estimates & Structure
 
-- **Total Course:** 31 modules | **Read:** ~7.5 hours | **Exercises:** ~72 hours | **Total:** ~79 hours
-- **Fast-Track (Operations, DevOps, SRE):** 19 modules | **Read:** ~4.5 hours | **Exercises:** ~47 hours | **Total:** ~51 hours
+- **Total Course:** 31 modules | **Read:** ~7.5 hours | **Exercises:** ~73 hours | **Total:** ~80 hours
+- **Fast-Track (Operations, DevOps, SRE):** 19 modules | **Read:** ~4.5 hours | **Exercises:** ~48 hours | **Total:** ~52 hours
 - **Reading only (Audiobook mode):** Generate narration with `docs/courses/ai/make-audio.sh`. Playback time depends on the voice and speed; code blocks are omitted.
 
 ### Five blocks to dip into
@@ -57,11 +57,11 @@ Break the course into manageable steps so you always have a clear finish line in
 |---|---|---|---|---|---|
 | **Block 1: Foundations & Terminal** | Basics, pricing, evidence checks, CLI agents (`claude`, `codex`, `copilot`, `agy`, `aider`), terminal mastery | 1, 2, 3b, 4, 4b | ~1.2 h | ~10 h | ~11 h |
 | **Block 2: Steering, Context & Safety** | Steering files (`AGENTS.md`, skills), context hygiene, prompt injection & sandboxes, cybersecurity & review | 6, 7, 8, 8b, 14, 15 | ~1.5 h | ~16 h | ~17 h |
-| **Block 3: Operations, SRE & CI/CD** | Incident response, safe rights, log sanitization, IaC linters, LiteLLM gateway, CI review bots, ITIL 5 | 16b, 15b, 16, 17 | ~1 h | ~10 h | ~11 h |
+| **Block 3: Operations, SRE & CI/CD** | Incident response, safe rights, log sanitization, IaC linters, LiteLLM gateway, a resident agent, CI review bots, ITIL 5 | 16b, 15b, 16, 17 | ~1 h | ~11 h | ~12 h |
 | **Block 4: Automation & Agent Building** | Workflows (n8n, CrewAI), coding an agent in Python, model APIs, prompt caching, evaluation | 12, 12b, 12c, 12d, 11 | ~1.1 h | ~10.5 h | ~11.5 h |
 | **Block 5: Local Models, Media & Capstone** | Local open models (Ollama, vLLM, Gufo), hardware, TTS/voice, games/media, your own capstone | 9, 10, 19, 20, 20b, 21, 22 | ~2 h | ~17.5 h | ~19.5 h |
 | *(Optional Extras)* | Browser web apps, editor UI, browser automation, office apps | 3, 5, 13, 18 | ~50 min | ~8 h | ~9 h |
-| **Everything** | | **31 modules** | **~7.5 h** | **~72 h** | **~79 h** |
+| **Everything** | | **31 modules** | **~7.5 h** | **~73 h** | **~80 h** |
 
 ## Modules
 
@@ -90,7 +90,7 @@ Break the course into manageable steps so you always have a clear finish line in
 | 15 | [Reviewing what the AI made](15-reviewing-ai-code.md) | get useful summaries from agents, and review at your own level | 12 min | 1.8 h | ~2 h |
 | 15b | [Automatic and interactive review](15b-automatic-review.md) | have Copilot, Claude, Gemini, Codex or Duo review on GitHub and GitLab, and go through a change with an agent | 15 min | 2.5 h | ~3 h |
 | 16 | [AI in the SDLC](16-sdlc.md) | use agents from issue to production, on GitHub and GitLab | 12 min | 2.5 h | ~3 h |
-| 16b | [Operations, DevOps, SRE](16b-operations.md) | investigate incidents, safe rights, log sanitization, IaC linters, LiteLLM gateway, run AI as a service | 18 min | 3.5 h | ~4 h |
+| 16b | [Operations, DevOps, SRE](16b-operations.md) | investigate incidents, safe rights, log sanitization, IaC linters, LiteLLM gateway, a resident agent (Hermes), run AI as a service | 22 min | 4.5 h | ~5 h |
 | 17 | [ITIL 5 and governance](17-itil-and-governance.md) | place AI in service management; know the rules that apply | 12 min | 1.8 h | ~2 h |
 | 18 | [Mail, calendar, documents](18-office-apps.md) | use Gemini in Workspace and Copilot in Microsoft 365 | 10 min | 1.8 h | ~2 h |
 | 19 | [Voice, audio, music, video](19-music-images-video.md) | talk to AI hands-free, voice access setup (Windows, Android, Linux), speech and data in Norwegian, turn text to audio, make songs and video | 22 min | 2.3 h | ~2¾ h |
@@ -98,9 +98,9 @@ Break the course into manageable steps so you always have a clear finish line in
 | 20b | [Apps, and a swarm of testers](20b-apps.md) | plan a phone app; let several agents test at once | 12 min | 1.8 h | ~2 h |
 | 21 | [Capstone and cheat sheet](21-capstone.md) | do it all once, end to end; find your way in tools not covered | 10 min | 3.8 h | ~4 h |
 | 22 | [Certifications](22-certifications.md) | pick one that says something about use | 10 min | 20 min | ~½ h |
-| | **Total, 31 modules** | | **~7.5 h** | **~72 h** | **~79 h** |
+| | **Total, 31 modules** | | **~7.5 h** | **~73 h** | **~80 h** |
 
-**Only reading: about 7.5 hours. With all the exercises: about 79 hours**, or 16 weeks at 5 hours a week. The totals add up the unrounded
+**Only reading: about 7.5 hours. With all the exercises: about 80 hours**, or 16 weeks at 5 hours a week. The totals add up the unrounded
 reading and exercise times.
 
 **[Still to try](still-to-try.md)** is a checklist of what was not tested when the course was written (everything that needs

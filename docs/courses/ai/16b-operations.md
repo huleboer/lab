@@ -1,6 +1,6 @@
 # 16b. AI for operations, DevOps and SRE
 
-> **Estimate:** Read: ~18 min | Exercises: ~3.5 h | Total: ~4 h
+> **Estimate:** Read: ~22 min | Exercises: ~4.5 h | Total: ~5 h
 
 ## What this means
 
@@ -122,6 +122,40 @@ For cron, systemd timers and pipelines:
 - Watch the watchman: a notice when it hasn't run.
 - The local model from module 9 is good enough to summarize, and the logs never leave the house.
 
+### An agent that lives on a server: Hermes Agent
+
+Claude Code and the others start when you start them. A *resident* agent runs all the time: it has a memory, jobs on a schedule, and a chat channel where it can reach you.
+[Hermes Agent](https://github.com/NousResearch/hermes-agent) from Nous Research is one you host yourself: open source (MIT), and it works with hosted models (OpenRouter and others)
+or a local one.
+
+Start with the video [I Built My Own AI Sysadmin with Hermes Agent](https://www.youtube.com/watch?v=d0ePuTy35VM) (Lawrence Systems, October 2026, 27 min): the size of the VM, a spend limit
+on OpenRouter, monitoring of TrueNAS built from one prompt, what it cost, and what is sent to the model. The [build prompt](https://forums.lawrencesystems.com/t/prompt-hermes-agent-sysadmin-build/27151)
+is worth reading even if you never install Hermes. Its best rules hold for all monitoring:
+
+- **Read-only, and the token enforces it.** The prompt only asks; the rights decide.
+- **Every alarm must be proved to fire.** A check you have never seen fire is a guess.
+- **Absent is not zero.** "0 failures" and "couldn't read the failures" are opposites.
+- **A monitor that has stopped must not look like one that found nothing.**
+- **Say what isn't checked**, and why.
+
+The pattern is the one from the night watch: **the agent writes the check once, and an ordinary script runs it every hour**, without a model and without tokens. In Hermes that is a
+[script-only job](https://hermesagent.com/docs/guides/cron-script-only), `hermes cron create ... --no-agent`: no output means no message, and an error code gives an alert. For something that must
+warn you even when Hermes is down, use a systemd timer.
+
+Know this before you install it (documentation read 2026-12-28, not run here):
+
+- **The approval prompt is not a wall.** Hermes asks before commands that look dangerous, and by default another model does part of the judging. Its own
+  [security policy](https://github.com/NousResearch/hermes-agent/blob/main/SECURITY.md) says that the only boundary against a model gone wrong is the operating system. So: a VM or container of its own,
+  few rights, no Docker socket.
+- **The Docker *backend* covers less than you think.** It puts shell commands and file tools in a container, but not MCP servers, plugins or the code tool. Running *all of Hermes* in a container does.
+- **It remembers, and writes its own skills.** Handy, but a wrong or planted "fact" lives on too. Read `memories/` and `skills/` now and then, and keep them in git (without `.env`).
+- **What it reads goes to the model's provider**, logs included. Clean them first, or use a local model.
+- **A local model needs at least 64,000 tokens of context**, or Hermes refuses to start. The lab's Ollama has 32,768.
+- **The web dashboard is on its way out**, replaced by `hermes webapp`. If the video shows another screen than yours, this may be why. Reach it through an SSH tunnel, not an open port.
+
+Do you need it? For one nightly report, no: a timer and `claude -p` do the same with less to look after. It pays off when you want to *talk* to the thing that watches, from your phone, and let it
+build the next check.
+
 ### When you run the AI yourself
 
 Sooner or later someone asks you to operate it. It is an ordinary service, with some new numbers:
@@ -165,6 +199,8 @@ In `~/ai-course/ops`. Exercises 1–3 need no login if you use the local model.
 9. **Terraform or Ansible.** In one of your own repositories, on a branch: an `AGENTS.md` with the check command, a deny rule for apply, and a small change. Read the plan before the code.
 10. **Sanitize a log before piping.** `incident/checkout.log` is clean, so plant something in a copy: a line with an IP address, one with `Authorization: Bearer abc.def-123`, one with `password=hunter2`. Write a filter that masks all three. Prove that none of them is left.
 11. **LiteLLM gateway.** Start a LiteLLM Proxy container connected to Ollama. Test an OpenAI-compatible completion request against `http://localhost:4000/v1/chat/completions`.
+12. **A resident agent with a key that can only look.** Run Hermes Agent in a container on the lab VM, with a hosted model and a spend limit. Its only way to the machine is the key from exercise 5. Have it write
+    a check for full disks, prove that it fires, and schedule it *without* a model. Then stop the container: who tells you that nobody is watching?
 
 ## How to solve
 
@@ -242,3 +278,34 @@ In `~/ai-course/ops`. Exercises 1–3 need no login if you use the local model.
       -H "Content-Type: application/json" \
       -d '{"model": "ollama/qwen3.5:2b", "messages": [{"role": "user", "content": "say ok"}]}'
     ```
+12. Make the API key first, with a hard limit at the provider (on OpenRouter, a credit limit on the key itself). A container of its own, with your user ID so that it can read the key file, and no Docker socket:
+    ```bash
+    mkdir -p ~/hermes/scripts && install -m 600 ~/.ssh/look ~/hermes/look
+    docker run -it --rm -e HERMES_UID=$(id -u) -e HERMES_GID=$(id -g) \
+      -v ~/hermes:/opt/data nousresearch/hermes-agent setup          # model and API key
+    docker run -d --name hermes --memory=2g --restart unless-stopped \
+      -e HERMES_UID=$(id -u) -e HERMES_GID=$(id -g) --add-host=host.docker.internal:host-gateway \
+      -v ~/hermes:/opt/data nousresearch/hermes-agent gateway run
+    docker exec -it hermes hermes                                    # talk to it
+    ```
+    Tell it: "You can look at the host only with `ssh -i /opt/data/look USER@host.docker.internal 'disk'` (try `help`). Write `/opt/data/scripts/disk.sh`: print a line for each file system over 85%, nothing when
+    all is well, and exit with an error if the machine can't be read." Read the script. It should be about this:
+    ```bash
+    #!/bin/bash
+    set -euo pipefail
+    out=$(ssh -i /opt/data/look -o BatchMode=yes -o ConnectTimeout=10 -o StrictHostKeyChecking=accept-new \
+              -o UserKnownHostsFile=/opt/data/known_hosts USER@host.docker.internal disk)
+    awk -v limit="${LIMIT:-85}" 'NR > 1 && $6+0 > limit { print "disk " $7 " is " $6 " full" }' <<<"$out"
+    ```
+    Prove both alarms, the full disk and the machine that doesn't answer, before you schedule it:
+    ```bash
+    run() { docker exec -u "$(id -u)" "$@"; }
+    run -e LIMIT=1 hermes bash /opt/data/scripts/disk.sh             # must print something
+    mv ~/hermes/look ~/hermes/look.off
+    run hermes bash /opt/data/scripts/disk.sh; echo "exit $?"        # must not be 0
+    mv ~/hermes/look.off ~/hermes/look
+    docker exec hermes hermes cron create "every 1h" --no-agent --script disk.sh --deliver local --name disk
+    docker exec hermes hermes cron list
+    ```
+    `--deliver local` only saves the output in `~/hermes/cron/output/`; set up a chat channel to be told. Ask Hermes to delete a file on the host, and see `look` refuse. With the container stopped, *nothing*
+    tells you: that takes a check from outside, such as a systemd timer on another machine. This wasn't run when the course was written, so correct what differs.
