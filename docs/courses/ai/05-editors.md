@@ -256,6 +256,10 @@ to *Default* from *Require Review*. Open the settings and see what you have.
 In the IDE the agent is in a panel at the right (`Ctrl+L`), and the buttons for changes are **Accept all** and **Reject all**. More: [permissions](https://antigravity.google/docs/permissions/),
 [plans](https://antigravity.google/docs/implementation-plan/), [the browser](https://antigravity.google/docs/browser/), [the IDE's panel](https://antigravity.google/docs/ide/agent-side-panel/).
 
+**With a key from Google AI Studio?** It doesn't replace the login in the app: sign in with a personal Google account first, then *Settings > Models > API Keys*, paste it, and *Relaunch*. After that you pay per token, and get Gemini
+models only. The IDE doesn't take such a key. The terminal does, without any login: `"modelProvider": "gemini"` in `~/.gemini/antigravity-cli/settings.json`, and `GEMINI_API_KEY` in the environment
+([Google's page](https://antigravity.google/docs/gemini-api/), read 2026-12-28, not tried).
+
 ### Habits that make it easier
 
 - **One small task per conversation**, and a new one (`+`) for the next. Long conversations get slow and forgetful (module 7).
