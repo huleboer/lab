@@ -28,6 +28,8 @@ certification labs in VMs.
 - `docs/courses/<course>/` - courses that aren't about one certification: numbered modules (what
   it means, exercises, how to solve), a README with the module table, and a read-only `verify.sh`.
   `ai/` was the first; `containers/` (Docker and Podman) the second. Prices, versions and product claims are linked and dated. Not linked into `$HOME`.
+- `docs/site/` + `.github/workflows/pages.yml` - publish the AI course as a web site (mdBook on GitHub Pages). `build.py` takes the menu from the module table in the course's README, and stops on a dead link.
+- `docs/courses/ai/img/` - screenshots. Take them in a clean profile: no real names, paths, accounts or mail addresses in the picture. Say the version and the date in the text.
 - `bin/course` + `docs/progress.md` - tracks progress in the courses and guides (kept in the user's own private folder,
   never here) and makes Anki cards. It reads the texts, so keep their form: `## Exercises` and `## How to solve` with
   matching `1.` lists in courses; `**Exercises.** 1) ...` and code blocks under each `## ` in guides.
