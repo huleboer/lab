@@ -159,6 +159,7 @@ Checked on 2026-12-27 in the makers' pages; not tried by us. In short: **dictati
 | **Read aloud** locally: [Piper](https://huggingface.co/rhasspy/piper-voices/tree/main/no/no_NO) | yes | the voice `talesyntese`. **Kokoro has no Norwegian** |
 | **Podcast**: NotebookLM's Audio Overview | yes, Bokmål and Nynorsk | Settings > *Output language*; the sources can still be in English |
 | **Talk** with ChatGPT or Gemini Live | try it | we found no official list that names Norwegian; choose the language in the app's voice settings |
+| **Talk** with Antigravity: [voice mode](https://antigravity.google/docs/voice-mode/), `/voice live` or `F6` in `agy` | try it | "multiple languages", says Google's [video](https://www.youtube.com/watch?v=9Y-bOQkXh-I) (3 min), without a list. You can steer the job and answer permission questions aloud, but `rm`, `sudo` and force-push need a click |
 
 **From speech to text on your own machine.** Good for meetings, interviews and voice notes that must not leave the house:
 

@@ -63,9 +63,33 @@ The two SDKs aren't alike. OpenAI's is a small library: it starts with no tools.
 with a shell and file tools. So look at three settings before you start it: `tools` (which of its own it has), `allowed_tools`
 (which run without asking) and `setting_sources` (whether it reads `CLAUDE.md`, hooks and settings from the disk).
 
+### Google's way: ADK and Agents CLI
+
+Read in Google's documentation on 2026-12-28, not tried by us.
+
+- **[ADK](https://adk.dev/)** (Agent Development Kit) is Google's agent SDK: open source, for Python, TypeScript, Go, Java and Kotlin, and it takes Claude, OpenAI and Gemma as well as Gemini. What sets it apart is *graph workflows*: you draw the
+  steps in code, and choose for each whether an agent, one call to a model, an ordinary `if` or a person does it. That is module 12's design rule as a library.
+- **[Agents CLI](https://google.github.io/agents-cli/)** is not an agent. It is a command and seven skills that teach *your* agent (Claude Code, Codex, Antigravity) to build one: make the project, test it, put it on Google Cloud. It also takes LangChain
+  and the Claude Agent SDK.
+
+```
+uvx google-agents-cli setup                                  # the command, and skills for the agents it finds
+agents-cli create my-agent --agent adk_python --prototype    # a project, nothing in the cloud yet
+agents-cli run "Is the disk full?"
+agents-cli eval run                                          # module 12d, ready-made
+agents-cli deploy                                            # from here on it costs money
+```
+
+A Gemini key from AI Studio is enough up to `deploy`; after that you need a Google Cloud project, and a spend cap (module 2). Skills are instructions that run as you: read them first, and try it on the lab VM. Worth learning if you
+aim for Google's Agentic Architect ([module 22](22-certifications.md)), or your company is on Google Cloud. Otherwise the two SDKs above get you as far. Google's [walkthrough](https://www.youtube.com/watch?v=sxV65DC2gdY)
+(December 2026, 9 min) takes one agent all the way.
+
+**And the screen?** With [A2UI](https://a2ui.org/) an agent answers with a form or a card, built from components *you* have approved, instead of a wall of text ([video](https://www.youtube.com/watch?v=gHULwPDLQrI), 21 min).
+
 ### The key is money
 
 - One key per purpose, with a spending limit at the vendor, set *before* you use it.
+  In Google Cloud an ordinary budget only warns; a *spend cap budget* stops ([module 2](02-plans-and-costs.md)).
 - Never in the code, in git, in a chat or on the command line (it ends up in the shell history). In a file with `chmod 600`, or in a secrets manager.
 - A key that has been seen by others is used up: revoke it, and make a new one.
 - A loop with an error can call the API all night. Limit the number of rounds, and the money.

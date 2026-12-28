@@ -3,7 +3,9 @@
 On 2026-12-28 the video lists of six channels were gone through, for the last twelve months: [Claude](https://www.youtube.com/@claude), [VS Code](https://www.youtube.com/@code),
 [GitHub](https://www.youtube.com/@GitHub), [GitLab](https://www.youtube.com/@Gitlab), [OpenAI](https://www.youtube.com/@OpenAI) and [Google Cloud Tech](https://www.youtube.com/@googlecloudtech). About 1,600
 titles. Most are product news, customer stories and short advertisements. These are the ones that teach something for operations and automation. Later the same day came the CNCF, FOSDEM, DevConf, Red Hat, Ubuntu,
-Untitled Linux Show and Security Now: about 3,600 more titles, sorted by what the title says about AI. Shorts and live streams weren't included.
+Untitled Linux Show and Security Now: about 3,600 more titles, sorted by what the title says about AI. Shorts and live streams weren't included. Last came [Google Antigravity](https://www.youtube.com/@googleantigravity),
+about 60 titles, and Google Cloud Tech once more, about 390, this time with the titles of the live streams and the newest shorts too,
+and [freeCodeCamp](https://www.youtube.com/@freecodecamp), about 145.
 
 The last column says what the choice rests on: **C** the captions were read, **D** only the description, **T** only the title. Nobody has *watched* them for this list. And remember who made them: a vendor shows its own tool on a good day.
 
@@ -31,6 +33,39 @@ The last column says what the choice rests on: **C** the captions were read, **D
 | [How the Claude Code team uses Claude Code](https://www.youtube.com/watch?v=S-sYlFiGFv8) | Claude, 2026-09 | 22 min | 4b, 14 | habits from those who make it | T |
 | [Mods in Claude Code](https://www.youtube.com/watch?v=yUuFvL1lK4k) | Claude, 2026-10 | 3 min | 6 | changing the program itself | C |
 | [Stop manually picking AI models: how GitHub Copilot Fusion works](https://www.youtube.com/watch?v=9UMpD5QMU-c) | GitHub, 2026-11 | 3 min | 5 | what the choice in the list does | D |
+
+## Google: Antigravity and building agents
+
+| Video | From | Length | Module | Why | Read |
+|---|---|---|---|---|---|
+| [4 ways loop engineering fails](https://www.youtube.com/watch?v=ruNekO9De8E) | Google Cloud Tech, 2026-08 | 5 min | 7 | start here: why an agent left alone goes wrong | D |
+| [Prevent surprise cloud bills](https://www.youtube.com/watch?v=yiqabpMJJNE) | Google Cloud Tech, 2026-09 | 5 min | 2 | a cap that stops, tried live | D |
+| [5 multi-agent modes in Google Antigravity](https://www.youtube.com/watch?v=BB97hQ1RvMQ) | Google Cloud Tech, 2026-12 | 4 min | 7 | the table in module 7, as three questions | D |
+| [Same model, 3x better](https://www.youtube.com/watch?v=dQ6nggaS1fc) | Google Cloud Tech, 2026-12 | 12 min | 7 | what the harness is worth: 12.8% against 39% on the same test, by Google's own count | D |
+| [Why your AI agent keeps forgetting](https://www.youtube.com/watch?v=RvJ6UpR2oj8) | Google Cloud Tech, 2026-11 | 15 min | 12b | three ways to give a real agent a memory, without filling the context | D |
+| [Why AI agent prototypes fail in production](https://www.youtube.com/watch?v=sxV65DC2gdY) | Google Cloud Tech, 2026-12 | 9 min | 12c, 22 | Agents CLI, from laptop to the cloud | D |
+| [Make your website agent ready with WebMCP](https://www.youtube.com/watch?v=FARxSG_EY98) | Google Cloud Tech, 2026-08 | 6 min | 13 | pages that offer tools | D |
+| [Generative UI with A2UI](https://www.youtube.com/watch?v=gHULwPDLQrI) | Google Cloud Tech, 2026-12 | 21 min | 12c | agents that answer with a form instead of text | D |
+| [Remote Agents in Google Antigravity](https://www.youtube.com/watch?v=_YIAcXZg9Yk) | Google Antigravity, 2026-11 | 1 min | 4b | the idea, quickly | D |
+| [Voice mode in Google Antigravity](https://www.youtube.com/watch?v=9Y-bOQkXh-I) | Google Antigravity, 2026-11 | 3 min | 19 | steering by talking | D |
+| [Google Antigravity Mobile Walkthrough](https://www.youtube.com/watch?v=KTVEPLptLH0) | Google Antigravity, 2026-12 | 4 min | 4b | the app, which isn't available in Norway | D |
+
+To keep up with Antigravity, *Mission Report* on its own channel is a few minutes a month. The rest of that channel is mostly demos. Left out from Google Cloud Tech: Looker, BigQuery, databases, TPUs and customer stories.
+
+## Long courses: freeCodeCamp
+
+To do along with, one chapter at a time, not to watch from end to end.
+
+| Video | From | Length | Module | Why | Read |
+|---|---|---|---|---|---|
+| [MCP Security Fundamentals](https://www.youtube.com/watch?v=gYXLRMycVMk) | freeCodeCamp, 2026-10 | 2 h 10 min | 8, 6 | start here: OWASP's ten, each with a real incident | D |
+| [Codex & AI Coding Agents - Learn Agentic Coding](https://www.youtube.com/watch?v=ajfQWhGQGLE) | freeCodeCamp, 2026-11 | 1 h 50 min | 14 | tests before the agent changes anything | D |
+| [AI Agents for Beginners](https://www.youtube.com/watch?v=5tigibIvyFo) | freeCodeCamp, 2026-12 | 43 min | 12b | the road module 12b follows | D |
+| [Build a Self-Healing CI/CD Pipeline with AI](https://www.youtube.com/watch?v=vj68el9hRvU) | freeCodeCamp, 2026-06 | 1 h | 16c, 12 | n8n and GitHub Actions together; read module 16c's brakes first | D |
+| [Vector Databases for Beginners](https://www.youtube.com/watch?v=lR931Iz8Z6U) | freeCodeCamp, 2026-11 | 1 h 40 min | 11 | how search by meaning works | D |
+| [PostgreSQL Hybrid Search](https://www.youtube.com/watch?v=kT7nXO32L-Q) | freeCodeCamp, 2026-10 | 1 h | 11, 16b | meaning and keywords in one database; uses Tiger Data's cloud | D |
+
+Its exam courses are in [module 22](22-certifications.md). Left out: long introductions to Claude Code, Codex and Gemini CLI (modules 4 and 4b), LangChain, fine-tuning and CUDA in depth, and web development.
 
 ## AI and Kubernetes: from the CNCF
 

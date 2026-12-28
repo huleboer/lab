@@ -226,6 +226,15 @@ If you ask the model itself, you get a guess. What you can do, from quick to acc
 4. **Try a small piece and multiply.** Best for bulk work: run 5 of 500 files, read the cost, times 100, plus half again for surprises.
 5. **Set a cap anyway**: `claude -p --max-budget-usd 2`, `copilot --max-ai-credits 100` (at least 30, and it can go over by one answer).
 
+**A cap that really stops, in Google Cloud.** An ordinary budget there only sends mail. A **spend cap budget** also *pauses the service* for the rest of the month
+([docs](https://docs.cloud.google.com/billing/docs/how-to/budgets-spend-caps), read 2026-12-28, not tried; [video](https://www.youtube.com/watch?v=yiqabpMJJNE), 5 min). You make it under *Budgets & alerts* in the console. Know this first:
+
+- One cap covers **one service in one project**, per calendar month. It exists for the Gemini API, the Agent Platform (once Vertex AI), Cloud Run and Cloud Run functions, and for nothing else: a forgotten VM or disk goes on costing.
+- It counts list prices, without your discounts and credits, so it can stop you before the bill gets that high.
+- It isn't instant. What is used before it takes hold, you pay for. Set it lower than what would hurt.
+- You get mail at 50, 80 and 100%. If you lift the cap by hand, it won't stop you again that month unless you raise the amount.
+- It stops *everything* that uses the service in that project. So: one project per purpose, and never experiments in the same project as something people depend on.
+
 **Sound, pictures and songs** are counted in other units, and their sites show the balance on the account page. ElevenLabs: 1 credit per character
 for speech and 330 per minute for transcription ([prices](https://elevenlabs.io/pricing)). Suno: 50 credits a day free, 2,500 a month on Pro
 ([prices](https://suno.com/pricing)). A credit at one of them is worth nothing at the others.

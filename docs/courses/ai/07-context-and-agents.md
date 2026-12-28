@@ -78,6 +78,20 @@ From weak to strong: a request in the chat, a line in `AGENTS.md`, a check that 
 Use the weakest one that works. And **clear out now and then**: every rule takes space on the desk, and a rule made for last
 year's model may only be in the way today.
 
+### Loop engineering: four ways it goes wrong
+
+The newest word for the same work. A prompt is one question; a **loop** is *do, check, try again* without you in between (`/goal`, `/loop`, a script with `claude -p`). What you design is then not the
+question, but when it stops and who checks. Google's [4 ways loop engineering fails](https://www.youtube.com/watch?v=ruNekO9De8E) (August 2026, 5 min) names the faults; what to do is partly ours:
+
+| It fails because | What you see | What to do |
+|---|---|---|
+| **it never stops** | the same attempt again and again, and the quota is gone | a limit on rounds, time and money; stop when two rounds give the same error |
+| **nobody checks** | "done", because the agent believes itself | a check it can't change: tests, a linter, another agent with a fresh context |
+| **the goal is vague** | "make it better" is never finished | a goal a command can answer: "`./test.sh` ends with 0" |
+| **it has grown too large** | one loop plans, builds, tests and publishes, and loses the thread | split it in steps with a check between them: a workflow (below, and module 12) |
+
+So before you let something run by itself, write three lines: *what is done, who decides that, and when does it give up?* If you can't fill in the second one, stay at the keyboard.
+
 ### Several agents: is it because of memory?
 
 **Yes, mostly**, if by memory you mean the context window. A **subagent** gets an empty desk of

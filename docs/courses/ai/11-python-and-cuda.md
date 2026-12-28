@@ -89,6 +89,28 @@ Reading a model's page:
 
 Ollama can fetch straight from there: `ollama run hf.co/unsloth/Qwen3.5-2B-GGUF:Q4_K_M`.
 
+### Search by meaning, and why it misses
+
+RAG is a search first and a model afterwards. The search works like this: each piece of text is turned into a list of numbers (an *embedding*), and texts that mean nearly the same get numbers that lie close to each other. The question is turned into numbers too, and
+the nearest pieces go to the model. A **vector database** only keeps the numbers and finds the nearest ones fast. For some thousand pieces you don't need one: exercise 3 does it in memory. After that, **pgvector** in the PostgreSQL you already run,
+or Chroma for trying things out, before a new system that somebody must operate.
+
+When the answer is wrong, it is usually one of these:
+
+| It misses because | Example | Try |
+|---|---|---|
+| **meaning isn't spelling** | `ERR_CON_RESET`, `srv-db-02`, a part number | keyword search (BM25) *as well*, and join the two lists: **hybrid search** |
+| **the pieces are cut badly** | the command is in one piece, the warning in the next | cut at headings; put the title in every piece |
+| **the model doesn't know the language** | Norwegian compound words | a multilingual model (solution 3) |
+| **the answer isn't there** | it gives you the nearest anyway | a limit for how near, and "not found" as a legal answer |
+| **the text is old** | two versions of the same routine | date and version on each piece, and *delete* old ones |
+
+Joining two lists is simple: give each hit 1/(60 + its place) in each list, and add up (*reciprocal rank fusion*). What is high in both wins, and you needn't compare two kinds of points.
+**Measure the search by itself**: twenty questions where you know which piece is right, and count how often it is among the first five (module 12d). Module 16b has the same for runbooks.
+
+To go deeper, from freeCodeCamp: [Vector Databases for Beginners](https://www.youtube.com/watch?v=lR931Iz8Z6U) (November 2026, 1 h 40 min) from the numbers up, and [PostgreSQL Hybrid Search](https://www.youtube.com/watch?v=kT7nXO32L-Q) (October 2026, 1 h), which builds both kinds in one
+database. It uses Tiger Data's cloud and extensions; the ideas are the same without.
+
 ### Train, fine-tune, or neither?
 
 People say "train it on our documents" and often mean RAG. First try the no-VM

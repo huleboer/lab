@@ -27,7 +27,7 @@ It is **not** the chance of passing, and 70% here isn't the same as a score of 7
 | **AB-730** Microsoft 365 | **45%** | risks, prompting, what Copilot does where (1, 3b, 18) | doing it: this course has *read about* Copilot in Office, not tried it. Work IQ, Pages, Facilitator, Cowork in practice |
 | **AB-731** AI Transformation Leader | **45%** | concepts, cost, responsible use (1, 2, 17) | which Microsoft product fits which need |
 | **AWS AI Practitioner** | ~**45%** | generative AI and prompting (1, 12c, 14) | AWS's services, classic machine learning |
-| **Agentic Architect** (Google) | **40%** | coding agents (4–8): three quarters of that area | Google's platform: ADK, Agent2Agent, identity, gateway. **The hands-on labs are nearly all this** |
+| **Agentic Architect** (Google) | **40%** | coding agents (4–8): three quarters of that area | Google's platform: ADK (a short introduction in 12c), Agent2Agent, identity, gateway. **The hands-on labs are nearly all this** |
 | **NCA-GENL** | **35%** | how models work, embeddings (1, 11) | data analysis, training experiments, Python libraries |
 | **AI-901** | **30%** | the concepts | Microsoft Foundry, which is more than half |
 | **AWS Generative AI Developer** | ~**30%** | evaluation, cost, safety (12c, 12d) | building on AWS |
@@ -128,6 +128,16 @@ NCA-AIIO already, NCA-GENL or NCP-AAI is the step from the hardware towards use.
 - [OpenAI Academy](https://academy.openai.com/): courses for users, builders and leaders. A proctored OpenAI exam is
   announced, but not open to individuals*.
 - [GitLab University](https://university.gitlab.com/pages/certifications): we found no exam of its own for Duo.
+
+**Exam courses on YouTube**, free, from freeCodeCamp. Chosen by title and description, not watched. Check the date against the exam's current topics:
+
+| Exam | Course | Length |
+|---|---|---|
+| **NCA-AIIO** | [free study course](https://www.youtube.com/watch?v=0WjfKQdfeMU), March 2026. For power, cooling and networks, which this course lacks: [Inside an AI Factory](https://www.youtube.com/watch?v=QKNsHZatiWU), October 2026 | 4 h; 8 h |
+| **AI-901** | [certification course](https://www.youtube.com/watch?v=rCx4SCd4N-s), November 2026 | 4 h 45 min |
+| **MCPA** | the security part only: [MCP Security Fundamentals](https://www.youtube.com/watch?v=gYXLRMycVMk), October 2026 | 2 h 10 min |
+| **Claude Architect**, Foundations | [prepare for the exam](https://www.youtube.com/watch?v=reDRM0tqhNs), July 2026. Useful as a course on agents also if you can't take the exam | 12 h 40 min |
+| **Claude Developer**, Foundations | [certification course](https://www.youtube.com/watch?v=C_1QKZAcJjk), September 2026 | 7 h |
 
 ### Is GitHub's exam hands-on?
 

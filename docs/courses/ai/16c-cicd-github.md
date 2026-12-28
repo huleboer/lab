@@ -193,6 +193,20 @@ Make `DEPLOY_KEY_FILE` a *File* variable, and **protected**, so that only the pr
 3. Repair it so that the *same command* is green on your own machine first. Pushing 14 times to test YAML is what `check.sh` is for.
 4. Look at the diff for the lazy ways out: `|| true`, `continue-on-error`, `allow_failure`, a retry, a longer timeout, a test that is gone, more `permissions`.
 
+### A pipeline that repairs itself?
+
+The idea in freeCodeCamp's [Self-Healing CI/CD](https://www.youtube.com/watch?v=vj68el9hRvU) (June 2026, 1 h): the build fails, GitHub Actions tells n8n, a model reads the log and the last change, and a repair comes back as a branch and a pull request, with a mail to the team. We have read its description, not
+built it. It is a good idea as far as the *pull request*, and no further:
+
+- **It proposes, a person merges.** "Green" was the goal, and the lazy ways out above are the shortest road there.
+- **A log is text from outside.** Test names, error messages and branch names can be written by a stranger who sends a pull request, and then they are orders to your agent (module 8). Start it only for your own branches, never for forks.
+- **The model gets no secrets, and no right to change `.github/workflows/`.** One job makes the patch without any keys; another, without a model, makes the branch.
+- **It may not touch the tests.** Let the pipeline refuse a repair that changes `cases/` or `tests/`.
+- **One attempt, then a person.** Otherwise a failed repair starts the next one. Skip branches the robot made itself, and set a cap on money.
+- **Sort first.** A network that was down needs a new run, not new code. That is an `if` on the error text, without a model.
+
+Begin with half of it: let the agent write *the cause and the evidence* as a comment. If it is right eight times of ten for a month, give it the next step. GitHub's agentic workflows ([module 16](16-sdlc.md)) can do the same without n8n.
+
 ## Exercises
 
 On `ai1`, in `~/ai-course/langs`. Do module 14b first, or at least one language.

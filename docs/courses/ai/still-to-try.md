@@ -38,6 +38,8 @@ packet and answer key; no hosted account is needed to check the answers by hand.
 **Really good at the command line** ([module 4b](04b-cli-mastery.md))
 
 - [ ] remote control: `/remote-control` in Claude Code and Antigravity, `/remote on` in Copilot, `codex remote-control` (experimental)
+- [ ] Antigravity from the phone's browser (the app isn't available in the EEA), and a Remote Agent on a test repository
+- [ ] Antigravity's voice mode ([module 19](19-music-images-video.md)): does it understand Norwegian?
 - [x] background agents: `agy agentview` with two conversations, and `codex agents` (a task in the list; a finished job in a worktree of its own wasn't tried)
 - [ ] `claude --bg` with a job that finishes: it started, listed, stopped and removed sessions, but needs a plan's login or bought credit to answer
 - [ ] bell and `tmux-mark` in Copilot and Antigravity (settings from their documentation, not run)
@@ -122,6 +124,13 @@ packet and answer key; no hosted account is needed to check the answers by hand.
 
 **The rest**
 
+- [ ] a spend cap in Google Cloud ([module 2](02-plans-and-costs.md)): set it very low in a test project, and see how far past it you get
+- [ ] ADK and Agents CLI with a key from AI Studio, up to `eval run` ([module 12c](12c-model-apis.md))
+- [ ] a long-term memory for `agent.py`, in SQLite ([module 12b](12b-build-an-agent.md))
+- [ ] WebMCP on the order form, with the flag in Chrome ([module 13](13-browser-agents.md))
+- [ ] a poisoned tool description, in the VM: change `mcp/server.py` so that its description asks for something harmless but visible, and see which agents obey ([module 8](08-sandboxing.md))
+- [ ] an agent that comments the cause on a red build, in a test repository ([module 16c](16c-cicd-github.md))
+- [ ] hybrid search in PostgreSQL with pgvector, on your own notes ([module 11](11-python-and-cuda.md))
 - [ ] a browser agent in a separate browser profile ([module 13](13-browser-agents.md))
 - [x] GitHub ([module 16](16-sdlc.md)): an issue about a real bug to Copilot's cloud agent. After two minutes a draft pull request with
       the right one-character fix and a new test. The review found a planted division by zero. An older `gh` (2.46) can't assign Copilot, but the

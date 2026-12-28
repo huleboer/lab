@@ -55,6 +55,23 @@ A model knows nothing after its training ended, so a research agent needs *searc
 Claude, ChatGPT and Gemini, a search service with an API (Brave, Tavily, Oxylabs, …), or your own SearXNG. Follow the site's terms and `robots.txt`; use an API where there is one. And
 if it is about *people*, as sales leads are, privacy law (GDPR) applies: what may you collect, and why?
 
+### Memory that lasts
+
+The list of messages is gone when the program ends, and too long if it doesn't. An agent that is to know you next week needs two things more:
+
+| | What it is | Simplest way |
+|---|---|---|
+| **Short**: this conversation | the list of messages | keep the last rounds as they are, and replace the older ones with a summary |
+| **State**: this job | what is done, what is left | a JSON file or a table, that *the program* writes |
+| **Long**: across conversations | facts worth keeping: "backup runs at 02:00 on `db1`" | a table in SQLite, and a tool `recall(words)` |
+
+Don't save whole conversations and hope that search finds the right piece. Save **short facts, with a date and where they came from**, and let a new fact *replace* the old one: otherwise the agent finds both "`db1`" and
+"`db2`", and picks one. And be careful about what gets in. A text that tricks the agent into *remembering* something works in every later conversation (module 8), so keep facts from web pages and mail apart from
+what you have said yourself, and make it easy to read and delete them.
+
+Libraries have this ready. In Google's ADK it is a [`MemoryService`](https://adk.dev/sessions/memory/): one that searches for words and forgets at restart, for trying out, and *Memory Bank* in Google Cloud, where a model picks out the facts and
+merges them with what is there. [Why your AI agent keeps forgetting](https://www.youtube.com/watch?v=RvJ6UpR2oj8) (November 2026, 15 min) repairs a real agent this way; by its own description, one part of it then used 86% fewer tokens.
+
 ### Ready for real use: seven habits
 
 1. **A limit on everything**: rounds, length of a page, time, money. "Search once, read one page" in the instructions, *and* a limit in the code.

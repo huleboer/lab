@@ -187,7 +187,8 @@ codex mcp add host-facts -- python3 /path/to/server.py
 ```
 
 Three warnings. Each server's tools take up context. A server runs with *your* rights. And
-what it returns is text from outside, which can contain instructions (module 8). If a
+what it returns is text from outside, which can contain instructions (module 8). So can the *descriptions* of its tools, which
+you normally never see: [ten things that can go wrong](08-sandboxing.md#mcp-servers-what-can-go-wrong). If a
 command-line tool does the job (`gh`, `kubectl`), the agent can already use that.
 
 ### Discovering community MCP servers

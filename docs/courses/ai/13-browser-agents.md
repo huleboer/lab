@@ -84,6 +84,21 @@ context. Each step is a model call: seconds and cents. A script takes millisecon
 
 So: use the agent to *find out how*, and let a script do it afterwards.
 
+### WebMCP: the page offers tools
+
+Today the agent guesses what a button does. With **[WebMCP](https://developer.chrome.com/docs/ai/webmcp)**, a proposed web standard from Google, the page *says* it: this form is a tool, it is called this, and it takes these values. In the
+simplest form it is two attributes on a form you already have:
+
+```html
+<form toolname="orderDisks" tooldescription="Orders disks. Shows the price before anything is sent.">
+```
+
+The browser makes a tool of it, with the fields as parameters. The form stays visible, and the user sees what is filled in. That is fewer steps and fewer misunderstandings than pictures and clicks.
+
+**Not ready for use yet** (page updated October 2026, read 2026-12-28, not tried): a trial from Chrome 149, or `chrome://flags/#enable-webmcp-testing` on your own machine, and it can still change. It is made for a browser with a person in
+front of it. And a tool's description is text from the page like all other text: a dishonest page can describe a tool wrongly. Interesting if you make internal web pages; for the rest, know the word. Google's
+[video](https://www.youtube.com/watch?v=FARxSG_EY98) (August 2026, 6 min) shows it.
+
 ### How far can it be automated?
 
 - **Well**: testing your own web app, fetching from pages without an API, filling in internal forms, taking

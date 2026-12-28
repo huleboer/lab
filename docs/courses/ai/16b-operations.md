@@ -117,7 +117,7 @@ Standard RAG (splitting text every 500 characters) fails badly on operational do
 
 **What works for SRE knowledge bases:**
 - **Structure-aware chunking:** Split on Markdown headings (`## `) or keep complete runbook steps intact.
-- **Hybrid search (BM25 + Vectors):** Exact keyword search (BM25 / Elasticsearch / OpenSearch) finds the specific error code `ERR_CON_RESET` or flag `--grace-period=0`. Vector embeddings find conceptual queries ("how do I drain a node without downtime"). Combine both with a **reranker** for accurate retrieval.
+- **Hybrid search (BM25 + Vectors):** Exact keyword search (BM25 / Elasticsearch / OpenSearch) finds the specific error code `ERR_CON_RESET` or flag `--grace-period=0`. Vector embeddings find conceptual queries ("how do I drain a node without downtime"). Combine both with a **reranker** for accurate retrieval. How the search works, and why it misses: [module 11](11-python-and-cuda.md#search-by-meaning-and-why-it-misses).
 
 ### Runbooks become skills
 

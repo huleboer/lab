@@ -87,6 +87,26 @@ And often `ssh` plus `tmux` from the phone *is* remote control: it works with ev
 the lab VM rather than the machine with all your keys. The traffic goes out from your machine, so no port is opened, but the conversation is stored with the vendor.
 Cloud sessions (`claude --cloud`, `codex --cloud`, `/delegate` in Copilot, `agy --remote-agent`) are the opposite: they run *there*, and your machine can be off.
 
+**Antigravity on the phone: use the browser in Norway.** The [mobile app](https://antigravity.google/docs/mobile/overview/) came on 21 December 2026, for Android 14 and iOS 26, but
+**not in the EEA (so not in Norway), the UK or Switzerland**. Open <https://antigravity.google.com> on the phone instead, with the same Google account, and pick the machine in the instance switcher. You can put the
+page on the home screen, and it then sends a message when the agent is done or has a question. For other places, Google's [walkthrough](https://www.youtube.com/watch?v=KTVEPLptLH0) (4 min) shows the app.
+
+**Remote Agents: the job runs at Google.** Same page, but with a fresh machine in Google's cloud instead of yours ([docs](https://antigravity.google/docs/remote-agents/), read 2026-12-28, not tried;
+[video](https://www.youtube.com/watch?v=_YIAcXZg9Yk), 1 min):
+
+```
+agy --remote-agent --new-project      # a project named after the folder you are in
+agy --remote-agent -c                 # go on with the last one
+agy agentview --remote-agent          # what is running there?
+```
+
+- **It doesn't see your folder.** It gets what you attach under `/projects`: a GitHub repository, files from Drive, uploads. What you haven't pushed isn't there.
+- **Each conversation starts on an empty machine.** Put the installation in `.agents/environment.json` (`{"install": "..."}`), or let `/env-setup` find out what is needed.
+- **Keys** go in `/credentials` as a *network secret*: a proxy adds it on the way out, only to the hosts you name, and the agent never sees it. An *environment variable* it can read. Never put a key in the setup file.
+- Personal plans have it, also the free one. Runs on a schedule need Pro or Ultra. A work account needs the administrator's yes, and can't attach GitHub.
+
+Choose it for work on a repository while your machine is off. Choose remote control when the job needs your network, your lab or files that aren't pushed.
+
 ### Round 4: hooks
 
 Module 6 has two. There are many more moments to hook into, and the four programs agree more and more:
