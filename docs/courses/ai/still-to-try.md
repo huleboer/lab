@@ -70,8 +70,9 @@ packet and answer key; no hosted account is needed to check the answers by hand.
 - [ ] the Claude extension: it opens and shows its modes, but a task stopped at "Credit balance is too low". The API account had only
       credit that came with a plan; `claude -p` works with that, the extension didn't. Log in with the plan, or buy a little credit
 - [x] the Agents window: *Compare models* gave the same task to two models, each in its own worktree
-- [ ] Antigravity: `/grill-me`, comments on an artifact, `/browser`
-- [ ] Pictures of Antigravity after the login, and of the other graphical tools (Claude, ChatGPT, Gemini, NotebookLM, Outlook): they need an account. n8n can be done without: start the `ai` lab. Take them with a test account, and look for names and mail addresses before they go in
+- [x] Antigravity's app: review with comments on lines, `/plan` with a comment, `/browser`, *Select element* (2026-12-28)
+- [ ] Antigravity: `/grill-me`, and a task in the IDE
+- [ ] Pictures of the other graphical tools (Claude, ChatGPT, Gemini, NotebookLM, Outlook): they need an account. n8n can be done without: start the `ai` lab. Take them with a test account, and look for names and mail addresses before they go in
 - [ ] The same model in two harnesses ([module 7](07-context-and-agents.md), exercise 9): Claude Code and Copilot CLI, the same request, two or three runs in each
 - [ ] Antigravity with several agents ([module 7](07-context-and-agents.md)): `/swarm` with the board and the *Graph* tab, `/run-workflow`, an agent of your own
 

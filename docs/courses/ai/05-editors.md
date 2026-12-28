@@ -1,10 +1,10 @@
 # 5. In the editor: VS Code and Antigravity
 
-> **Estimate:** Read: ~25 min | Exercises: ~2.5 h | Total: ~3 h
+> **Estimate:** Read: ~30 min | Exercises: ~3 h | Total: ~3.5 h
 
 > Tried on 2026-12-26 in VS Code, with models through the [sandbox](../../sandbox.md): Copilot (*Ask*, inline chat, plan with a comment,
-> checkpoint, *Compare models*) and the Codex extension. **Not** tried: completion, a task in Claude's extension, Remote-SSH
-> and Antigravity's app. Those parts are from the vendors' pages: see [Still to try](still-to-try.md).
+> checkpoint, *Compare models*) and the Codex extension; on 2026-12-28 in Antigravity's app. **Not** tried: completion, a task in Claude's extension, Remote-SSH
+> and a task in Antigravity's IDE. Those parts are from the vendors' pages: see [Still to try](still-to-try.md).
 
 ## What this means
 
@@ -234,27 +234,138 @@ Select the lines (1), press `Ctrl+I`, write what you want (2) and send (3). The 
 
 Wait with this until one agent feels easy.
 
-### Antigravity, the same way
+### Antigravity: review, plan, and test in the browser
 
-Antigravity has two graphical programs: the **app**, built round the conversations, and the **IDE**, which looks like VS Code. Google points new users to the app. Both want a Google account
-before they show you anything, so our own pictures stop at the door. The steps are from [Google's guide](https://antigravity.google/docs/getting-started/), read on 2026-12-28, and its pages have pictures you can click in.
+Antigravity has two graphical programs: the **app**, built round the conversations, and the **IDE**, which looks like VS Code. Google points new users to the app, so that is the one in the pictures: version 2.43.1 on Linux,
+2026-12-28, logged in with a personal Google account, on the same `tasks` project. Here the answers are real too (Gemini Neon). Name and mail address are replaced with "you". In the two pictures with the web page, the page was captured separately and put in its place.
+
+The first time, it asks to use your conversations to improve the product, and to send you mail. Both were off when we got there; leave them off if you like. Then choose the folder: *No Project* > *New Project* > *Add Folder*. Take **the project**, not your home folder.
+
+#### 1. The box you write in
+
+![The start page of the Antigravity app](img/antigravity-02-start.png)
+
+1. **Where it works**: on this computer, or remote.
+2. **The project**, that is, the folder it gets.
+3. **The branch.**
+4. **The model**, and how hard it thinks.
+5. **How much it may do.** *Request Review* asks before every command. *Turbo* never asks.
+6. **A new conversation.** One for each task.
+
+Look once in *Settings > Permissions*. Ours had *Request Review* for this computer (1), but **Turbo for remote** (2), without us choosing it:
+
+![The permission settings](img/antigravity-11-permissions.png)
+
+#### 2. Give it a task, and answer
+
+"Fix the failing test":
+
+![The question before a command is run](img/antigravity-03-approve.png)
+
+1. **Read the command.** Here it only looks.
+2. **Yes, this time**: the safe choice. Then *Submit*.
+3. *Always* goes by the first word of the command. "Always allow `ls`" is harmless; "always allow `python3`" is a yes to anything at all.
+4. **No**, and write what it should do instead.
+5. **Needs Input.** With several conversations going, this is where you see who is waiting for you.
+
+#### 3. Review the code, line by line
+
+This is the part to learn well. When it is done, there is a card with *2 files changed*:
+
+![The Review panel with the changes](img/antigravity-04-review.png)
+
+1. **Review** opens the changes beside the conversation. Red is out, green is in.
+2. **Hold the mouse over a line, and a + appears.** Press it to comment on just that line.
+3. **For Turn** means that you see only what *this answer* changed. The panel stays there when the agent does more, so you may be looking at old code. Press the x, and you get **Uncommitted**: everything since the last commit.
+4. **Commit**, when you are satisfied. The arrow has *Amend* and *Push*.
+
+![A comment on one line](img/antigravity-05-line-comment.png)
+
+Press + (1), write what you want (2), *Add Comment* (3). Nothing happens yet, so go through all the changes and comment as you go.
+
+![The comment waits by the message box](img/antigravity-06-send-comment.png)
+
+The comments gather by the message box (1). **Send** (2), and the agent gets all of them, each with its line. Ours was fixed in 23 seconds, and the tests were run again.
+
+#### 4. Let it review the code
+
+Start a **new** conversation, so that it doesn't defend its own work, and write:
+
+```text
+Review the uncommitted changes and the rest of tasks.py. Do not change any files.
+List real bugs only, worst first, with the line and an input that shows each one.
+```
+
+![The findings, with file, line and an example](img/antigravity-07-ai-review.png)
+
+1. The file and line are links. Press them and read the code yourself.
+2. **An input that shows the bug.** This is what makes the answer worth something: you can try it.
+
+It found six things. We tried the first: a task due `2026-2-5` was missing from the overdue list, and one due `01/01/2099` was on it. Quite right, and no test had noticed. Number 5 (a changed `tasks.PATH` has no effect) is true, but matters to nobody who uses the program.
+That is the normal mix. *You* decide what gets fixed: "Fix 1 and 3. Leave the rest."
+
+For pull requests on GitHub and GitLab, where the review comes as comments on the web page: [module 15b](15b-automatic-review.md).
+
+#### 5. Plan first, and comment on the plan
+
+`/plan Add web.py: a small web page on 127.0.0.1:8000 that lists the tasks, marks overdue ones in red, and has a form to add one. Standard library only.`
+
+![The plan, with a comment](img/antigravity-08-plan.png)
+
+1. **Proceed** approves the plan as it is. Wait with that.
+2. Press the card to open the plan. **Select some text**, and choose *Comment*.
+3. Write what should be different, *Add Comment*, and send. We added "The plan is fine with this change. Go ahead."
+
+Then it built the page with the button we asked for, in 118 lines, with tests of its own.
+
+#### 6. Let it test in the browser, and point at what you want changed
+
+The app has a browser built in. Say what is to be checked, not only "test it":
+
+```text
+/browser Start web.py with TASKS_FILE=/tmp/demo.json and open
+http://127.0.0.1:8000. Add a task due yesterday and one due tomorrow,
+check that only the first is red, press Done on it, and report any
+console errors.
+```
+
+It asks before it opens the address. Then it fills in the form and presses the buttons in a tab at the right, while you watch, and reports each point with a screenshot.
+
+Now the best part. You don't have to explain *which* button you mean:
+
+![Pointing at a button on the page and commenting on it](img/antigravity-09-pick-element.png)
+
+1. **Select element**, the arrow in the browser's toolbar.
+2. Press the thing on the page. Choose *Comment*.
+3. Write what you want, *Add Comment*, and send.
+
+![The buttons are green](img/antigravity-10-result.png)
+
+1. It changed the code, restarted the server and looked at the page again. Notice that **both** buttons turned green, though we pointed at one. Reasonable here, but look for it.
+2. The change is one line, and has a **Review** as always.
+3. The camera adds a picture of the page to the conversation: good for "why does this look wrong?"
+
+Use it on your own pages and test systems. A page from the internet can contain text meant for the agent ([module 8](08-sandboxing.md)), and in a browser where you are logged in, it acts as you.
+More: [the browser](https://antigravity.google/docs/browser/), [reviewing changes](https://antigravity.google/docs/review-changes/), [plans](https://antigravity.google/docs/implementation-plan/), [permissions](https://antigravity.google/docs/permissions/).
+
+#### The same thing, two names
+
+| What you want | Antigravity app | VS Code |
+|---|---|---|
+| Decide how much it may do | *Request Review*, *Auto*, *Turbo* | *Manual*, *Assisted*, *Allow all* |
+| Plan first | `/plan`, select text and *Comment* | `/plan`, *Submit Feedback* |
+| Approve the plan | **Proceed** | *Implement Plan* |
+| Look at changes | **Review**, + on a line | *Keep*, *Undo* |
+| Let it test a web page | `/browser`, *Select element* | an MCP server, or the built-in browser |
+
+#### The IDE
 
 ![The question about trusting a folder, in Antigravity IDE](img/antigravity-01-trust.png)
 
 This is the first real question in the IDE. *Yes* (1) lets the project's own settings and scripts take effect, so say it only about code you know. Notice the message in the corner (2): the setting for running commands was changed
 to *Default* from *Require Review*. Open the settings and see what you have.
 
-| What you want | In the app | The same in VS Code |
-|---|---|---|
-| Start | add the folder as a *project*, and write in the box | Open Folder, `Ctrl+Alt+I` |
-| Decide how much it may do | *Settings* (`Ctrl+,`) > *Permissions*: **Request Review** is the default. Keep it. **Turbo** turns the sandbox off and gives it the whole disk | *Manual permissions* |
-| Plan first | `/plan`. Select text in the plan and comment. The comments follow your next message | `/plan`, *Submit Feedback* |
-| Approve the plan | **Proceed** on the card | *Implement Plan* |
-| Look at changes | *Review* in the panel at the side | *Keep*, *Undo* |
-| Let it test a web page | just ask: it has a browser of its own, and shows you a recording | an MCP server, or the built-in browser |
-
-In the IDE the agent is in a panel at the right (`Ctrl+L`), and the buttons for changes are **Accept all** and **Reject all**. More: [permissions](https://antigravity.google/docs/permissions/),
-[plans](https://antigravity.google/docs/implementation-plan/), [the browser](https://antigravity.google/docs/browser/), [the IDE's panel](https://antigravity.google/docs/ide/agent-side-panel/).
+The agent is in a panel at the right (`Ctrl+L`), and the buttons for changes are **Accept all** and **Reject all** ([Google's page](https://antigravity.google/docs/ide/agent-side-panel/), not tried).
 
 **With a key from Google AI Studio?** It doesn't replace the login in the app: sign in with a personal Google account first, then *Settings > Models > API Keys*, paste it, and *Relaunch*. After that you pay per token, and get Gemini
 models only. The IDE doesn't take such a key. The terminal does, without any login: `"modelProvider": "gemini"` in `~/.gemini/antigravity-cli/settings.json`, and `GEMINI_API_KEY` in the environment
@@ -285,6 +396,10 @@ In VS Code, over Remote-SSH, in `~/ai-course/tasks`.
    family`. Answer five questions. Stop there: was the idea clearer?
 7. **Undo.** Let an agent make a mess ("rename every variable to a colour"), and get back, once
    with the checkpoint and once with git.
+8. **Review, both ways.** In Antigravity: let it fix the failing test, and comment on *one line* of the change. Then
+   a new conversation: ask for a review with "an input that shows each bug". Try the first finding yourself.
+9. **Point at it.** Let it build the small web page from the pictures, test it with `/browser`, and change one thing with
+   *Select element*. Which other parts of the page changed as well?
 
 ## How to solve
 
@@ -308,3 +423,7 @@ In VS Code, over Remote-SSH, in `~/ai-course/tasks`.
 6. Usually yes, and often the answer is "a different, smaller thing".
 7. `git restore .` for changed files, `git clean -n` (then `-f`) for new ones. The checkpoint asks twice before it does anything:
    *Discard Edits*, and then a dialog.
+8. *Review* on the card, + beside the line, *Add Comment*, send. If the change you asked for doesn't show, the panel is still on *For Turn*: press the x.
+   Trying a finding: `TASKS_FILE=/tmp/t.json python3 tasks.py add "Pay taxes" --due 2026-2-5`, and then the same with `overdue`. The task is missing, since the dates are compared as text.
+   If a finding has no input that shows it, ask for one, or drop it.
+9. The agent changes the style for *all* the buttons of that kind, because that is the simplest. If you want only one: say so in the comment. `git diff` shows the truth; the page only shows what you look at.
