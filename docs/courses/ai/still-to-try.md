@@ -65,7 +65,8 @@ packet and answer key; no hosted account is needed to check the answers by hand.
 
 - [ ] VS Code to the lab VM over Remote-SSH
 - [x] Copilot: *Ask*, inline chat, `/plan` with a comment on the plan, *Restore Checkpoint*. Without a GitHub login, with models of our own
-- [ ] Copilot: completion (needs a GitHub login)
+- [x] Copilot with a GitHub login: completion, *Code Review*, commit message, *Submit Feedback*, a test in the built-in browser, *Add Element to Chat* (2026-12-28)
+- [ ] Copilot Chat on github.com
 - [x] the Codex extension: fixed the failing test in 7 seconds, and *Undo*
 - [ ] the Claude extension: it opens and shows its modes, but a task stopped at "Credit balance is too low". The API account had only
       credit that came with a plan; `claude -p` works with that, the extension didn't. Log in with the plan, or buy a little credit

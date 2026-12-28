@@ -1,9 +1,9 @@
 # 5. In the editor: VS Code and Antigravity
 
-> **Estimate:** Read: ~30 min | Exercises: ~3 h | Total: ~3.5 h
+> **Estimate:** Read: ~40 min | Exercises: ~3 h | Total: ~3.5 h
 
 > Tried on 2026-12-26 in VS Code, with models through the [sandbox](../../sandbox.md): Copilot (*Ask*, inline chat, plan with a comment,
-> checkpoint, *Compare models*) and the Codex extension; on 2026-12-28 in Antigravity's app. **Not** tried: completion, a task in Claude's extension, Remote-SSH
+> checkpoint, *Compare models*) and the Codex extension; on 2026-12-28 in Antigravity's app, and completion, *Code Review*, line comments and the browser with Copilot. **Not** tried: a task in Claude's extension, Remote-SSH
 > and a task in Antigravity's IDE. Those parts are from the vendors' pages: see [Still to try](still-to-try.md).
 
 ## What this means
@@ -127,6 +127,23 @@ Install the app on Ubuntu from Google's apt repository
 The pictures are from VS Code 1.151 on Linux, 2026-12-28, in a clean profile with this course's `tasks` project. The program is real, and so are the test runs and the changes. The *answers* come
 from a small stand-in model that says what we told it to, so that nobody had to log in or pay. Buttons move between versions: look for the word, not the place.
 
+Steps 9 to 12 are the exception: there we were logged in to GitHub, and the answers are Copilot's own. The user name is replaced with "you".
+
+**The short version.** Most days you need only this:
+
+| You want to | Do this |
+|---|---|
+| Open the chat | `Ctrl+Alt+I` |
+| Ask, and change nothing | **Ask** in the chat box |
+| Get something done | **Agent**, with *Manual permissions* |
+| Think first | `/plan` and the task (step 6) |
+| Change a few lines | select them, `Ctrl+I` (step 7) |
+| Point at a file or an error | `#`, and choose |
+| Take or refuse a change | **Keep** or **Undo** (step 4) |
+| Go back | **Restore Checkpoint** (step 5) |
+| Have the code checked | *Code Review* in Source Control (step 10) |
+| Test a web page | ask for it, in the Agents window (step 12) |
+
 **If you get lost:** `Ctrl+Shift+P` opens the *Command Palette*. Type what you want ("chat", "undo", "model") and pick it from the list. Everything in the menus is there, so you never have to remember where a button is.
 
 ### 1. Find your way in the window
@@ -232,7 +249,93 @@ Select the lines (1), press `Ctrl+I`, write what you want (2) and send (3). The 
 3. Changes, files, browser and terminal for the session you have chosen.
 4. Back to the ordinary window.
 
-Wait with this until one agent feels easy.
+Wait with *several* until one agent feels easy. The window itself is useful before that: steps 11 and 12 use it with one.
+
+### 9. Grey text while you type
+
+This needs a GitHub login; the free plan is enough. Write a comment that says what you want, and start the line below:
+
+![Grey text in the editor](img/vscode-17-completion.png)
+
+1. The comment is the prompt. The better it is, the better the guess.
+2. `def` was enough. The rest of the line came by itself: **Tab** takes it, **Esc** says no.
+3. A new line, and here comes the next. `Ctrl+→` takes one word at a time.
+
+### 10. Have the changes reviewed, and get a commit message
+
+Open **Source Control** (`Ctrl+Shift+G`), the third icon at the left:
+
+![Code Review as a comment in the code, and the commit message](img/vscode-16-code-review.png)
+
+1. **Code Review**, the speech bubble by *Changes*. It took under twenty seconds.
+2. **The stars** write the commit message.
+3. The finding comes as a comment on the line it is about.
+4. **Apply** takes the suggested change, if there is one. **Discard** removes the comment.
+
+Now read them both, because *both are wrong*. The review says that no test covers a task due today. Look at line 25 to 30: that is exactly what the test does, and it was the test that failed in the first place. And the message
+speaks of completed tasks, but not of the bug we fixed. This was the first answer we got; we did not go looking for a bad one. A review is a list of things to check (module 15), and the message is a draft.
+
+### 11. Comment on lines, and send them all together
+
+In the ordinary window you say *Keep* or *Undo*. In the **Agents window** you can write on the lines, as in a pull request:
+
+![A comment on a line in the Changes tab](img/vscode-22-line-feedback.png)
+
+1. **Changes**: everything this session has changed.
+2. **Select some code**, and *Add Feedback* appears.
+3. Press the box, write, and Enter. Nothing is sent yet.
+4. The same *Code Review* as in step 10 is here too.
+
+![Submit Feedback](img/vscode-23-submit-feedback.png)
+
+The files show how many comments they have (1). When you have been through it all, press **Submit Feedback** (2 or 3), and the agent gets them together. Ours answered with one line in the code: `# Reject DNS rebinding and cross-site browser requests.`
+So this is also a good way to *ask* about code you don't understand.
+
+### 12. Let it test in the browser, and point
+
+In the Agents window:
+
+```text
+Add web.py: a small web page on 127.0.0.1:8000 that lists the tasks, marks
+overdue ones in red, has a Done button and a form to add one. Standard library
+only, under 120 lines. Then start it with TASKS_FILE=/tmp/demo.json, open it in
+the browser, add a task due yesterday and one due tomorrow, and check that only
+the first is red.
+```
+
+![The question before the browser is opened](img/vscode-18-browser-ask.png)
+
+1. It asks before it opens the page. Read the address.
+2. **Allow in this Session** is fine for a page on your own machine. The arrow has more choices.
+3. **Skip** says no.
+
+![The page in the built-in browser](img/vscode-19-browser-test.png)
+
+1. The coloured frame means that the agent can see and use this page. It filled in the form itself.
+2. **Sharing with Agent**: press it to stop. A page *you* open is not shared until you press it, and then it is shared with your login and all.
+3. **Point at something** on the page ...
+4. ... or press the arrow for more:
+
+![The menu for adding things from the page to the chat](img/vscode-20-element-menu.png)
+
+(1) one element, (2) comments on several, (3) the errors from the console, (4) a picture. After (1), press the thing on the page:
+
+![The button is attached to the message](img/vscode-21-element-chat.png)
+
+It lies in the chat box (1). Write what you want (2) and send (3). The buttons were green 21 seconds later, and it had looked at the page again. It says `button`, not which one, so look at the result. More: [browser tools](https://code.visualstudio.com/docs/agents/run/browser-tools).
+
+### Which Copilot is which?
+
+The name is used for several things, and that is confusing:
+
+- **Copilot in VS Code** is what you see here. The *chat* is the window; Copilot is the agent in it, and you can choose Claude or Codex in the same window.
+- **Copilot on github.com** is a chat in the web browser, at <https://github.com/copilot> and on every page there. Ask it about a repository, an issue or a pull request without having the code on your machine
+  ([GitHub's guide](https://docs.github.com/en/copilot/how-tos/chat-with-copilot/chat-in-github), not tried).
+- **Copilot as reviewer** writes comments on a pull request: [module 15b](15b-automatic-review.md).
+- **Copilot CLI** is the one in the terminal ([module 4](04-cli-agents.md)).
+- **Microsoft 365 Copilot** in Word and Outlook is another product, with another bill ([module 18](18-office-apps.md)).
+
+**What it cost.** *Copilot Fusion* chose the model for us: a small one for the failing test (0.1 credits), a larger one for the web page (1.4 credits for the green button alone). Hold the mouse over an answer to see model and price.
 
 ### Antigravity: review, plan, and test in the browser
 
@@ -355,8 +458,9 @@ More: [the browser](https://antigravity.google/docs/browser/), [reviewing change
 | Decide how much it may do | *Request Review*, *Auto*, *Turbo* | *Manual*, *Assisted*, *Allow all* |
 | Plan first | `/plan`, select text and *Comment* | `/plan`, *Submit Feedback* |
 | Approve the plan | **Proceed** | *Implement Plan* |
-| Look at changes | **Review**, + on a line | *Keep*, *Undo* |
-| Let it test a web page | `/browser`, *Select element* | an MCP server, or the built-in browser |
+| Look at changes | **Review**, + on a line | *Keep*, *Undo*; *Add Feedback* in the Agents window |
+| Have the code reviewed | ask, in a new conversation | *Code Review* |
+| Let it test a web page | `/browser`, *Select element* | ask; *Add Element to Chat* |
 
 #### The IDE
 
@@ -396,7 +500,7 @@ In VS Code, over Remote-SSH, in `~/ai-course/tasks`.
    family`. Answer five questions. Stop there: was the idea clearer?
 7. **Undo.** Let an agent make a mess ("rename every variable to a colour"), and get back, once
    with the checkpoint and once with git.
-8. **Review, both ways.** In Antigravity: let it fix the failing test, and comment on *one line* of the change. Then
+8. **Review, both ways.** In Antigravity, or in VS Code (steps 10 and 11): let it fix the failing test, and comment on *one line* of the change. Then
    a new conversation: ask for a review with "an input that shows each bug". Try the first finding yourself.
 9. **Point at it.** Let it build the small web page from the pictures, test it with `/browser`, and change one thing with
    *Select element*. Which other parts of the page changed as well?
