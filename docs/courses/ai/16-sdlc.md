@@ -1,6 +1,6 @@
 # 16. AI in the software development lifecycle
 
-> **Estimate:** Read: ~12 min | Exercises: ~2.5 h | Total: ~3 h
+> **Estimate:** Read: ~15 min | Exercises: ~3 h | Total: ~3¼ h
 
 ## What this means
 
@@ -56,7 +56,40 @@ reads.
   `.github/copilot-instructions.md`. Claude, Gemini and Codex can do it too: [module 15b](15b-automatic-review.md).
 - **Agents in Actions**: Claude Code, Codex and Copilot run in workflows, for issue sorting, review or
   repairing a red build. Every vendor has an official action.
+- **GitHub Agentic Workflows** (`gh aw`, GA in [October 2026](https://github.blog/changelog/2026-10-27-github-agentic-workflows-generally-available)): the job is described in
+  Markdown and compiled to an ordinary Actions workflow. See below.
+- **Stacked pull requests** (GA in [October 2026](https://github.blog/changelog/2026-10-06-stacked-pull-requests-generally-available)): a large change as a chain of small requests, each reviewed by
+  itself. `gh extension install github/gh-stack`, then `gh stack init`, `gh stack add NAME`, `gh stack submit`. This is the practical answer to rule 4 below, and agents can be told to work this way.
 - The **issue is the prompt**: goal, context, limits, done means. A bad issue gives a bad pull request.
+
+### Agentic Workflows: an agent on a schedule, with a fence
+
+A file in `.github/workflows/`, for instance `ci-doctor.md`. The top says what is allowed, the rest is the task:
+
+```
+---
+on: daily
+permissions:
+  actions: read
+  contents: read
+  issues: read
+safe-outputs:
+  create-issue:
+    max: 1
+---
+Find the workflow runs that failed since yesterday. Group them by cause, and write one issue with
+the likely cause and the evidence for each. If nothing failed, do nothing.
+```
+
+The idea is worth learning even if you never use GitHub. **The agent can only read. What it wants to do comes out as a request**, which a separate job checks against `safe-outputs` before it
+carries it out. It can ask for five issues; it gets one. It also runs in a container behind a firewall. This is the same split as in module 16b: the agent proposes, something with rules of its own acts.
+
+**But the fence is only as good as the rights inside it.** In July 2026 [researchers opened a public issue](https://noma.security/blog/gitlost-how-we-tricked-githubs-ai-agent-into-leaking-private-repos/) that made such a workflow read a private repository and publish it in a comment
+("GitLost"). The workflow had been given read access to the whole organization, *and* read issues from strangers, *and* could answer in public. Any two of those are manageable; all three are a leak. The example above has none of the last kind in a private repository. In a
+public one, its issue is public too, so give it nothing to read that isn't.
+
+`gh aw compile` makes the `.lock.yml` that really runs. Commit both, and compile again when you change the top. The engine can be Copilot, Claude, Codex or Gemini, and every run costs credits or tokens:
+`gh aw forecast` estimates it. The example is written from the documentation, not compiled or run. [Quick start](https://github.github.com/gh-aw/setup/quick-start/), [how it is secured](https://github.github.com/gh-aw/introduction/architecture/).
 
 ### GitLab Duo Agent Platform
 
@@ -75,6 +108,8 @@ GitLab builds the agents into the platform itself. General availability came wit
   tier since 19.2.
 - **Sandbox**: flows on runners are wrapped in Anthropic's sandbox-runtime, the same `srt` as in module 8, *when
   the image has it and the runner allows namespaces*. Otherwise it runs without, unless you require it.
+- **Orbit**: a graph of code, merge requests, pipelines and vulnerabilities that agents can ask, instead of searching file by file: "which projects does this CVE affect?". Premium and Ultimate, also
+  self-managed (on Kubernetes). It answers with your own access rights. [Documentation](https://docs.gitlab.com/orbit/).
 - **Self-hosted models**: for those who can't send code out, with an AI gateway of your own.
 
 **Price**: *GitLab Credits*, at $1 each at list price. Premium includes 8 and Ultimate 16 per user per month
@@ -117,6 +152,8 @@ queue.
 4. **Red pipeline.** Break a test, push, and let an agent find the cause *from the log alone*
    (`gh run view --log-failed`, or GitLab's Fix Pipeline flow).
 5. **Policy.** Write one page: rules for AI in your team. Use the seven above, and change what doesn't fit.
+6. **An agent with a fence.** In a private test repository: `gh extension install github/gh-aw`, then `gh aw add-wizard githubnext/agentics/repo-status`. Read the Markdown file *and* the compiled one. What can the
+   agent do at worst? Then change the task so that it asks for three issues, with `max: 1`. What happens?
 
 ## How to solve
 
@@ -130,3 +167,5 @@ queue.
 3. Who can delete? What if both change at once? Login? Offline? This is where the time is worth spending.
 4. Give the log, not a guess. Check that it fixed the *cause*: not a retry, and not the test removed.
 5. Good test of the page: would a new colleague know whether a customer's log may be pasted into ChatGPT?
+6. At worst it writes one misleading issue: it has read rights, and `safe-outputs` lists everything else. You should get one issue, and a note in the run's log about the rest. If you change the top, run `gh aw compile`:
+   Actions reads the `.lock.yml`, not your Markdown file's rules. Not run when this was written. Turn the workflow off afterwards, or it goes on using credits every day.

@@ -46,7 +46,15 @@ packet and answer key; no hosted account is needed to check the answers by hand.
 
 - [ ] the Kubernetes, Grafana and Terraform MCP servers against one of your own labs (`cka`, `platform`)
 - [ ] HolmesGPT or k8sgpt on a fault you have made yourself
+- [ ] Nod, with test accounts only: try to fool it with a mail that asks for something
 - [ ] Hermes Agent in a container with the key that can only look (exercise 12), and what a week of it costs. Written from its documentation, read 2026-12-28
+
+**Kubernetes** ([module 10b](10b-kubernetes.md))
+
+- [ ] exercises 1, 2 and 4 on a cluster. The manifests were checked against the schemas of Kubernetes 1.37, Kueue 0.21.2 and Agent Sandbox 1.0.15 on 2026-12-28, but not run
+- [x] the model simulator by itself: 2 running and 8 waiting, as the solution says. Not yet as a Deployment with probes
+- [ ] kagent with a local model; Agent Substrate
+- [ ] OpenShell and Workshop ([module 8](08-sandboxing.md)); the Linux MCP server ([module 16b](16b-operations.md))
 
 **Apps** ([module 20b](20b-apps.md))
 
@@ -63,6 +71,7 @@ packet and answer key; no hosted account is needed to check the answers by hand.
       credit that came with a plan; `claude -p` works with that, the extension didn't. Log in with the plan, or buy a little credit
 - [x] the Agents window: *Compare models* gave the same task to two models, each in its own worktree
 - [ ] Antigravity: `/grill-me`, comments on an artifact, `/browser`
+- [ ] Pictures of Antigravity after the login, and of the other graphical tools (Claude, ChatGPT, Gemini, NotebookLM, Outlook): they need an account. n8n can be done without: start the `ai` lab. Take them with a test account, and look for names and mail addresses before they go in
 - [ ] The same model in two harnesses ([module 7](07-context-and-agents.md), exercise 9): Claude Code and Copilot CLI, the same request, two or three runs in each
 - [ ] Antigravity with several agents ([module 7](07-context-and-agents.md)): `/swarm` with the board and the *Graph* tab, `/run-workflow`, an agent of your own
 
@@ -102,7 +111,9 @@ packet and answer key; no hosted account is needed to check the answers by hand.
 - [x] GitHub ([module 16](16-sdlc.md)): an issue about a real bug to Copilot's cloud agent. After two minutes a draft pull request with
       the right one-character fix and a new test. The review found a planted division by zero. An older `gh` (2.46) can't assign Copilot, but the
       API can: `gh api -X POST repos/OWNER/REPO/issues/N/assignees -f 'assignees[]=copilot-swe-agent[bot]'`
-- [ ] GitLab Duo ([module 16](16-sdlc.md))
+- [ ] GitLab Duo ([module 16](16-sdlc.md)), and Orbit
+- [ ] GitHub Agentic Workflows and stacked pull requests ([module 16](16-sdlc.md), exercise 6)
+- [ ] a security agent on one of your own repositories ([module 8b](08b-cybersecurity.md)), compared with Trivy and Semgrep
 - [ ] automatic review ([module 15b](15b-automatic-review.md)): `ai-review.sh` with a real model (only run with stand-ins), the GitHub workflow, the GitLab job, Copilot's
       ruleset, Claude's *Code Review*, Gemini Code Assist, Codex on GitHub and GitLab
 - [ ] interactive review: `/code-review` in Claude Code, `/review` in Codex and Copilot CLI
@@ -161,6 +172,7 @@ The API keys and the GitHub test repository have opened their rows. Next are the
 - [ ] Gufo, on a Ryzen AI machine, against Ollama with the same model
 - [ ] a local model on your own GPU: tokens per second against the table
 - [ ] Q8 against Q4 with the same questions ([module 9](09-local-models.md), exercise 10): the lab VM is enough
+- [ ] InferSSD with Qwen4 35B-A3B on your own card, against Ollama ([module 10](10-hardware.md))
 - [ ] CUDA in PyTorch: `torch.cuda.is_available()` says `True` ([module 11](11-python-and-cuda.md))
 - [ ] GPU passthrough to a KVM machine
 - [ ] vGPU, on KVM or VMware: needs a supported card, and for NVIDIA a licence

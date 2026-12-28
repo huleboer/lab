@@ -106,6 +106,15 @@ keep to things where an error hurts nobody (module 14). That is a real limit, no
 - **Set a limit for yourself.** After an hour you see nothing. Better two reviews tomorrow than five now.
 - Ask yourself before you approve: *could I explain this to a colleague, and fix it at night?*
 
+### Rules to borrow: the Linux kernel
+
+The kernel accepts code made with AI, and has [written down how](https://docs.kernel.org/process/coding-assistants.html). It is short, and good for any project:
+
+- An agent may **not** sign off. Only a person can, and that person has read it all and is responsible.
+- A bug found by AI needs a **reproducer**. Without one, the report may be ignored: too many look right and aren't.
+- Come with the **fix**, tested, and say plainly what you could *not* build or test.
+- The agent never sends anything by itself.
+
 ## Exercises
 
 In `~/ai-course/tasks` on the VM.

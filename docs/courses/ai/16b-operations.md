@@ -44,12 +44,22 @@ operations trick, and exactly the kind of thing you know and the AI courses forg
 | [Kubernetes](https://github.com/containers/kubernetes-mcp-server) | pods, logs, events, Helm | read-only setting, *and* a ServiceAccount with `view` |
 | [Grafana](https://github.com/grafana/mcp-grafana) | dashboards, Prometheus, Loki, alerts, incidents | `--disable-write` |
 | [Terraform](https://github.com/hashicorp/terraform-mcp-server) | provider and module docs: fewer made-up arguments | `ENABLE_TF_OPERATIONS` is off until you turn it on |
+| [Linux](https://rhel-lightspeed.github.io/linux-mcp-server/) (from the RHEL team) | services, logs, disks, network, over SSH on many machines | the tools only read; a user of its own without `sudo`. Use 1.8.1 or newer: older ones could be made to contact another host |
 | GitHub, GitLab | issues, pipelines | a token with few rights |
 
 A brake in the MCP server *and* one in the account: the first can have a bug. And often `kubectl`, `promtool` and `jq` through a read-only account are simpler and use less context.
 
 Ready-made: [HolmesGPT](https://github.com/HolmesGPT/holmesgpt) (a CNCF sandbox project that investigates alerts; works without Kubernetes too), and
 [k8sgpt](https://github.com/k8sgpt-ai/k8sgpt), which finds faults with ordinary rules and lets the model *explain* them, a good division of labour. The clouds and the monitoring vendors have their own.
+
+### Patching, now that machines look for the holes
+
+In 2026 models began to find old holes in large numbers: Mozilla found [271 in Firefox](https://www.youtube.com/watch?v=6c4y7cse9x4) in one round. Attackers have the same tools, so the time from a published fix to an attack shrinks. For operations this means something quite ordinary:
+
+- know what you run, and where (an inventory, module 8b's SBOM), so that "are we affected?" takes minutes;
+- automatic security updates where a restart is harmless, and a rehearsed quick route for the rest;
+- a plan for taking a service *off the Internet* for a day, when the fix isn't there yet;
+- an agent may read the advisory, find the affected machines and write the change. You approve, and the pipeline does it.
 
 ### Incidents
 
@@ -64,6 +74,8 @@ What works in the middle of the night:
 
 The usual mistakes: it takes the first strange thing for the cause; it confuses *at the same time* with *because of*; it doesn't say what it hasn't seen. Hypotheses *with counter-arguments* are the cure for
 all three.
+
+To see it done: [Production Monitoring with Codex](https://www.youtube.com/watch?v=RQfg-zo4R-g) (OpenAI, October 2026, 7 min) follows a checkout failure in Grafana and a Kubernetes rollout that runs out of memory.
 
 ### Log sanitization and secret scrubbing
 
@@ -153,6 +165,16 @@ Know this before you install it (documentation read 2026-12-28, not run here):
 - **A local model needs at least 64,000 tokens of context**, or Hermes refuses to start. The lab's Ollama has 32,768.
 - **The web dashboard is on its way out**, replaced by `hermes webapp`. If the video shows another screen than yours, this may be why. Reach it through an SSH tunnel, not an open port.
 
+**Another one, for errands: Nod.** [Nod](https://github.com/n8n-io/nod) from n8n (Apache 2.0, a *research preview*) does things on websites and in mail and calendar. It is worth studying for how it is fenced, even if you never
+run it ([security model](https://github.com/n8n-io/nod/blob/main/docs/src/content/docs/trust/security-model.md)):
+
+- **Only your own words give permission.** Before an action, a separate checker must quote where you asked for it, and the server verifies that the quote exists. A web page or a mail can't give permission.
+- **The model never sees passwords.** The server fills them in, on the right site only.
+- **It remembers only what you said**, not what it read.
+- The checker is still a model. In Nod's own test of 240 decisions the best models got all right, and a small one let 8 unsafe actions through. So don't save money on the checker.
+
+It shares usage data by default (*Settings > Privacy & data*), and app connections go through an outside service. NetworkChuck [shows it and tries to fool it](https://www.youtube.com/watch?v=_rUMZwo_bY0) (November 2026, 17 min, sponsored by a hosting company).
+
 Do you need it? For one nightly report, no: a timer and `claude -p` do the same with less to look after. It pays off when you want to *talk* to the thing that watches, from your phone, and let it
 build the next check.
 
@@ -171,10 +193,14 @@ Sooner or later someone asks you to operate it. It is an ordinary service, with 
 **Running a gateway with LiteLLM Proxy:**
 Instead of handing vendor API keys to every developer, deploy a LiteLLM container in front of your internal Ollama/vLLM servers and cloud providers:
 ```bash
-docker run -d -p 4000:4000 ghcr.io/berriai/litellm:main-latest \
+docker run -d -p 127.0.0.1:4000:4000 ghcr.io/berriai/litellm:v1.115.1 \
   --model ollama/qwen3.5:2b --api_base http://host.docker.internal:11434
 ```
 It gives your team a standard OpenAI-compatible API (`http://gateway:4000/v1`), manages virtual team keys, tracks budgets per user, and provides automatic failover between models.
+
+**A gateway holds all the keys, so guard it like a password store.** In December 2026 LiteLLM published [two critical holes](https://github.com/BerriAI/litellm/security/advisories), one of which let anybody who could reach the proxy become its administrator. They are closed from
+1.108.33; there were several serious ones earlier in the year too. So: a fixed version (never `main-latest`), subscribe to the advisories, `LITELLM_MASTER_KEY` set, and no way in from the Internet. The commands here listen only on the machine itself for that reason.
+In March the *Python package* was poisoned for 40 minutes (module 8); the container image wasn't.
 
 Ollama is fine for you and a few others. For many at a time: vLLM (module 10). Pin the model version like any other dependency, and have a way back. Have a plan for when the *vendor* is down or removes the model.
 
@@ -272,7 +298,7 @@ In `~/ai-course/ops`. Exercises 1–3 need no login if you use the local model.
     A filter only finds what you thought of: IPv6 addresses, names and customer numbers still go through.
 11. Start LiteLLM Proxy in Docker forwarding to local Ollama on port 11434:
     ```bash
-    docker run -d --name litellm -p 4000:4000 ghcr.io/berriai/litellm:main-latest \
+    docker run -d --name litellm -p 127.0.0.1:4000:4000 ghcr.io/berriai/litellm:v1.115.1 \
       --model ollama/qwen3.5:2b --api_base http://10.96.0.10:11434
     curl -fsS http://localhost:4000/v1/chat/completions \
       -H "Content-Type: application/json" \

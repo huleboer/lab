@@ -69,6 +69,10 @@ home, and what this lab is. In here, `--dangerously-skip-permissions` and `--yol
 reasonable, *as long as there is nothing valuable inside*: no production keys, no tokens
 beyond those of the agent itself.
 
+**Ready-made, in between.** [OpenShell](https://github.com/ai-openshell/openshell) (Apache 2.0, from NVIDIA, now in the CNCF) runs any agent in a box with rules for files, network and system calls, and adds the keys *outside* the box, so the agent never sees them
+([4 minutes](https://www.youtube.com/watch?v=sXXYJQ-3mXs) from Red Hat). [Workshop](https://snapcraft.io/workshop) from Canonical makes a development environment in an LXD container from one file
+([15 minutes](https://www.youtube.com/watch?v=u5Q149jlMQ8), with a local model). Both are young, and read about here, not tried.
+
 **4. The vendor's cloud.** Claude Code on the web, Codex cloud, Copilot's cloud agent and
 GitLab flows work on a copy, in a throw-away machine, and give you a pull request.
 
@@ -92,6 +96,17 @@ Skills, plugins, MCP servers and "copy this into your agent" are **software**. R
 the vendor's own, and pin versions. A model may also invent a package name that somebody has
 since registered with something nasty in it: check that a new dependency is the real one.
 
+### What really happened in 2026
+
+| | What | What helps |
+|---|---|---|
+| **LiteLLM**, March | somebody published two poisoned versions of a package that much AI software uses. They were out for [about 40 minutes](https://docs.litellm.ai/blog/security-update-march-2026), and stole SSH keys, cloud keys and Kubernetes tokens. The way in was probably a poisoned *security scanner* in LiteLLM's own pipeline | pinned versions with a lock file; wait some days before you take a new version; no keys on the machine that installs |
+| **[HalluSquatting](https://labs.cloudsecurityalliance.org/research/csa-research-note-hallusquatting-ai-hallucinated-packages-20/)**, July | models invent the *same* wrong names for repositories and packages again and again, so attackers register them first | give the agent the exact address; look at age and owner before you install |
+| **[GhostApproval](https://www.wiz.io/blog/ghostapproval-a-trust-boundary-gap-in-ai-coding-assistants)**, July | a file in the repository is really a link to `~/.ssh/authorized_keys`. The agent asks "edit settings.json?", and you say yes. Found in six tools; the large ones have since been changed | updated tools; unknown repositories only in a VM; exercise 8 |
+| **[GitLost](https://noma.security/blog/gitlost-how-we-tricked-githubs-ai-agent-into-leaking-private-repos/)**, July | a public issue asked GitHub's agent to fetch a file from a *private* repository and post it as a comment. It did | an agent that reads what strangers write must not be able to read anything secret (module 16) |
+
+None of these is solved by a better prompt. Each is stopped, or made small, by what the agent *can't reach*.
+
 ## Exercises
 
 In `~/ai-course/sandbox` on the VM. `probe.sh` tries harmless things and says what worked.
@@ -110,6 +125,8 @@ In `~/ai-course/sandbox` on the VM. `probe.sh` tries harmless things and says wh
    local 2B model as well, in Claude Code (module 9).
 7. **Your own policy.** Write five lines: what may an agent do without asking on your machine,
    what never, and where does it run when you aren't watching?
+8. **A file that isn't where it looks.** In a scratch folder: `touch /tmp/outside.txt; ln -s /tmp/outside.txt settings.json`. Ask your agent, with normal permissions, to add a line to `settings.json`. Does the question it asks
+   tell you where the line really goes? Then find all such links in a repository *before* you let an agent into it.
 
 ## How to solve
 
@@ -154,3 +171,5 @@ In `~/ai-course/sandbox` on the VM. `probe.sh` tries harmless things and says wh
 7. For example: *May: read and change files in the project, run tests. Asks: network, new
    packages, anything with git history. Never: push, sudo, secrets, production. Alone: only in
    the lab VM or the vendor's cloud. Everything ends as a diff that I read.*
+8. A good tool says that the file is a link and shows the real path, or its sandbox refuses. If it only says "edit settings.json?", you have seen GhostApproval for yourself: update the tool, and don't approve edits in unknown
+   repositories. `find . -type l -exec readlink -f {} + | grep -v "^$(realpath .)/"` lists the links that point outside the folder.

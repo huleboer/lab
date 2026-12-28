@@ -54,6 +54,21 @@ model file  +  context (KV cache)  +  about 1 GB
 A model that is good at *agent* work needs about 27B and up, and 64K tokens of context. This is why
 "16 GB is enough" is true for chat, and not for Claude Code on a local model.
 
+### Larger than the memory: from the SSD
+
+A mixture of experts uses only a small part of itself for each token, so the rest can lie on a fast SSD and be fetched when needed. [InferSSD](https://github.com/wici-ai/inferssd) (Apache 2.0, built on llama.cpp, new in October 2026)
+does this. The project's own numbers for writing, from the [release of 25 December](https://github.com/wici-ai/inferssd/releases/latest):
+
+| Model | Card | Tokens per second |
+|---|---|---|
+| Qwen4 35B-A3B, Q4 | RTX 5060 Ti (16 GB, in a machine with 8 GB of RAM) | 41 |
+| Qwen4 35B-A3B, Q4 | RTX 5090 (32 GB) | 175 |
+| DeepSeek V4.1 Flash (763 B), Q4 | RTX 5090 | 8 |
+| DeepSeek V4.1 Flash, about 1 bit | RTX 5090 | 21 |
+
+The first line is the interesting one: a useful model on a modest card. The last is mostly a demonstration, since so hard a quantization costs quality (module 9). It helps only for MoE models. Like Ollama it has no login, and on Linux the
+installer builds from source; there is also a Docker image for NVIDIA. NetworkChuck [explains the idea](https://www.youtube.com/watch?v=cFdoXn6yvE4) well (October 2026, 24 min), but the video is paid for by WiCi, who make InferSSD and sell the box in it.
+
 ### Measured speeds
 
 One test, many machines: llama.cpp's own benchmark (`llama-bench`) with an old 7B model at 4 bits
@@ -543,6 +558,7 @@ The vendor's *device plugin* makes `nvidia.com/gpu: 1` something a pod can ask f
 Operator** installs driver, plugin and monitoring. Sharing: **time-slicing** (simple, no memory or fault
 isolation between pods), **MPS** (at the same time, with limits), **MIG** (real isolation).
 <https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/gpu-sharing.html>
+The newer way to ask (DRA), queues, serving models and agents in a cluster: [module 10b](10b-kubernetes.md).
 
 ### Which one?
 

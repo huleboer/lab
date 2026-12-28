@@ -169,6 +169,10 @@ The `Stop` hook is the best one there is: the agent can't finish while the tests
 
 These are the two you need first. All the moments you can hook into, what differs between the four programs, and one hook that works in all of them: [module 4b](04b-cli-mastery.md).
 
+**Mods** (Claude Code, October 2026) go one step further: a plugin with TypeScript that runs *inside* the program and can change prompts, tool calls and the screen, for instance a panel that shows what fills the context.
+Claude can [write one from a description](https://code.claude.com/docs/en/plugins/mods/create). A mod runs with your rights and *isn't* in a sandbox, says the
+[documentation](https://code.claude.com/docs/en/plugins/mods/overview) (the launch video says otherwise): read it before you install somebody else's.
+
 ### MCP: tools from outside
 
 The Model Context Protocol connects any agent to any system that has an *MCP server*: GitHub,

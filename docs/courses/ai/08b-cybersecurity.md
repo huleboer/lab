@@ -1,6 +1,6 @@
 # 8b. AI in cybersecurity: detection, triage and defensive review
 
-> **Estimate:** Read: ~18 min | Exercises: ~3 h | Total: ~3.5 h
+> **Estimate:** Read: ~20 min | Exercises: ~3 h | Total: ~3.5 h
 
 ## What this means
 
@@ -44,6 +44,22 @@ there are no bugs. For security-sensitive code, compare the recommendation with
 the library documentation, use established primitives, and test normal and
 invalid input. See [Python's HMAC documentation](https://docs.python.org/3/library/hmac.html#hmac.compare_digest)
 for an example. References checked 2026-12-27.
+
+### Agents that look for holes, and try them
+
+New in 2026. A classic scanner matches patterns. These read the code, form a theory, and try to *confirm* it before they report, which should mean fewer false alarms:
+
+| | Runs where | Status, read 2026-12-28 |
+|---|---|---|
+| [Claude Security plugin](https://code.claude.com/docs/en/claude-security) | in Claude Code, the shell or GitHub Actions; a second agent checks every finding | paid plan or API key |
+| [Codex Security](https://learn.chatgpt.com/docs/security/cli) | in Codex, as a CLI, or in CI | ChatGPT login or API key; some requests need extra approval |
+| [CodeMender](https://cloud.google.com/blog/products/identity-security/find-and-fix-software-vulnerabilities-with-codemender) | Google Cloud; can run proof-of-concept exploits | preview |
+
+- They come *in addition to* Trivy and Semgrep: those are cheap, give the same answer every time, and know the published advisories.
+- Scan only what you own or have permission to test. A whole repository can take hours and a good part of your plan: start with a diff.
+- **Codex Security's CLI runs with your rights and doesn't ask**, and may inherit your environment, says its own documentation. Use a VM or container without other keys.
+- The report describes holes that aren't fixed yet. Treat it as a secret, and keep it out of the repository.
+- "Confirmed" by a model is still a claim. Reproduce it, fix it, and keep the test.
 
 ## Exercises
 

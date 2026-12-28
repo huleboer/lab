@@ -1,6 +1,6 @@
 # 5. In the editor: VS Code and Antigravity
 
-> **Estimate:** Read: ~15 min | Exercises: ~2.5 h | Total: ~3 h
+> **Estimate:** Read: ~25 min | Exercises: ~2.5 h | Total: ~3 h
 
 > Tried on 2026-12-26 in VS Code, with models through the [sandbox](../../sandbox.md): Copilot (*Ask*, inline chat, plan with a comment,
 > checkpoint, *Compare models*) and the Codex extension. **Not** tried: completion, a task in Claude's extension, Remote-SSH
@@ -49,12 +49,13 @@ The **Agents window** is for several sessions at a time: a list of what is runni
 branch, and what waits for you. The **Chat view** is for one task beside your code.
 
 New there in late 2026, partly in preview (a [short video](https://www.youtube.com/watch?v=gH06PX1Hqy8) from the
-VS Code team shows all five):
+VS Code team shows them, except Fusion):
 
 | | What for |
 |---|---|
 | [Connectors](https://code.visualstudio.com/docs/agent-customization/copilot-connectors) | Slack, Notion and others as context, without setting up an MCP server; tied to your GitHub account |
 | [Canvases](https://code.visualstudio.com/docs/agents/run/canvases) | a surface you and the agent share: a board, a diagram |
+| [Copilot Fusion](https://docs.github.com/en/copilot/concepts/models/copilot-fusion) | a choice in the model list that picks the models for you, and can let one write and another review. You choose the effort, not the model |
 | [Compare models](https://code.visualstudio.com/docs/agents/run/compare-models) | the same task to several, each in its own worktree; keep the best |
 | Inbox mode | which sessions wait for *you* |
 | [Automations](https://code.visualstudio.com/docs/agents/run/automations) | a saved prompt on a schedule, on your machine or in GitHub's cloud |
@@ -120,6 +121,148 @@ The same idea built around the agents instead of the editor. It exists as an app
 
 Install the app on Ubuntu from Google's apt repository
 (<https://antigravity.google/download/linux>), and sign in with a Google account.
+
+## Step by step, with pictures
+
+The pictures are from VS Code 1.151 on Linux, 2026-12-28, in a clean profile with this course's `tasks` project. The program is real, and so are the test runs and the changes. The *answers* come
+from a small stand-in model that says what we told it to, so that nobody had to log in or pay. Buttons move between versions: look for the word, not the place.
+
+**If you get lost:** `Ctrl+Shift+P` opens the *Command Palette*. Type what you want ("chat", "undo", "model") and pick it from the list. Everything in the menus is there, so you never have to remember where a button is.
+
+### 1. Find your way in the window
+
+![VS Code with the file list, the editor and the chat](img/vscode-01-window.png)
+
+1. **The files.** Open the project with *File > Open Folder*. The agent sees the folder you opened, so open the project and not your home folder.
+2. **The editor.** The file you look at is also what the chat offers to include.
+3. **The chat.** Missing? `Ctrl+Alt+I`. Too narrow? Drag its left edge.
+4. **Sign In**, if you have GitHub Copilot (the free plan is enough) ...
+5. ... or **Add Models**, if you have a key of your own or a local model.
+6. These buttons show and hide the panels at the left, below and at the right. If something disappeared, it is one of these.
+
+With a model of your own: *Add Models*, and pick the vendor (1), or *Custom Endpoint* (2) for anything that speaks the same language, such as a gateway or a local server.
+
+![The list of models, with the menu under Add Models](img/vscode-02-add-models.png)
+
+### 2. The chat box: look here before you press Enter
+
+![The chat box](img/vscode-03-chat-box.png)
+
+1. **+** adds context: files, a screenshot, an issue.
+2. **Agent** or **Ask**. *Ask* can only read and answer. Start there in a project you don't know.
+3. **The model.** The number beside it is how much text it has room for.
+4. **Send.** While it works, this is the *stop* button.
+5. **The harness**, that is, whose agent it is: Copilot, Claude or Codex. It can only be changed before the first message.
+6. **The mode**, and beside it **the permissions**. These two decide how much happens without you.
+
+| Agent or Ask | Harness |
+|---|---|
+| ![The menu with Agent and Ask](img/vscode-05-agent-ask.png) | ![The menu with Copilot, Local, Claude, Codex and Cloud](img/vscode-04-harness.png) |
+
+| Mode | Permissions |
+|---|---|
+| ![Interactive, Plan and Autopilot](img/vscode-06-mode.png) | ![Manual, Assisted and Allow all, and the Sandbox switch](img/vscode-07-permissions.png) |
+
+Good to begin with: **Agent**, **Interactive**, **Manual permissions**. VS Code recommends *Assisted*, where a model judges what you need to see. Take that when you know what the questions usually look like. The *Sandbox*
+switch at the bottom is worth turning on in any case (module 8).
+
+### 3. Give it a task, and answer when it asks
+
+Write "Fix the failing test" and press Enter. It reads files without asking. When it wants to run a command, it stops:
+
+![The question before a command is run](img/vscode-09-approve.png)
+
+1. **Read the command.** This is the only thing that matters here. What does it change, and can it be undone?
+2. **Allow Once** is the safe yes. The arrow has two more: for this session, and *always*. Use "always" for things like the tests, never for `git push`, `rm` or `curl`.
+3. **Skip** says no, and the agent goes on without. Write why in the box, so it doesn't try the same thing in another way.
+4. **Explain** tells you what the command does, in a chat beside this one. Use it; there is no shame in it.
+
+### 4. Look at what it did
+
+![The change in the file, red and green, and Keep and Undo](img/vscode-10-result.png)
+
+1. **Red is out, green is in.** The change is already in the file, but marked.
+2. **Keep** or **Undo** for this one change, and arrows to the next.
+3. **Keep** or **Undo** for *everything*. Don't press this before you have been through them.
+4. All the changes in one list: best when there are several files.
+5. Git's own view. The number says how many files are changed since the last commit.
+
+Read the answer as well: "I did not add a test for the second point". So ask for one.
+
+### 5. Back to before
+
+Hold the mouse over one of your earlier messages, and **Restore Checkpoint** (1) comes up above it. Over the *first* message it says *Start Over*. It asks once more (*Discard Edits*).
+
+![Restore Checkpoint above a message](img/vscode-11-checkpoint.png)
+
+The small fork beside it starts a *new* conversation from that point, and keeps the old one. A checkpoint does not undo what a command did (see above). Git does.
+
+### 6. Plan first
+
+Write `/plan` and then the task. You get a short card, and nothing is changed yet:
+
+![The plan in the editor, and a comment in the card](img/vscode-12-plan.png)
+
+1. **Open Full Plan.** The card is a summary. The interesting part is in the document.
+2. Go straight to **the assumptions**. Here: "`Home` and `home` are different". Is that what you want?
+3. Write what should be different.
+4. **Submit Feedback**, and you get a new plan. The button for approval is grey until you have sent or removed the comment.
+
+When it is good, look twice at the button:
+
+![The choices for approving a plan](img/vscode-13-plan-approve.png)
+
+The big blue one (1) says **Implement with Autopilot**: the agent works until it is done. To follow along, press the arrow and choose **Implement Plan** (2). *Approve Plan Only* stops there, and lets you start later.
+Which one is blue can vary, since the agent recommends one of them. So read it each time.
+
+### 7. A small change, right in the code
+
+![The box for inline chat above the selected lines](img/vscode-14-inline.png)
+
+Select the lines (1), press `Ctrl+I`, write what you want (2) and send (3). The change shows in place, with the same choice between keeping and undoing. This is quicker than the chat for anything smaller than one function.
+
+### 8. Several at a time: the Agents window
+
+`Ctrl+Shift+P`, "Agents Window":
+
+![The Agents window](img/vscode-15-agents-window.png)
+
+1. **The sessions**, by project, with what they are doing. The numbers are lines added and removed.
+2. **Where the next one works.** *Branch* means in your folder. Change it to *New Worktree* when two are to work at the same time, or they will write over each other.
+3. Changes, files, browser and terminal for the session you have chosen.
+4. Back to the ordinary window.
+
+Wait with this until one agent feels easy.
+
+### Antigravity, the same way
+
+Antigravity has two graphical programs: the **app**, built round the conversations, and the **IDE**, which looks like VS Code. Google points new users to the app. Both want a Google account
+before they show you anything, so our own pictures stop at the door. The steps are from [Google's guide](https://antigravity.google/docs/getting-started/), read on 2026-12-28, and its pages have pictures you can click in.
+
+![The question about trusting a folder, in Antigravity IDE](img/antigravity-01-trust.png)
+
+This is the first real question in the IDE. *Yes* (1) lets the project's own settings and scripts take effect, so say it only about code you know. Notice the message in the corner (2): the setting for running commands was changed
+to *Default* from *Require Review*. Open the settings and see what you have.
+
+| What you want | In the app | The same in VS Code |
+|---|---|---|
+| Start | add the folder as a *project*, and write in the box | Open Folder, `Ctrl+Alt+I` |
+| Decide how much it may do | *Settings* (`Ctrl+,`) > *Permissions*: **Request Review** is the default. Keep it. **Turbo** turns the sandbox off and gives it the whole disk | *Manual permissions* |
+| Plan first | `/plan`. Select text in the plan and comment. The comments follow your next message | `/plan`, *Submit Feedback* |
+| Approve the plan | **Proceed** on the card | *Implement Plan* |
+| Look at changes | *Review* in the panel at the side | *Keep*, *Undo* |
+| Let it test a web page | just ask: it has a browser of its own, and shows you a recording | an MCP server, or the built-in browser |
+
+In the IDE the agent is in a panel at the right (`Ctrl+L`), and the buttons for changes are **Accept all** and **Reject all**. More: [permissions](https://antigravity.google/docs/permissions/),
+[plans](https://antigravity.google/docs/implementation-plan/), [the browser](https://antigravity.google/docs/browser/), [the IDE's panel](https://antigravity.google/docs/ide/agent-side-panel/).
+
+### Habits that make it easier
+
+- **One small task per conversation**, and a new one (`+`) for the next. Long conversations get slow and forgetful (module 7).
+- **Commit before you start.** Then nothing you press can cost you more than the last few minutes.
+- **Say how it can check itself**: "run the tests, and show me the output".
+- Learn four shortcuts and forget the rest: `Ctrl+Shift+P` (everything), `Ctrl+Alt+I` (chat), `Ctrl+I` (here in the code), `Ctrl+P` (open a file).
+- **Still hard to find your way?** Do the same task in the terminal (module 4). It is the same agent, and there is only one place to look.
 
 ## Exercises
 

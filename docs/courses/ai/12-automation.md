@@ -39,6 +39,10 @@ Community Edition may ask to register for a free key: optional. A local model: c
 credentials are lost), a limit on runs, an *error workflow* that tells you, and authentication on webhooks. An
 n8n that is open to the Internet is a house with all your keys in the hall.
 
+**A coding agent as a step**: n8n's *SSH* node can run `claude -p "…"` on another machine, where the files, skills and `AGENTS.md` are. `--session-id` and `--resume` keep the conversation between steps
+([video](https://www.youtube.com/watch?v=s96JeuuwLzc), December 2025, 17 min; [guide](https://github.com/theNetworkChuck/n8n-claude-code-guide)). The guide uses `--dangerously-skip-permissions`. **Don't**, when the text comes from a chat or a mail: then
+anybody who can write to the flow can run commands on the machine. Use `--allowedTools`, a user of its own, and a key that is tied to one command (module 16b).
+
 **A person in the loop**: have the flow stop and ask (*Send and Wait for Response* in the mail and chat nodes)
 before it does something that can't be undone.
 

@@ -1,6 +1,6 @@
 # 12d. Is it good enough? Evaluation and cost
 
-> **Estimate:** Read: ~12 min | Exercises: ~1.8 h | Total: ~2 h
+> **Estimate:** Read: ~14 min | Exercises: ~1.8 h | Total: ~2 h
 
 > Run on 2026-12-26 with four models through the [sandbox](../../sandbox.md). Few cases and few runs: the point is the method, not a ranking of models.
 
@@ -27,6 +27,20 @@ You need it for three questions: *Is it good enough to use? Did my change help? 
 - **You train on the test.** If you change the prompt until these cases pass, you know only that these cases pass. Keep some cases aside, and look at them last.
 - **An average hides the worst.** 95% right is fine for sorting mail, and terrible if the last 5% is "customers can't pay" marked *low*. Look at *which* are wrong.
 - **Tiny differences.** 33 and 35 of 36 are the same result until you have more cases.
+
+### Letting an agent raise the score
+
+With an eval in place you can hand over the work: the agent reads what failed, changes the prompt, runs the eval, and keeps the change if the score went up. This is called **hill climbing**. The danger is that it
+improves *the score* and not the thing. Anthropic's video [Hill climbing with Claude Code](https://www.youtube.com/watch?v=rjI-Xieb9v8) (December 2026, 5 min) shows an assistant that went from 62 to 91% and got worse, because the check
+rewarded long answers. Their five repairs:
+
+1. **Sharpen vague checks.** Not "helpful", but "the first sentence answers the question".
+2. **Use real questions**, without personal data, not the ones you made up.
+3. **Measure the noise.** Run the same thing several times. Keep only changes larger than the gap between the best and the worst.
+4. **Split the cases.** The agent sees one half; a change must help on both.
+5. **One goal at a time, and a floor under the rest.** "Cheaper, but never under 81%."
+
+And read some of the answers yourself, before and after.
 
 ### In operation
 

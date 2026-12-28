@@ -111,6 +111,9 @@ easy to measure, so that is what people compare. The question is how much of the
 What can differ, roughly in the order to check it: the context that was cut (above), the wrong *chat template* or sampling settings (the model's page says which), the quantization of the
 **weights**, the quantization of the **KV cache** (`OLLAMA_KV_CACHE_TYPE`; the default isn't quantized), and last the engine and the graphics card.
 
+- **Be careful with the KV cache.** In six difficult places picked out for the video, an 8-bit cache broke the form of five tool calls; a model with 4-bit *weights* broke one, and two were unfinished. Chosen
+  examples, not a failure rate, but a good reason to leave the cache alone and save memory elsewhere.
+
 - **One different token can be enough.** In their tests a changed calculation method, with the same weights, made the model choose another network interface in a command to a router. In prose you
   wouldn't notice. In a tool call it is another port.
 - **The harness hides it.** The agent gets an error, tries again, and the test ends as "passed". So count the *tool calls and retries* too, not only whether it got there.

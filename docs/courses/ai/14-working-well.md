@@ -17,6 +17,11 @@ they divide the work: *you* decide what and why, and whether it is good; *it* do
 4. **Check**: it runs the tests; *you* read the diff and try the result.
 5. **Commit**, and clear the context.
 
+**Before step 2: let it question you.** Most bad results come from a task that was unclear, not from bad code. "Ask me one question at a time until you understand what I want, and suggest an answer to each." Antigravity has this
+built in as `/grill-me`; Matt Pocock's [skills](https://github.com/mattpocock/skills) (MIT) give it to the others, with a variant that also writes down the words and decisions of the project. In
+[How to Actually Code with AI](https://www.youtube.com/watch?v=mU8WKII1gpk) (NetworkChuck, November 2026, 2 hours) he shows his whole way of working: question, specification, small tasks, separate worktrees, review, look back. His division of labour is a good
+one: *the AI is good at the next step, and you own the direction.*
+
 ### Give it a way to know that it is right
 
 The most valuable thing you can do. Without a check, the agent stops when it *looks* finished, and you
@@ -25,6 +30,12 @@ are the test. With a check, it corrects itself:
 - tests, a compiler, a linter, `terraform plan`, `bash -n`, `kubectl --dry-run=server`;
 - expected output to compare with; a screenshot beside the sketch;
 - ask for *evidence*: "show me the command and its output", not "are you sure?".
+
+**What you check by hand every time, write down once.** If you always open the page, click and look at the console, that is a check the agent can do. In Claude Code, `/verify` starts the program, tries the change
+and can save the steps as a skill, which you then extend ([video](https://www.youtube.com/watch?v=mQZB0l-rhxE), September 2026, 3 min). The more measurable, the better: "no layout shift", "answers within 200 ms".
+
+**And check the checker.** "All tests passed" is also true when the agent has weakened a test, skipped it or turned off the linter. So look at the diff of the *tests* first, let new tests fail before the code is
+written, and run the last check where the agent can't change it: in CI. Google's [How to trust your AI coding agents](https://www.youtube.com/watch?v=_u-5XEu8fiU) (December 2026, 6 min) goes through this.
 
 ### Tests before the agent changes old code
 

@@ -14,6 +14,9 @@ as my interests and available tools change.
 
 *This course is an active collaborative project between Claude (Anthropic), Gemini (Google), OpenAI (Codex / ChatGPT), and GitHub Copilot (Microsoft). Each model reviews and verifies the technical accuracy of its own tools, CLI arguments, and steering files.*
 
+**Easier to read as a web site:** the same text with a menu, search and a dark theme is at <https://huleboer.github.io/lab/>. It is built from these files at every push
+([how](../../site/build.py)).
+
 Some details were read in vendor documentation on 2026-12-26 and 2026-12-27;
 individual modules say what was read and what was actually tried. Read is not the
 same as tried: see [Still to try](still-to-try.md). For my own learning, a date is
@@ -45,7 +48,7 @@ fast-changing vendor command.
 
 ## Time estimates & Structure
 
-- **Total Course:** 31 modules | **Read:** ~7.5 hours | **Exercises:** ~73 hours | **Total:** ~80 hours
+- **Total Course:** 32 modules | **Read:** ~8.5 hours | **Exercises:** ~77 hours | **Total:** ~86 hours
 - **Fast-Track (Operations, DevOps, SRE):** 19 modules | **Read:** ~4.5 hours | **Exercises:** ~48 hours | **Total:** ~52 hours
 - **Reading only (Audiobook mode):** Generate narration with `docs/courses/ai/make-audio.sh`. Playback time depends on the voice and speed; code blocks are omitted.
 
@@ -59,9 +62,9 @@ Break the course into manageable steps so you always have a clear finish line in
 | **Block 2: Steering, Context & Safety** | Steering files (`AGENTS.md`, skills), context hygiene, prompt injection & sandboxes, cybersecurity & review | 6, 7, 8, 8b, 14, 15 | ~1.5 h | ~16 h | ~17 h |
 | **Block 3: Operations, SRE & CI/CD** | Incident response, safe rights, log sanitization, IaC linters, LiteLLM gateway, a resident agent, CI review bots, ITIL 5 | 16b, 15b, 16, 17 | ~1 h | ~11 h | ~12 h |
 | **Block 4: Automation & Agent Building** | Workflows (n8n, CrewAI), coding an agent in Python, model APIs, prompt caching, evaluation | 12, 12b, 12c, 12d, 11 | ~1.1 h | ~10.5 h | ~11.5 h |
-| **Block 5: Local Models, Media & Capstone** | Local open models (Ollama, vLLM, Gufo), hardware, TTS/voice, games/media, your own capstone | 9, 10, 19, 20, 20b, 21, 22 | ~2 h | ~17.5 h | ~19.5 h |
+| **Block 5: Local Models, Media & Capstone** | Local open models (Ollama, vLLM, Gufo), hardware, AI on Kubernetes, TTS/voice, games/media, your own capstone | 9, 10, 10b, 19, 20, 20b, 21, 22 | ~2.5 h | ~21 h | ~23.5 h |
 | *(Optional Extras)* | Browser web apps, editor UI, browser automation, office apps | 3, 5, 13, 18 | ~50 min | ~8 h | ~9 h |
-| **Everything** | | **31 modules** | **~7.5 h** | **~73 h** | **~80 h** |
+| **Everything** | | **32 modules** | **~8.5 h** | **~77 h** | **~86 h** |
 
 ## Modules
 
@@ -73,23 +76,24 @@ Break the course into manageable steps so you always have a clear finish line in
 | 3b | [Work from evidence](03b-grounded-work.md) | verify sources and numbers, handle missing evidence, choose when to use RAG | 12 min | 1 h | ~1¼ h |
 | 4 | [In the terminal](04-cli-agents.md) | work with Claude Code, Codex, Copilot CLI, Antigravity CLI and Aider; script them | 15 min | 2.5 h | ~3 h |
 | 4b | [Really good at the command line](04b-cli-mastery.md) | steer, run in the background, remote control, hooks in all four, tmux and "is it done?"; [full reference](cli-reference.md) | 20 min | 3.5 h | ~4 h |
-| 5 | [In the editor](05-editors.md) | plan, review and steer agents in VS Code and Antigravity | 15 min | 2.5 h | ~3 h |
+| 5 | [In the editor](05-editors.md) | plan, review and steer agents in VS Code and Antigravity, step by step with pictures | 25 min | 2.5 h | ~3 h |
 | 6 | [Files that steer agents](06-steering-files.md) | write AGENTS.md, CLAUDE.md, skills, custom agents, hooks; add and discover MCP servers | 15 min | 3.5 h | ~4 h |
 | 7 | [Context, memory, many agents](07-context-and-agents.md) | keep a session sharp; needle in a haystack; improve the harness, not just the prompt; one agent or many | 15 min | 2.5 h | ~3 h |
-| 8 | [Sandboxing and security](08-sandboxing.md) | let an agent work alone without betting your machine on it | 15 min | 2.5 h | ~3 h |
-| 8b | [AI in cybersecurity](08b-cybersecurity.md) | triage network alerts, interpret Trivy and Semgrep findings, review integrity checks | 18 min | 3 h | ~3.5 h |
+| 8 | [Sandboxing and security](08-sandboxing.md) | let an agent work alone without betting your machine on it; know the attacks of 2026 | 17 min | 2.5 h | ~3 h |
+| 8b | [AI in cybersecurity](08b-cybersecurity.md) | triage network alerts, interpret Trivy and Semgrep findings, review integrity checks; know the AI scanners | 20 min | 3 h | ~3.5 h |
 | 9 | [Local models](09-local-models.md) | run Ollama and llama.cpp; know the current open models (Qwen, Gemma, Mistral, DeepSeek), and Gufo for AMD; find out why a local model answers worse than it should | 15 min | 2.2 h | ~2½ h |
 | 10 | [Hardware](10-hardware.md) | say what a model needs and how fast it will be; choose, specify and set up CPU, NVIDIA, AMD, Intel and Apple; judge a GPU, CPU or ready-made machine; put each job on the right machine; share a GPU between VMs | 42 min | 4 h | ~4¾ h |
+| 10b | [AI on Kubernetes](10b-kubernetes.md) | ask for GPUs (DRA), queue jobs (Kueue), serve a model and scale on the right number, cage an agent; all without a GPU | 20 min | 3.5 h | ~4 h |
 | 11 | [Hugging Face, PyTorch, CUDA](11-python-and-cuda.md) | know what the pieces are, and use a model from Python | 12 min | 1.8 h | ~2 h |
 | 12 | [n8n and CrewAI](12-automation.md) | build an AI workflow, and a crew of agents in Python | 15 min | 2.5 h | ~3 h |
 | 12b | [Build an agent yourself](12b-build-an-agent.md) | write the loop, the tools and the brakes in plain Python | 12 min | 1.8 h | ~2 h |
 | 12c | [Calling the models from code](12c-model-apis.md) | use Claude and OpenAI APIs: tools, structured outputs, prompt caching, cost; agent SDKs | 15 min | 2.5 h | ~3 h |
-| 12d | [Is it good enough?](12d-evaluation.md) | test models and prompts against each other, and choose by quality and price | 12 min | 1.8 h | ~2 h |
+| 12d | [Is it good enough?](12d-evaluation.md) | test models and prompts against each other, and choose by quality and price; let an agent raise the score without fooling you | 14 min | 1.8 h | ~2 h |
 | 13 | [In the browser & desktop](13-browser-agents.md) | use browser & desktop agents, voice access vs computer use, control apps (Teams, WhatsApp, Chrome, PDF) | 15 min | 1.8 h | ~2 h |
 | 14 | [Working well, and vibe coding](14-working-well.md) | get reliable results; know when vibe coding is fine | 15 min | 2.5 h | ~3 h |
 | 15 | [Reviewing what the AI made](15-reviewing-ai-code.md) | get useful summaries from agents, and review at your own level | 12 min | 1.8 h | ~2 h |
 | 15b | [Automatic and interactive review](15b-automatic-review.md) | have Copilot, Claude, Gemini, Codex or Duo review on GitHub and GitLab, and go through a change with an agent | 15 min | 2.5 h | ~3 h |
-| 16 | [AI in the SDLC](16-sdlc.md) | use agents from issue to production, on GitHub and GitLab | 12 min | 2.5 h | ~3 h |
+| 16 | [AI in the SDLC](16-sdlc.md) | use agents from issue to production, on GitHub and GitLab; let one work on a schedule behind a fence | 15 min | 3 h | ~3¼ h |
 | 16b | [Operations, DevOps, SRE](16b-operations.md) | investigate incidents, safe rights, log sanitization, IaC linters, LiteLLM gateway, a resident agent (Hermes), run AI as a service | 22 min | 4.5 h | ~5 h |
 | 17 | [ITIL 5 and governance](17-itil-and-governance.md) | place AI in service management; know the rules that apply | 12 min | 1.8 h | ~2 h |
 | 18 | [Mail, calendar, documents](18-office-apps.md) | use Gemini in Workspace and Copilot in Microsoft 365 | 10 min | 1.8 h | ~2 h |
@@ -98,18 +102,20 @@ Break the course into manageable steps so you always have a clear finish line in
 | 20b | [Apps, and a swarm of testers](20b-apps.md) | plan a phone app; let several agents test at once | 12 min | 1.8 h | ~2 h |
 | 21 | [Capstone and cheat sheet](21-capstone.md) | do it all once, end to end; find your way in tools not covered | 10 min | 3.8 h | ~4 h |
 | 22 | [Certifications](22-certifications.md) | pick one that says something about use | 10 min | 20 min | ~½ h |
-| | **Total, 31 modules** | | **~7.5 h** | **~73 h** | **~80 h** |
+| | **Total, 32 modules** | | **~8.5 h** | **~77 h** | **~86 h** |
 
-**Only reading: about 7.5 hours. With all the exercises: about 80 hours**, or 16 weeks at 5 hours a week. The totals add up the unrounded
+**Only reading: about 8.5 hours. With all the exercises: about 86 hours**, or 17 weeks at 5 hours a week. The totals add up the unrounded
 reading and exercise times.
 
 **[Still to try](still-to-try.md)** is a checklist of what was not tested when the course was written (everything that needs
 a login or a GPU: the cloud tools, VS Code, Gmail, Outlook), of cloud topics that are
 missing and the access needed to write them, and of the certifications to look into.
 
+**[Videos](videos.md)** lists the few talks and videos from 2026 that are worth the time (vendors, KubeCon, DevConf, FOSDEM, podcasts), and which module they belong to.
+
 **My route:** Start with 1, 3b and 14, then focus on the work I already know:
 Linux and terminal agents (4, 4b), steering and safety (6, 8), operations (16b),
-automation and building agents (12, 12b, 12c, 12d), then local models (9, 10).
+automation and building agents (12, 12b, 12c, 12d), then local models (9, 10) and AI on Kubernetes (10b).
 Use 8b, 15b, 16 and 17 when I want the security, review, delivery and governance
 depth. Finish with 21 using a home lab or automation project. For the fun track,
 do 19 for voice, audio, music and video, then 20 or 20b if I feel like making a
@@ -201,7 +207,7 @@ made with the recipes below.
 
 ### Duration, file size, cost, and credits estimates
 
-| Format | Per Module | Entire Course (31 modules) | Open / Free Cost | Cloud API Cost | Typical Size |
+| Format | Per Module | Entire Course (32 modules) | Open / Free Cost | Cloud API Cost | Typical Size |
 |---|---|---|---|---|---|
 | **MP3 Audiobook (`make-audio.sh`)** | 5–25 min (4–20k chars), the hardware module ~50 | ~6.5 hours (~340k chars) | `edge-tts` (online) or Kokoro (local) | per character or plan | 2–9 MB / module (~140 MB total) |
 | **Podcast (Gemini Notebook, Deep Dive)** | about 15 min | ~8 hours (or ~1.5 h grouped by block) | Google account, subject to limits | model and voice usage if generated separately | ~11 MB / episode |

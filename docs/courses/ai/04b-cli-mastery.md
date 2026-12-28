@@ -240,6 +240,9 @@ And if nobody sits there at all: a message to the phone from the `Notification` 
 **Small stones in the shoe**
 
 - **Ctrl+B is taken**: tmux uses it, and in Claude Code it moves a command to the background. Press it twice, or give tmux another: `set -g prefix C-a`, `bind C-a send-prefix`.
+- **Ready-made instead: [Herdr](https://herdr.dev/docs/)** (Apache 2.0), a tmux made for agents. It marks each one *working*, *blocked* or *idle*, gathers several machines over SSH in one window, and lets agents start and ask each other
+  ([video](https://www.youtube.com/watch?v=9_FzA-J9S2E), November 2026, 20 min). Choose it if you often have many going. tmux is on every server already, and what you learn above works there. Letting agents control the terminal also means that one that
+  is fooled can type to the others.
 - **Name the windows** (`Ctrl+B ,`) after the job, not the program. Five windows called `claude` help nobody.
 - Claude Code can make worktree and tmux session in one: `claude -w api --tmux`.
 - `claude agents`, `codex agents` and `agy agentview` show who waits for you without any of this, for their own agents. The mark in tmux covers all brands, and all machines you have in the window list.
