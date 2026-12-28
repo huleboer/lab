@@ -25,6 +25,9 @@ COURSES = [  # folder in docs/courses, title, text on the front page, pages afte
     ("ai", "Using AI: a practical course",
      "Chat, command line agents, editors, local models, automation and office apps, step by step with pictures.",
      [("cli-reference.md", "Command reference"), ("videos.md", "Videos"), ("still-to-try.md", "Still to try")]),
+    ("containers", "Containers: a practical course",
+     "Docker and Podman side by side: build, connect, limit, secure and repair containers, all the way to production.",
+     [("cheatsheet.md", "Cheat sheet")]),
 ]
 MOVED = "ai"  # this course was at the root until 2026-12-28: its old addresses lead to the new ones
 
@@ -63,6 +66,10 @@ def fix_links(text, course, pages, url):
         real = (course / path).resolve()
         if not real.exists() or not real.is_relative_to(ROOT):
             sys.exit(f"dead link: {target}")
+        other = real.relative_to(ROOT).parts  # docs/courses/NAME/PAGE.md: a page in another course on the site
+        if len(other) == 4 and other[:2] == ("docs", "courses") and other[2] in {c[0] for c in COURSES} and real.suffix == ".md":
+            page = "index" if real.stem == "README" else real.stem
+            return f"{m[1]}(../{other[2]}/{page}.html{'#' + anchor if anchor else ''})"
         kind = "tree" if real.is_dir() else "blob"
         return f"{m[1]}({url}/{kind}/main/{real.relative_to(ROOT)}{'#' + anchor if anchor else ''})"
     parts = re.split(r"(^[ \t]*(?:\d+\.[ \t]+|[-*][ \t]+)?```.*?^[ \t]*```[ \t]*$)", text, flags=re.S | re.M)

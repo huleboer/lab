@@ -4,6 +4,8 @@ From `docker run` to your own apps in your own registry, on networks you underst
 
 You need to know your way around a Linux command line. Each module has a short explanation, exercises, and solutions. *Every command in the solutions was run in the lab on 2026-12-26* (Docker Engine 29.10, Podman 5.7); what wasn't is said in [Not tested](#not-tested).
 
+**Easier to read as a web site:** the same text with a menu and search is at <https://huleboer.github.io/lab/courses/containers/>.
+
 ## Modules
 
 | # | Module | You can afterwards | Time |
