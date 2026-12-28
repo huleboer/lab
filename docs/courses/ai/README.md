@@ -63,7 +63,7 @@ Break the course into manageable steps so you always have a clear finish line in
 | **Block 3: Operations, SRE & CI/CD** | Incident response, safe rights, log sanitization, IaC linters, LiteLLM gateway, a resident agent, CI review bots, ITIL 5 | 16b, 15b, 16, 17 | ~1.1 h | ~11 h | ~12 h |
 | **Block 4: Automation & Agent Building** | Workflows (n8n, CrewAI), coding an agent in Python, model APIs, prompt caching, evaluation | 12, 12b, 12c, 12d, 11 | ~1.2 h | ~10.5 h | ~11.5 h |
 | **Block 5: Local Models, Media & Capstone** | Local open models (Ollama, vLLM, Gufo), hardware, AI on Kubernetes, TTS/voice, games/media, your own capstone | 9, 10, 10b, 19, 20, 20b, 21, 22 | ~2.5 h | ~21 h | ~23.5 h |
-| *(Optional Extras)* | Browser web apps, editor UI, browser automation, office apps | 3, 5, 13, 18 | ~1.4 h | ~8.5 h | ~10 h |
+| *(Optional Extras)* | Browser web apps, editor UI, browser automation, office apps | 3, 5, 13, 18 | ~1.5 h | ~8.5 h | ~10 h |
 | **Everything** | | **32 modules** | **~9 h** | **~77 h** | **~86 h** |
 
 ## Modules
@@ -96,7 +96,7 @@ Break the course into manageable steps so you always have a clear finish line in
 | 16 | [AI in the SDLC](16-sdlc.md) | use agents from issue to production, on GitHub and GitLab; let one work on a schedule behind a fence | 15 min | 3 h | ~3¼ h |
 | 16b | [Operations, DevOps, SRE](16b-operations.md) | investigate incidents, safe rights, log sanitization, IaC linters, LiteLLM gateway, a resident agent (Hermes), run AI as a service | 22 min | 4.5 h | ~5 h |
 | 17 | [ITIL 5 and governance](17-itil-and-governance.md) | place AI in service management; know the rules that apply | 12 min | 1.8 h | ~2 h |
-| 18 | [Mail, calendar, documents](18-office-apps.md) | use Gemini in Workspace and Copilot in Microsoft 365 | 10 min | 1.8 h | ~2 h |
+| 18 | [Mail, calendar, documents](18-office-apps.md) | use Gemini in Workspace and Copilot in Microsoft 365 | 16 min | 1.8 h | ~2 h |
 | 19 | [Voice, audio, music, video](19-music-images-video.md) | talk to AI hands-free, voice access setup (Windows, Android, Linux), speech and data in Norwegian, turn text to audio, make songs and video | 25 min | 2.3 h | ~2¾ h |
 | 20 | [Games, new and old](20-games.md) | make a game with an agent; modernize an old one the right way | 15 min | 3.5 h | ~4 h |
 | 20b | [Apps, and a swarm of testers](20b-apps.md) | plan a phone app; let several agents test at once | 12 min | 1.8 h | ~2 h |

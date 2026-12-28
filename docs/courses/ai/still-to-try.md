@@ -77,7 +77,8 @@ packet and answer key; no hosted account is needed to check the answers by hand.
 - [x] Antigravity's app: review with comments on lines, `/plan` with a comment, `/browser`, *Select element* (2026-12-28)
 - [ ] Antigravity: `/grill-me`, and a task in the IDE
 - [x] Pictures of Claude, ChatGPT, Gemini, NotebookLM, GitHub, n8n and Open WebUI (2026-12-28)
-- [ ] Pictures of Outlook and the other office tools: they need an account. Use a test account, and look for names and mail addresses before they go in
+- [x] Pictures of Gmail, Google Calendar, Docs, Sheets and Slides (2026-12-28)
+- [ ] Pictures of Outlook, Teams, Word, Excel and PowerPoint: they need an account. Use a test account, and look for names and mail addresses before they go in
 - [ ] The same model in two harnesses ([module 7](07-context-and-agents.md), exercise 9): Claude Code and Copilot CLI, the same request, two or three runs in each
 - [ ] Antigravity with several agents ([module 7](07-context-and-agents.md)): `/swarm` with the board and the *Graph* tab, `/run-workflow`, an agent of your own
 
@@ -97,10 +98,9 @@ packet and answer key; no hosted account is needed to check the answers by hand.
 
 **Google: Gmail, Calendar, Docs** ([module 18](18-office-apps.md))
 
-- [ ] do you have *Ask Gemini* in Gmail? If not: Settings > *Smart features*, then the plan
-- [ ] summarize a thread, find something in old mail, make a draft
-- [ ] from mail to calendar: "Schedule 1 hour of focus time this week"
-- [ ] Gemini in Docs, Sheets and Drive
+- [x] *Ask Gemini* in Gmail: a question across mails, a summary, a draft, and from mail to calendar (2026-12-28, Google AI Pro)
+- [x] Gemini in Docs, Sheets and Slides (2026-12-28)
+- [ ] Gemini in Drive and Meet, and finding something in *old* mail
 - [ ] has the **Gemini agent** reached your account? Then: a scheduled morning summary, without permission to send
 
 **Microsoft: Outlook, Teams, Office** ([module 18](18-office-apps.md))
