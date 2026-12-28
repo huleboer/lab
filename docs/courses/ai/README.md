@@ -103,7 +103,7 @@ Break the course into manageable steps so you always have a clear finish line in
 | 20 | [Games, new and old](20-games.md) | make a game with an agent; modernize an old one the right way | 15 min | 3.5 h | ~4 h |
 | 20b | [Apps, and a swarm of testers](20b-apps.md) | plan a phone app; let several agents test at once | 12 min | 1.8 h | ~2 h |
 | 21 | [Capstone and cheat sheet](21-capstone.md) | do it all once, end to end; find your way in tools not covered | 10 min | 3.8 h | ~4 h |
-| 22 | [Certifications](22-certifications.md) | pick one that says something about use | 10 min | 20 min | ~½ h |
+| 22 | [Certifications](22-certifications.md) | pick one that says something about use; see how much of each exam the course covers | 14 min | 20 min | ~½ h |
 | | **Total, 34 modules** | | **~9.5 h** | **~82 h** | **~91.5 h** |
 
 **Only reading: about 9.5 hours. With all the exercises: about 91.5 hours**, or 18 weeks at 5 hours a week. The totals add up the unrounded

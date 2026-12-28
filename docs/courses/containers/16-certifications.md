@@ -13,6 +13,21 @@ Checked on 2026-12-26 at the vendors' own pages. Prices without a link weren't s
 | **[LPIC-3 305](https://www.lpi.org/our-certifications/exam-305-objectives/)**, Virtualization and Containerization | multiple choice and fill-in; needs LPIC-2 | container concepts, Docker, LXC, orchestration are 25 of 60 points | if you are on the LPI road already |
 | **[LPI DevOps Tools Engineer](https://www.lpi.org/our-certifications/exam-701-objectives/)** (701, version 2.0) | multiple choice and fill-in | container management, building, orchestration: 13 points, Docker *and* Podman | broad: git, CI/CD, Kubernetes, monitoring |
 
+### How much is covered here?
+
+Estimates from 2026-12-28, by Claude: how much of each topic area the modules cover, weighted with the exam's own percentages where it has them. Count on 10 points either way, and on having done the exercises. It isn't the chance of passing.
+
+| Exam | Covered by this course | What is missing |
+|---|---|---|
+| **EX188** | **85%** (no public weights) | SELinux and Red Hat's images in practice, and speed: do the trial exam below |
+| **DCA** | **70%** | swarm in depth (a quarter of the exam), Kubernetes, Mirantis' own products, client certificates |
+| **LPIC-3 305** | **30%** | virtualization: KVM, Xen, libvirt, cloud tools |
+| **KCNA** | **20%** | Kubernetes itself. The [guide](../../certs/kcna.md) covers that |
+| **CKAD** | **15%** | Kubernetes itself: [guide](../../certs/ckad.md) and the lab `ckad` |
+| **LPI DevOps Tools Engineer** | **15%** | git, CI/CD, Kubernetes, monitoring. Module 16c of the [AI course](../ai/16c-cicd-github.md) helps a little |
+
+LFCS has containers as one objective among many. CKA and CKS assume that you know what is here, but hardly ask about it. Docker Foundations isn't estimated: we found no list of topics with weights.
+
 **Suggestion for somebody in operations:** EX188 if your employer runs Red Hat or you want proof of hands-on container skills; otherwise straight on to CKA. DCA only if a job advertisement asks for it.
 
 ## EX188, objective by objective
