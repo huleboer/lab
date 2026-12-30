@@ -1,0 +1,7 @@
+A  %admins      ALL=(ALL:ALL) ALL
+B  deploy       ALL=(root) NOPASSWD: /usr/bin/systemctl restart shop.service
+C  kari         ALL=(ALL) ALL, !/usr/bin/passwd root
+D  ola          ALL=(root) /usr/bin/vim /etc/hosts
+E  backup       ALL=(root) NOPASSWD: /usr/bin/tar
+F  web          ALL=(root) NOPASSWD: /home/web/bin/deploy.sh
+G  Defaults     timestamp_timeout=0

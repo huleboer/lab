@@ -1,0 +1,35 @@
+# ubuntu.lab - Canonical Academy's SysAdmin exams (docs/courses/ubuntu/): one Ubuntu machine with
+# the GNOME desktop on a screen you reach over VNC, three spare disks, a second network, and LXD for
+# the "other machines" (a server to log in to, a domain controller, a file server).
+LAB_DESC="Canonical SysAdmin exams: Ubuntu with a desktop (VNC), spare disks, LXD"
+LAB_PREFIX=ub
+N=${UBUNTU_NET:-10.80.1}
+P=${UBUNTU_PRIV_NET:-10.80.2}
+# The 2024 exams run on 24.04: with that ISO in ~/var/lib/iso too, set UBUNTU_ISO=ubuntu-24.04
+UBUNTU_ISO=${UBUNTU_ISO:-live-server}
+
+lab_net lan  nat      $N.0/24 dhcp=$N.100-$N.199
+lab_net priv isolated $P.0/24
+lab_vm desk1 "$UBUNTU_ISO" -G -c 4 -m "${UBUNTU_MEMORY:-6144}" -d "${UBUNTU_DISK:-50}" -e 5 -e 5 -e 5 -N "lan,ip=$N.11/24" -N priv
+
+lab_step desktop "the desktop, LXD and the exercise files"
+desktop() {
+    lab_script desk1 ubuntu-desktop.sh LAB_USER="$VM_USER"
+    tar -C "$LAB_DIR/files/ubuntu" -chf - . | lab_ssh desk1 "install -d -o '$VM_USER' -g '$VM_USER' ~$VM_USER/ubuntu && tar -C ~$VM_USER/ubuntu --no-same-owner --skip-old-files -xf - && chown -R '$VM_USER:' ~$VM_USER/ubuntu"
+    if [[ $(lab_ssh desk1 systemctl is-active display-manager || true) != active ]]; then lab_reboot desk1; fi
+}
+
+lab_info <<X
+Ubuntu lab: network $N.0/24 (NAT, DHCP, DNS) and $P.0/24 (isolated, no DHCP)
+  desk1.$LAB_VM_DOMAIN  $N.11   'mklab ssh ubuntu desk1' (sudo works); root: 'mklab ssh ubuntu root@desk1'
+  The screen (VNC, from the very first boot message; user $VM_USER and your VM password):
+      virt-viewer $LAB_PREFIX-desk1            on this machine
+      virsh vncdisplay $LAB_PREFIX-desk1       says 127.0.0.1:N, for another VNC viewer: port 5900+N
+      ssh -L 5901:127.0.0.1:590N <this machine>   from another machine, then a VNC viewer on localhost:5901
+  Three empty 5 GiB disks: vdb, vdc, vdd. The second NIC (on $P.0/24) has no address.
+  LXD is ready for more machines: 'lxc launch ubuntu:26.04 srv1', 'lxc shell srv1'.
+  Exercise files: ~/ubuntu
+
+Course: docs/courses/ubuntu/README.md in the repo. Check your work:
+  mklab ssh ubuntu root@desk1 'bash -s' < docs/courses/ubuntu/verify.sh
+X

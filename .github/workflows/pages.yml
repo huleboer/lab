@@ -30,6 +30,8 @@ jobs:
           echo "$MDBOOK_SHA256  mdbook.tar.gz" | sha256sum -c
           mkdir -p "$RUNNER_TEMP/bin" && tar -xzf mdbook.tar.gz -C "$RUNNER_TEMP/bin"
           echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - name: Install qrencode
+        run: sudo apt-get -qq update && sudo apt-get -qq install -y qrencode
       - run: python3 -B docs/site/build.py "$RUNNER_TEMP/site"
       - uses: actions/upload-pages-artifact@v5
         with:

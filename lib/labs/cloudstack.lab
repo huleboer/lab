@@ -1,0 +1,87 @@
+# cloudstack.lab - Apache CloudStack (an IaaS cloud) on Ubuntu: a management server with
+# MySQL and NFS storage, and KVM hosts, nested in this host's KVM. Packages from the
+# community repo download.cloudstack.org. mklab makes an advanced zone with it all, ready for
+# instances; with CLOUDSTACK_ZONE=0 the zone is left for you (the wizard in the UI, or cmk).
+LAB_DESC="Apache CloudStack: management server, NFS storage, nested KVM hosts, a ready zone"
+LAB_PREFIX=cs
+N=${CLOUDSTACK_NET:-10.82.0}
+CLOUDSTACK_ISO=${CLOUDSTACK_ISO:-live-server}
+CLOUDSTACK_VERSION=${CLOUDSTACK_VERSION:-4.23}          # the repo: 4.22 has no packages for Ubuntu 26.04
+CLOUDSTACK_ZONE=${CLOUDSTACK_ZONE:-1}                   # 0: no zone, make it yourself
+CLOUDSTACK_HOSTS=${CLOUDSTACK_HOSTS:-2}                 # KVM hosts, 1-4 (live migration and HA need 2)
+CMK_VERSION=${CMK_VERSION:-6.6.0}                       # CloudMonkey, the CLI; the release has no checksum file
+CMK_SHA256=${CMK_SHA256:-9f4f92ebc3b1e6139d81a2b3f9e7f7c663d1806234ae0ab27cf77753c553d76b}
+[[ $CLOUDSTACK_HOSTS == [1-4] ]] || die "cloudstack.lab: CLOUDSTACK_HOSTS must be 1-4, not '$CLOUDSTACK_HOSTS'"
+KVMS="" KVM_IPS="" KVM_LINES=""
+for ((i = 1; i <= CLOUDSTACK_HOSTS; i++)); do
+    KVMS+="${KVMS:+ }kvm$i" KVM_IPS+="${KVM_IPS:+ }$N.$((20 + i))"
+    KVM_LINES+="  kvm$i.$LAB_VM_DOMAIN   $N.$((20 + i))   KVM host: libvirt, cloudstack-agent, bridge cloudbr0"$'\n'
+done
+
+# .100-.199 DHCP (unused: all have fixed addresses), .200-.219 system VMs, .220-.250 public addresses
+lab_net lan nat $N.0/24 dhcp=$N.100-$N.199
+lab_vm mgmt1 "$CLOUDSTACK_ISO" -c 4 -m "${CLOUDSTACK_MGMT_MEMORY:-5120}" -d "${CLOUDSTACK_DISK:-40}" -N "lan,ip=$N.10/24"
+for k in $KVMS; do
+    lab_vm "$k" "$CLOUDSTACK_ISO" -c 4 -m "${CLOUDSTACK_KVM_MEMORY:-5120}" -d 30 -N "lan,ip=$N.$((20 + ${k#kvm}))/24"
+done
+
+lab_step hosts "KVM hosts"
+hosts() {
+    local k need=()
+    lab_scripts "$KVMS" cloudstack-kvm.sh CLOUDSTACK_VERSION
+    for k in $KVMS; do
+        lab_ssh "$k" test -e /sys/class/net/cloudbr0 || need+=("$k")
+    done
+    if [[ ${#need[@]} -gt 0 ]]; then lab_reboot "${need[*]}"; fi       # onto the bridge
+}
+lab_step management "management server, MySQL, NFS"
+management() {
+    local key k
+    lab_script mgmt1 cloudstack-mgmt.sh CLOUDSTACK_VERSION CMK_VERSION CMK_SHA256 LAB_NET="$N.0/24" LAB_USER="$VM_USER"
+    # CloudStack logs in to a new host once, as root, with this key (or with a password)
+    key=$(lab_ssh mgmt1 cat /var/lib/cloudstack/management/.ssh/id_rsa.pub)
+    for k in $KVMS; do
+        lab_ssh "$k" "grep -qxF '$key' /root/.ssh/authorized_keys || echo '$key' >> /root/.ssh/authorized_keys"
+    done
+}
+if [[ $CLOUDSTACK_ZONE == 1 ]]; then
+    lab_step zone "zone, pod, cluster, hosts and storage"
+    zone() {
+        lab_script mgmt1 cloudstack-zone.sh KVM_IPS GATEWAY="$N.1" STORAGE_IP="$N.10" \
+            POD_RANGE="$N.200-$N.219" PUBLIC_RANGE="$N.220-$N.250"
+    }
+    ZONE="Zone 'zone1' (advanced, VLAN isolation), pod1, cluster1. Look at Infrastructure > Summary, then make
+a template from a cloud image (Images > Templates > Register from URL; the built-in CentOS is from 2010),
+and an instance with an isolated network. The addresses and the steps are in docs/courses/cloud/09-cloudstack.md."
+else
+    ZONE="No zone yet (CLOUDSTACK_ZONE=0). Log in and follow the wizard, or use cmk. Advanced zone, DNS $N.1,
+gateway $N.1, netmask 255.255.255.0; all traffic on cloudbr0 (KVM traffic label), guest VLANs 100-199;
+hosts: user root, authentication 'System SSH Key'; 'mklab up' with CLOUDSTACK_ZONE=1 makes it for you."
+fi
+
+lab_info <<X
+CloudStack lab: Apache CloudStack $CLOUDSTACK_VERSION on Ubuntu, network $N.0/24
+  mgmt1.$LAB_VM_DOMAIN  $N.10   management server, MySQL, NFS (/export/primary, /export/secondary)
+$KVM_LINES
+  UI           http://$N.10:8080/client/   (admin; leave the domain empty)
+  Password     mklab ssh cloudstack root@mgmt1 cat /root/cloudstack-admin-password
+  CLI          mklab ssh cloudstack mgmt1, then: cmk list zones
+  Addresses    $N.200-$N.219 system VMs, $N.220-$N.250 public, VLANs 100-199 guest networks
+  Logs         /var/log/cloudstack/management/management-server.log, on hosts .../agent/agent.log
+
+$ZONE
+
+Exercises:
+  instances: an isolated network, an instance, a public address with port forwarding and
+      firewall rules (reach it from this host), an SSH key pair, user data, the console
+  networks: a VPC with tiers, ACLs and a load balancer; a shared network; a site-to-site or
+      remote access VPN; what the virtual router does (Infrastructure > Virtual Routers)
+  storage: data disks, snapshots and schedules, a template from a volume, your own template
+      from a URL, resize, storage live migration
+  operations: live migration, maintenance mode, affinity groups, host HA (turn a kvm VM off),
+      usage server (cloudstack-usage), backups, what happens when the management server is down
+  tenants: domains, accounts, projects, roles, resource limits, service and disk offerings
+  automation: cmk, API keys, Terraform/OpenTofu (provider cloudstack/cloudstack),
+      Ansible (collection ngine_io.cloudstack), a Kubernetes cluster (CKS)
+  repair: stop an agent, fill the primary storage, break a host's bridge; find it in the logs
+X

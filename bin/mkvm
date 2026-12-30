@@ -112,6 +112,8 @@ Options:
                (for scripts; add & to run it in the background)
   -D           keep the install ISO in the VM as a CD (RHEL: a package repo
                without a subscription; mklab's rhel-repos.sh uses it)
+  -G           give the VM a screen (VNC on the hypervisor's 127.0.0.1; Linux
+               variants), for a desktop: 'virt-viewer NAME', or 'virsh vncdisplay NAME'
   -l           list available ISOs and templates
   -V           list the supported variants
   -h           show this help
@@ -155,7 +157,8 @@ SET_VCPUS="" SET_MEMORY="" SET_DISK=""
 EXTRA_DISKS=()
 NICS=()
 KEEP_DVD=""
-while getopts ":c:m:d:e:u:H:k:o:n:N:C:aDlVh" opt; do
+SCREEN=(--nographics)
+while getopts ":c:m:d:e:u:H:k:o:n:N:C:aDGlVh" opt; do
     case $opt in
         c) VCPUS=$OPTARG; SET_VCPUS=1 ;;
         m) MEMORY=$OPTARG; SET_MEMORY=1 ;;
@@ -170,6 +173,7 @@ while getopts ":c:m:d:e:u:H:k:o:n:N:C:aDlVh" opt; do
         C) ;;                                   # handled above
         a) NOAUTOCONSOLE=(--noautoconsole --wait -1) ;;
         D) KEEP_DVD=1 ;;
+        G) SCREEN=(--graphics vnc,listen=127.0.0.1 --video virtio) ;;
         l) list; exit 0 ;;
         V) list_variants; exit 0 ;;
         h) usage; exit 0 ;;
@@ -696,6 +700,7 @@ unreserve() { local n; for n in "${RESERVED[@]}"; do net_unreserve "$n" "$NAME" 
 info "creating '$NAME' ($FQDN): $ISO_BASE as $OS_VARIANT, ${VCPUS} vCPU, ${MEMORY} MiB, ${DISK} GiB"
 [[ $ANSWER != none ]] && info "template $(basename "$ANSWER"), user $VM_USER"
 if [[ ${#NOAUTOCONSOLE[@]} -eq 0 ]]; then
+    [[ ${SCREEN[0]} == --nographics ]] || SCREEN+=(--autoconsole text)     # watch the install here all the same
     info "detach from the console with Ctrl+]"
 else
     info "installing without a console (watch it with: virsh console $NAME)"
@@ -709,7 +714,7 @@ virt-install \
     --disk "pool=$POOL,size=$DISK,format=qcow2,bus=virtio" \
     "${NETS[@]}" \
     --os-variant "$OS_VARIANT" \
-    --nographics \
+    "${SCREEN[@]}" \
     "${INSTALL_ARGS[@]}" \
     --extra-args "$EXTRA_ARGS" \
     "${NOAUTOCONSOLE[@]}" || { unreserve; die "virt-install failed"; }

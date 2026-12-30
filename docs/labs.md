@@ -11,7 +11,7 @@ and exercises of a lab; this file is the rest.
 - **ISOs** in `~/var/lib/iso/` (`mkvm -V` shows which variants have one):
   - Ubuntu Server (`ubuntu-*-live-server-amd64.iso`): lfcs, cka, ckad, cks, ckne, ica,
     platform, pca, otca, cba, vault, openbao, artifactory, gitlab, elastic, splunk, pentest,
-    ai
+    ai, containers, cloud, cloudstack, ubuntu
   - RHEL 8 DVD (`rhel-8.*-x86_64-dvd.iso`): rancher, idm, satellite clients
   - RHEL 9 DVD: satellite, oracle; RHEL 10 DVD: pfsense clients
   - Kali installer or netinst (`kali-linux-*-installer-*amd64.iso`, cdimage.kali.org): pentest
@@ -104,8 +104,7 @@ LVM, RAID, filesystems and swap, and a second NIC on an isolated network without
 
 - The data disks are attached after the install, so the installer never touches them.
 - For the virtual machine tasks, the VMs need nested virtualization (`grep -c vmx /proc/cpuinfo`).
-- This lab is also the Ubuntu Server environment for the Canonical Academy Ubuntu
-  SysAdmin track; see [docs/certs/ubuntu-sysadmin.md](certs/ubuntu-sysadmin.md).
+- For Canonical Academy's exams, use the `ubuntu` lab and [its course](courses/ubuntu/README.md).
 
 ### rhel: Red Hat Certified System Administrator (EX200)
 
@@ -552,6 +551,62 @@ Both have Docker Engine (Docker's apt repo) and Ubuntu's Podman, Buildah and Sko
 - Ubuntu 26.04's AppArmor profile for `pasta` refuses signals from Podman, so removing the last container of a rootless
   network fails with "rootless netns: kill network process: permission denied". The lab adds one line to the profile.
 - `~/containers` is never overwritten. For a fresh start of one folder, delete it and run `mklab setup containers`.
+
+### cloud: OpenTofu and emulated clouds (a course)
+
+The machine for [docs/courses/cloud/](courses/cloud/README.md): cloud1 with OpenTofu, `aws`, `az`, `gcloud`, tflint and
+Trivy, and the [Floci](https://github.com/floci-io/floci) emulators of AWS, Azure and Google Cloud in containers.
+
+| var | default | |
+|---|---|---|
+| `CLOUD_MEMORY`, `CLOUD_DISK` | 4096, 40 | |
+| `FLOCI_AWS_IMAGE`, `FLOCI_AZURE_IMAGE`, `FLOCI_GCP_IMAGE` | pinned by digest | |
+| `TFLINT_VERSION`, `TRIVY_VERSION` | pinned | release binaries, checksums verified |
+| `CLOUD_NET`, `CLOUD_ISO` | 10.80.0, live-server | |
+
+- No account and no login at any cloud. The emulators listen on the VM's 127.0.0.1 only: they have no login, and they
+  hold the Docker socket (some services start real containers), which is the same as root on the VM.
+- The VM trusts the Azure emulator's own certificate, because the `azurerm` provider insists on HTTPS.
+- Emulators don't check rights, quotas or prices. A green `apply` here isn't proof that it works in the real cloud.
+- `~/cloud` is never overwritten; new exercise files come with `mklab setup cloud`.
+
+### cloudstack: Apache CloudStack
+
+mgmt1 (management server, MySQL, NFS for primary and secondary storage) and kvm1..n (KVM hosts, nested). `up` makes a
+whole zone: pod, cluster, hosts, storage and the two system VMs. It is module 9 of the cloud course.
+
+| var | default | |
+|---|---|---|
+| `CLOUDSTACK_VERSION` | 4.23 | the apt repo |
+| `CLOUDSTACK_HOSTS`, `CLOUDSTACK_KVM_MEMORY` | 2, 5120 | hosts, and MiB for each |
+| `CLOUDSTACK_MGMT_MEMORY`, `CLOUDSTACK_DISK` | 5120, 40 | mgmt1 |
+| `CLOUDSTACK_ZONE` | 1 | 0: make the zone yourself in the web console |
+| `CMK_VERSION`, `CMK_SHA256` | pinned | CloudMonkey, the CLI |
+| `CLOUDSTACK_NET` | 10.82.0 | .200-.219 system VMs, .220-.250 public addresses |
+
+- Needs **nested virtualization** on the host. A download of about 2 GB.
+- The admin password is made by the lab: `/root/cloudstack-admin-password` on mgmt1.
+- Memory is promised twice over in the cluster, and each instance still starts with all it asked for
+  (`vm.min.memory.equals.memory.divided.by.mem.overprovisioning.factor=false`): with half of it, a 512 MB machine doesn't boot.
+- Templates from a URL: CloudStack doesn't follow redirects, so give the address of the file itself.
+- All traffic shares one bridge, and libvirt on the hosts runs without a security driver: a lab, not a pattern to copy.
+
+### ubuntu: Canonical Academy (Linux Terminal, Ubuntu Desktop, Ubuntu Server)
+
+The machine for [docs/courses/ubuntu/](courses/ubuntu/README.md): desk1 with GNOME, three spare 5 GiB disks (vdb, vdc,
+vdd), a second NIC on an isolated network, and LXD for more machines.
+
+| var | default | |
+|---|---|---|
+| `UBUNTU_ISO` | live-server | `ubuntu-24.04` with that ISO in `~/var/lib/iso`: the release the 2024 exams use |
+| `UBUNTU_MEMORY`, `UBUNTU_DISK` | 6144, 50 | |
+| `UBUNTU_NET`, `UBUNTU_PRIV_NET` | 10.80.1, 10.80.2 | |
+
+- **The screen** is VNC on the *hypervisor's* 127.0.0.1, without a password: `virt-viewer ub-desk1`, or
+  `virsh vncdisplay ub-desk1` and any VNC program (from another machine through `ssh -L`). It shows GRUB and
+  single user mode too, which a VNC server inside the VM couldn't.
+- The desktop is installed on top of Ubuntu Server, so the *installer* you meet is the server's. NetworkManager runs the network.
+- `~/ubuntu/break.sh` makes faults to repair. Take a snapshot first: `virsh snapshot-create-as ub-desk1 clean`.
 
 ### oracle: Oracle Certified Professional (DBA, Java SE)
 

@@ -48,7 +48,7 @@ fast-changing vendor command.
 
 ## Time estimates & Structure
 
-- **Total Course:** 35 modules | **Read:** ~9.7 hours | **Exercises:** ~83.5 hours | **Total:** ~93 hours
+- **Total Course:** 36 modules | **Read:** ~10 hours | **Exercises:** ~88.5 hours | **Total:** ~98 hours
 - **Fast-Track (Operations, DevOps, SRE):** 21 modules | **Read:** ~5 hours | **Exercises:** ~53 hours | **Total:** ~58 hours
 - **Reading only (Audiobook mode):** Generate narration with `docs/courses/ai/make-audio.sh`. Playback time depends on the voice and speed; code blocks are omitted.
 
@@ -58,19 +58,20 @@ Break the course into manageable steps so you always have a clear finish line in
 
 | Block | Focus | Modules | Read | Exercises | Total |
 |---|---|---|---|---|---|
-| **Block 1: Foundations & Terminal** | Basics, pricing, evidence checks, CLI agents (`claude`, `codex`, `copilot`, `agy`, `aider`), terminal mastery | 1, 2, 3b, 4, 4b | ~1.2 h | ~10 h | ~11 h |
+| **Block 1: Foundations & Terminal** | Basics, how a model works, pricing, evidence checks, CLI agents (`claude`, `codex`, `copilot`, `agy`, `aider`), terminal mastery | 1, 1b, 2, 3b, 4, 4b | ~1.4 h | ~15 h | ~16.5 h |
 | **Block 2: Steering, Context & Safety** | Steering files (`AGENTS.md`, skills), context hygiene, prompt injection & sandboxes, cybersecurity & review, the languages of operations | 6, 7, 8, 8b, 14, 14b, 15 | ~1.7 h | ~18.5 h | ~20 h |
 | **Block 3: Operations, SRE & CI/CD** | Incident response, safe rights, log sanitization, IaC linters, LiteLLM gateway, a resident agent, CI review bots, pipelines, ITIL 5 | 16b, 15b, 16, 16c, 17 | ~1.4 h | ~13.5 h | ~15 h |
 | **Block 4: Automation & Agent Building** | Workflows (n8n, CrewAI), coding an agent in Python, model APIs, prompt caching, evaluation | 12, 12b, 12c, 12d, 11 | ~1.2 h | ~10.5 h | ~11.5 h |
 | **Block 5: Local Models, Media & Capstone** | Local open models (Ollama, vLLM, Gufo), hardware, AI on Kubernetes, TTS/voice, games/media, your own capstone | 9, 10, 10b, 19, 20, 20b, 21, 22 | ~2.5 h | ~21 h | ~23.5 h |
 | *(Optional Extras)* | Browser web apps, phone and tablet, editor UI, browser automation, office apps | 3, 3c, 5, 13, 18 | ~1.7 h | ~10 h | ~11.5 h |
-| **Everything** | | **35 modules** | **~9.7 h** | **~83.5 h** | **~93 h** |
+| **Everything** | | **36 modules** | **~10 h** | **~88.5 h** | **~98 h** |
 
 ## Modules
 
 | # | Module | You can afterwards | Read | Lab / Exercises | Total |
 |---|---|---|---|---|---|
 | 1 | [How it works](01-foundations.md) | explain tokens, context, agents; prompt well; spot made-up answers | 10 min | 1.8 h | ~2 h |
+| 1b | [Inside a language model](01b-how-llms-work.md) | explain how a model is made, what tokens, parameters, attention and temperature are, and why it makes things up; no programming, around Karpathy's 3.5-hour video | 15 min | 5 h | ~5¼ h |
 | 2 | [Plans and costs](02-plans-and-costs.md) | choose what to pay for, cap it, see what is used and left, and estimate a task | 15 min | 1 h | ~1¼ h |
 | 3 | [In the browser](03-web-apps.md) | use Projects, Artifacts, Canvas, Deep Research; build an app without an editor | 17 min | 1.8 h | ~2 h |
 | 3b | [Work from evidence](03b-grounded-work.md) | verify sources and numbers, handle missing evidence, choose when to use RAG | 12 min | 1 h | ~1¼ h |
@@ -105,9 +106,9 @@ Break the course into manageable steps so you always have a clear finish line in
 | 20b | [Apps, and a swarm of testers](20b-apps.md) | plan a phone app; let several agents test at once | 12 min | 1.8 h | ~2 h |
 | 21 | [Capstone and cheat sheet](21-capstone.md) | do it all once, end to end; find your way in tools not covered | 10 min | 3.8 h | ~4 h |
 | 22 | [Certifications](22-certifications.md) | pick one that says something about use; see how much of each exam the course covers | 14 min | 20 min | ~½ h |
-| | **Total, 35 modules** | | **~9.7 h** | **~83.5 h** | **~93 h** |
+| | **Total, 36 modules** | | **~10 h** | **~88.5 h** | **~98 h** |
 
-**Only reading: about 9.7 hours. With all the exercises: about 93 hours**, or 19 weeks at 5 hours a week. The totals add up the unrounded
+**Only reading: about 10 hours. With all the exercises: about 98 hours**, or 20 weeks at 5 hours a week. The totals add up the unrounded
 reading and exercise times.
 
 **[Still to try](still-to-try.md)** is a checklist of what was not tested when the course was written (everything that needs
@@ -211,7 +212,7 @@ made with the recipes below.
 
 ### Duration, file size, cost, and credits estimates
 
-| Format | Per Module | Entire Course (35 modules) | Open / Free Cost | Cloud API Cost | Typical Size |
+| Format | Per Module | Entire Course (36 modules) | Open / Free Cost | Cloud API Cost | Typical Size |
 |---|---|---|---|---|---|
 | **MP3 Audiobook (`make-audio.sh`)** | 5–25 min (4–20k chars), the hardware module ~50 | ~6.5 hours (~340k chars) | `edge-tts` (online) or Kokoro (local) | per character or plan | 2–9 MB / module (~140 MB total) |
 | **Podcast (Gemini Notebook, Deep Dive)** | about 15 min | ~8 hours (or ~1.5 h grouped by block) | Google account, subject to limits | model and voice usage if generated separately | ~11 MB / episode |

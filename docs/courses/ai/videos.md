@@ -7,12 +7,15 @@ Untitled Linux Show and Security Now: about 3,600 more titles, sorted by what th
 about 60 titles, and Google Cloud Tech once more, about 390, this time with the titles of the live streams and the newest shorts too,
 and [freeCodeCamp](https://www.youtube.com/@freecodecamp), about 145.
 
+On 2026-12-30 came [TMLS](https://www.youtube.com/@tmls-ai) (Toronto Machine Learning Society), about 150 conference talks from the last six months.
+
 The last column says what the choice rests on: **C** the captions were read, **D** only the description, **T** only the title. Nobody has *watched* them for this list. And remember who made them: a vendor shows its own tool on a good day.
 
 ## Start here
 
 | Video | From | Length | Module | Why | Read |
 |---|---|---|---|---|---|
+| [Deep Dive into LLMs like ChatGPT](https://www.youtube.com/watch?v=7xTGNNLPyMI) | Andrej Karpathy, 2025-02 | 3 h 31 min | 1b | how a model is made, for people who don't program; module 1b cuts it in four | C, in parts |
 | [Hill climbing with Claude Code](https://www.youtube.com/watch?v=rjI-Xieb9v8) | Claude, 2026-12 | 5 min | 12d | how a score goes up while the result gets worse | C |
 | [Building verification loops in Claude Code](https://www.youtube.com/watch?v=mQZB0l-rhxE) | Claude, 2026-09 | 3 min | 14 | the agent does the check you do by hand | C |
 | [How to trust your AI coding agents](https://www.youtube.com/watch?v=_u-5XEu8fiU) | Google Cloud Tech, 2026-12 | 6 min | 14, 15 | "all tests passed" isn't proof | D |
@@ -112,6 +115,32 @@ Looked at, too: the **[FOSDEM channel](https://www.youtube.com/@fosdemtalks)** h
 [AI track](https://fosdem.org/2026/schedule/track/ai/); try [One GPU, Many Models](https://fosdem.org/2026/schedule/event/B39JSW-one-gpu-many-models/) (20 min),
 [Beyond nvidia-smi](https://fosdem.org/2026/schedule/event/BBYZLU-gpu-performance-monitoring/) (40 min) and [Open Source Security in spite of AI](https://fosdem.org/2026/schedule/event/B7YKQ7-oss-in-spite-of-ai/) (50 min).
 **[Untitled Linux Show](https://www.youtube.com/@UntitledLinuxShow)** is weekly Linux news. Good company, but news gets old, so nothing from it is in the course.
+
+## From a conference: TMLS
+
+Talks by people who run agents at work. Take the first two. The channel uploads whole conferences at once, so the month says when it was published. For several of the talks the automatic captions are too poor to read; those are chosen by the description.
+
+| Video | From | Length | Module | Why | Read |
+|---|---|---|---|---|---|
+| [Deploying Agents For On-Call Alert Triaging](https://www.youtube.com/watch?v=dirayfPZPqE) | TMLS, 2026-12 | 31 min | 16b | start here: agents that wake up on alerts, and a filter in front of them | D |
+| [Letting AI Agents Run Incident Response on a Network of Millions of Devices](https://www.youtube.com/watch?v=8_SJRInSYrU) | TMLS, 2026-12 | 27 min | 16b | what they may do, where a person approves, and when a script takes over | D |
+| [Loop Engineering is just K8s-style cybernetics](https://www.youtube.com/watch?v=Z_5jpbnW5Dc) | TMLS, 2026-12 | 42 min | 7, 10b | a loop that can't be cheated, tried live | C |
+| [The Agentic Flow I Designed Versus the Actual Flow](https://www.youtube.com/watch?v=WWGjOGXYhXE) | TMLS, 2026-08 | 28 min | 12d | did it follow the plan? Found in the traces | C |
+| [Beyond unit tests: a digital-twin approach to AI agent evaluation](https://www.youtube.com/watch?v=y6oFF24SRRY) | TMLS, 2026-12 | 32 min | 12d | a model that plays the impatient user | C |
+| [Is Your Eval Lying to You?](https://www.youtube.com/watch?v=2qTep2JJ_5Y) | TMLS, 2026-08 | 27 min | 12d | better score, slower agent; and is 5% more than luck? | D |
+| [Silent Drift: Why Your LLM's Quality Is Degrading](https://www.youtube.com/watch?v=rCdapvC3m60) | TMLS, 2026-12 | 28 min | 12d, 16b | everything green, and the customers complain | D |
+| [When the Bill Arrives: Cost Engineering for Production AI Agents](https://www.youtube.com/watch?v=P0r9k-4zBxI) | TMLS, 2026-12 | 23 min | 2, 12d | the price of a *solved* case, not of a token | D |
+| [Squeezing More Juice Out of Your LLM API](https://www.youtube.com/watch?v=1ec_kSiAuwc) | TMLS, 2026-08 | 30 min | 12c | caching and the rest, from the side of the one who calls | D |
+| [The Boring Stuff Still Breaks Your Agents](https://www.youtube.com/watch?v=x-tClZhznvM) | TMLS, 2026-12 | 33 min | 12b, 16b | timeouts, retries and half answers: what operations people know | D |
+| [From Prompt to Privileged Action](https://www.youtube.com/watch?v=g40EFikmLMk) | TMLS, 2026-12 | 29 min | 8, 16b | who asked, who approved, and exactly what | D |
+| [NemoClaw: a More Secure Runtime for Long-Running Autonomous Agents](https://www.youtube.com/watch?v=6Y-iBdQhsgY) | TMLS, 2026-12 | 67 min | 8 | a workshop to do along with: fence it in, then try to break it | D |
+| [Building Better Coding Agents: Harness Engineering](https://www.youtube.com/watch?v=wCT5VXvW2XI) | TMLS, 2026-12 | 79 min | 7, 12b | a long workshop, six choices with experiments | D |
+| [When code got fast: the real bottlenecks in the AI-assisted SDLC](https://www.youtube.com/watch?v=w8osh7qAZ_w) | TMLS, 2026-12 | 29 min | 15, 16 | the queue moves to review and testing | D |
+| [Exit Strategy: from Closed to Open-Source AI](https://www.youtube.com/watch?v=ZtyCpdhW8kU) | TMLS, 2026-12 | 27 min | 9 | twelve steps, with licences and a way back | D |
+| [Little's Law Meets the Roofline Model](https://www.youtube.com/watch?v=qGYWePHSo3g) | TMLS, 2026-12 | 23 min | 10b | how many cards do you need? With arithmetic | D |
+| [Lairkit: Sovereign Software Forge and Deploys Simplified](https://www.youtube.com/watch?v=UMHQLCvMijY) | TMLS, 2026-12 | 30 min | 16c | git, pipelines and deployment on your own machine, without Kubernetes | D |
+
+Left out: training and GPU scheduling, talks about one company's product, and several more about memory and durable agents that say the same as these.
 
 ## From others, already in the modules
 

@@ -49,6 +49,7 @@ mkvm -V          # list supported variants
 mkvm -N default -N lan1,ip=10.1.1.5/24 r1 rhel-10   # several NICs
 mkvm -e 5 -e 5 st1 ubuntu   # two empty 5 GiB data disks (vdb, vdc)
 mkvm -m 4096 -d 60 k1 kali  # Kali from the netinst ISO (packages from http.kali.org)
+mkvm -G desk ubuntu         # with a screen: VNC on this machine's 127.0.0.1 ('virt-viewer desk')
 mkvm -h
 rmvm web01       # delete a VM with its disks and IP reservation
 ```
@@ -130,6 +131,9 @@ mklab down pfsense
 | `splunk`    | Splunk Enterprise (trial) + 2 Universal Forwarders, deployment server, optional BOTS v3 | 12 GiB |
 | `pentest`   | Kali (desktop over RDP), Samba AD with weak accounts, a vulnerable web/Linux box, a local LLM (Ollama, Open WebUI) | 15 GiB (`PENTEST_AI=0`: 9) |
 | `containers` | the containers course: Docker Engine, Podman, Buildah, Skopeo, Trivy, Cosign on 2 Ubuntu servers, and 12 broken containers to repair | 6 GiB |
+| `cloud`     | the cloud course: OpenTofu, the CLIs of AWS, Azure and Google Cloud, and local emulators of all three (no account needed) | 4 GiB |
+| `cloudstack` | Apache CloudStack: a management server and nested KVM hosts, with a zone ready to use | 15 GiB (`CLOUDSTACK_HOSTS=1`: 10) |
+| `ubuntu`    | the Ubuntu SysAdmin course: Ubuntu with a desktop on a VNC screen, 3 spare disks, LXD | 6 GiB |
 | `ai`        | the AI course: coding agents (Claude Code, Copilot CLI, Codex, Antigravity), Ollama, llama.cpp, Open WebUI, n8n, CrewAI, PyTorch | 10 GiB |
 | `sandbox`   | [AI agents with a spending limit](docs/sandbox.md): coding agents on one VM, the API keys and a budget (LiteLLM) on another | 9 GiB |
 | `oracle`    | Oracle AI Database 26ai Free on RHEL 9, JDK 21                        | 6 GiB   |
@@ -151,7 +155,7 @@ a place to try things out.
 | LFCS, Linux Foundation Certified System Administrator | hands-on | `lfcs` |
 | RHCSA, Red Hat Certified System Administrator (EX200) | hands-on | `rhel` |
 | RHCE, Red Hat Certified Engineer in Ansible (EX294) | hands-on | `ansible` |
-| Canonical Academy Ubuntu System Administrator | multiple choice + hands-on | `lfcs` (Ubuntu Server) |
+| Canonical Academy: Using Linux Terminal, Ubuntu Desktop, Ubuntu Server | multiple choice + hands-on | `ubuntu`; [course](docs/courses/ubuntu/README.md) |
 | CNPE, Certified Cloud Native Platform Engineer | hands-on | `platform` |
 | CKNE, Certified Kubernetes Network Engineer | hands-on | `ckne` |
 | ICA, Istio Certified Associate | hands-on (mostly) | `ica` |
@@ -184,6 +188,7 @@ a place to try things out.
 | CompTIA PenTest+ | multiple choice + simulations | `pentest` |
 | CompTIA SecAI+ | multiple choice + simulations | `pentest` (ai1: a local LLM to attack, garak on Kali) |
 | Red Hat EX188 (containers with Podman), Docker Certified Associate | hands-on / multiple choice | `containers`; [course](docs/courses/containers/README.md), [which certification](docs/courses/containers/16-certifications.md) |
+| AWS (CLF, SAA, SOA), Azure (AZ-900, AZ-104), Google Associate Cloud Engineer, Terraform Associate | multiple choice, some with labs | `cloud`; [course](docs/courses/cloud/README.md), [which certification](docs/courses/cloud/13-certifications.md) |
 | GitHub Copilot (GH-300), Agentic AI Developer (GH-600) | scenario questions | `ai`; [course](docs/courses/ai/README.md), [notes on AI certifications](docs/courses/ai/22-certifications.md) |
 | Oracle Certified Professional: Database Administrator | multiple choice | `oracle` |
 | Oracle Certified Professional: Java SE 21 Developer | multiple choice | `oracle` (JDK 21), or any Linux VM with a JDK |
@@ -216,9 +221,12 @@ exercises, worked solutions and a PASS/FAIL verification script — are under
 
 Courses that aren't about one certification are under [docs/courses/](docs/courses/):
 [Using AI](docs/courses/ai/README.md), a practical course on Claude, ChatGPT/Codex, Gemini and
-Copilot, coding agents, sandboxing, local models and automation, with the `ai` lab; and
+Copilot, coding agents, sandboxing, local models and automation, with the `ai` lab;
 [Containers](docs/courses/containers/README.md), Docker and Podman from the first container to your own registry,
-networks, limits and troubleshooting, with the `containers` lab.
+networks, limits and troubleshooting, with the `containers` lab;
+[Cloud and OpenTofu](docs/courses/cloud/README.md), AWS, Azure and Google Cloud side by side on local emulators, with free
+tiers, training labs and partner programmes, with the `cloud` and `cloudstack` labs; and
+[Ubuntu SysAdmin](docs/courses/ubuntu/README.md), for Canonical Academy's exams, with the `ubuntu` lab.
 
 **Keeping track:** `course` remembers what you have read and done in the courses and guides, in a private repo of
 your own, and makes flash cards for Anki. See [docs/progress.md](docs/progress.md), also for reading it all in Obsidian.

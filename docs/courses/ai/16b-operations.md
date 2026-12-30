@@ -75,6 +75,11 @@ What works in the middle of the night:
 The usual mistakes: it takes the first strange thing for the cause; it confuses *at the same time* with *because of*; it doesn't say what it hasn't seen. Hypotheses *with counter-arguments* are the cure for
 all three.
 
+**When alerts start agents by themselves**, noise gets expensive: an agent that is sent after a false alarm finds a cause anyway. Put a cheap step in front that answers three questions: *is this worth looking into, does it belong with another alert, and how much effort does it get?*
+Test the agents on old incidents where you know the cause from the postmortem. When they miss, it is often something they weren't allowed to see. (From the description of [Deploying Agents For On-Call Alert Triaging](https://www.youtube.com/watch?v=dirayfPZPqE), TMLS, 2026.)
+
+**When an agent may repair things too:** rights for each function *and* each value it may be called with, approval only where it can't be undone, and what has worked many times becomes an ordinary script without a model. A company with 12 million network devices [says](https://www.youtube.com/watch?v=8_SJRInSYrU) the last one cut the running cost by over 70%.
+
 To see it done: [Production Monitoring with Codex](https://www.youtube.com/watch?v=RQfg-zo4R-g) (OpenAI, October 2026, 7 min) follows a checkout failure in Grafana and a Kubernetes rollout that runs out of memory.
 
 ### Log sanitization and secret scrubbing

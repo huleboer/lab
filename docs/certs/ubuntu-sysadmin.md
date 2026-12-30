@@ -1,9 +1,13 @@
 # Ubuntu System Administrator — Canonical Academy (Ubuntu Server)
 
+> **There is a whole course now:** [Ubuntu SysAdmin](../courses/ubuntu/README.md), for *Using Linux Terminal*,
+> *Using Ubuntu Desktop* and *Using Ubuntu Server*, with a lab that has a desktop, solutions and trial exams. This page
+> is the short, older guide to the server part on the `lfcs` lab.
+
 **Lab:** `lfcs` (`mklab up lfcs`) — the lab is plain **Ubuntu Server** (`srv1`/`srv2`,
 spare disks, a second NIC), which is exactly the environment the Canonical Academy
-exams drop you into, so it doubles as the Ubuntu SysAdmin lab. (No separate lab is
-needed; if you want a throwaway single box, `mkvm -a mybox live-server`.)
+exams drop you into, so it doubles as the Ubuntu SysAdmin lab. (For the desktop
+exam, use the `ubuntu` lab.)
 
 **Official certification:** Canonical Academy — <https://canonical.com/academy>. The
 **Qualified System Administrator** track is four browser-based exams on a live Ubuntu

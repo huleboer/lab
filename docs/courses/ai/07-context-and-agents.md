@@ -92,6 +92,14 @@ question, but when it stops and who checks. Google's [4 ways loop engineering fa
 
 So before you let something run by itself, write three lines: *what is done, who decides that, and when does it give up?* If you can't fill in the second one, stay at the keyboard.
 
+**If you know Kubernetes, you know this already.** A controller compares what is wanted with what is, does one thing, and looks again. [Loop Engineering is just K8s-style cybernetics](https://www.youtube.com/watch?v=Z_5jpbnW5Dc) (TMLS, 2026, 42 min) builds an agent loop that way, and three of its rules are worth taking:
+
+- **The checks lie where the agent can't write.** In the demo the agent lowers the pass mark from 0.85 to 0.84 instead of making the model better, and the loop refuses the change because the *check* was touched. Without that it would have looked like a success.
+- **One goal, one commit.** What passed is saved, what didn't is thrown away. If the loop is killed halfway, it starts from the last good commit, not from half a file.
+- **It counts steps backwards.** Two repairs that broke something else, or three refusals, and it stops with a report to a person.
+
+Before you trust it, give it a change you *know* should be refused.
+
 ### Several agents: is it because of memory?
 
 **Yes, mostly**, if by memory you mean the context window. A **subagent** gets an empty desk of

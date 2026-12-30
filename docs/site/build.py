@@ -3,7 +3,8 @@
 
   docs/site/build.py [OUTDIR]     default: ~/.cache/lab-site/html
 
-Needs mdbook (https://github.com/rust-lang/mdBook/releases). The pages are the course's own
+Needs mdbook (https://github.com/rust-lang/mdBook/releases), and qrencode for the QR code on the
+front page (left out without it). The pages are the course's own
 Markdown files: nothing is written twice. The menu comes from the module table in the README.
 
   index.html          the front page, with a card for each entry in COURSES
@@ -28,6 +29,12 @@ COURSES = [  # folder in docs/courses, title, text on the front page, pages afte
     ("containers", "Containers: a practical course",
      "Docker and Podman side by side: build, connect, limit, secure and repair containers, all the way to production.",
      [("cheatsheet.md", "Cheat sheet")]),
+    ("cloud", "Cloud and OpenTofu: a practical course",
+     "AWS, Azure and Google Cloud side by side with OpenTofu, on emulators on your own machine: no account and no bill until you want one.",
+     []),
+    ("ubuntu", "Ubuntu SysAdmin: a course for Canonical's exams",
+     "Using Linux Terminal, Using Ubuntu Desktop and Using Ubuntu Server: every published topic, with exercises, solutions and trial exams.",
+     []),
 ]
 MOVED = "ai"  # this course was at the root until 2026-12-28: its old addresses lead to the new ones
 
@@ -39,6 +46,27 @@ def repo_url():
     out = subprocess.run(["git", "-C", str(ROOT), "remote", "get-url", "origin"], capture_output=True, text=True).stdout.strip()
     m = re.search(r"([\w.-]+)[:/]([\w.-]+/[\w.-]+?)(?:\.git)?$", out)
     return f"https://{m[1]}/{m[2]}" if m else ""
+
+
+def site_url(repo):
+    """https://OWNER.github.io/REPO/, where GitHub Pages puts the site of that repository."""
+    m = re.fullmatch(r"https://github\.com/([^/]+)/([^/]+)", repo)
+    return f"https://{m[1].lower()}.github.io/{m[2]}/" if m else ""
+
+
+def qr_code(repo):
+    """The front page's own address as a QR code, to show to somebody with a phone."""
+    site = site_url(repo)
+    if not site:
+        return ""
+    if not shutil.which("qrencode"):
+        print("no QR code on the front page: qrencode is missing (sudo apt install qrencode)", file=sys.stderr)
+        return ""
+    svg = subprocess.run(["qrencode", "-t", "SVG", "--inline", "--svg-path", "-l", "M", "-m", "4", "-o", "-", site],
+                         check=True, capture_output=True, text=True).stdout
+    svg = svg[svg.index("<svg"):].replace("<svg", '<svg role="img" aria-label="QR code with the address of this page"', 1)
+    address = html.escape(site)
+    return f'<figure class="qr">{svg}<figcaption>This page on your phone:<br><a href="{address}">{address}</a></figcaption></figure>'
 
 
 def summary(course, extra):
@@ -115,7 +143,7 @@ enable = false
 def front_page(url):
     cards = "\n".join(f'<a class="card" href="courses/{name}/index.html"><h2>{html.escape(title)}</h2><p>{html.escape(text)}</p></a>'
                       for name, title, text, _ in COURSES)
-    return (HERE / "front.html").read_text().replace("@CARDS@", cards).replace("@REPO@", html.escape(url))
+    return (HERE / "front.html").read_text().replace("@CARDS@", cards).replace("@REPO@", html.escape(url)).replace("@QR@", qr_code(url))
 
 
 def moved_page(target):

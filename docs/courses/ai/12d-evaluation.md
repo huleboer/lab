@@ -28,6 +28,11 @@ You need it for three questions: *Is it good enough to use? Did my change help? 
 - **An average hides the worst.** 95% right is fine for sorting mail, and terrible if the last 5% is "customers can't pay" marked *low*. Look at *which* are wrong.
 - **Tiny differences.** 33 and 35 of 36 are the same result until you have more cases.
 
+### When the answer is a conversation
+
+One question and one answer is easy to grade. A chat isn't: the third answer depends on the second, and people give up. So let a second model *play the user*: in a hurry, vague, changing their mind, leaving without a word. Run many, and count how many got what they came for, and in which round the rest left.
+[Beyond unit tests](https://www.youtube.com/watch?v=y6oFF24SRRY) (TMLS, 2026, 32 min) calls it a *digital twin* of your users. Check the invented users against real conversations, or you are testing against your own imagination.
+
 ### Letting an agent raise the score
 
 With an eval in place you can hand over the work: the agent reads what failed, changes the prompt, runs the eval, and keeps the change if the score went up. This is called **hill climbing**. The danger is that it
@@ -48,6 +53,8 @@ An eval answers before you put it into use. Afterwards you need:
 
 - **A log of every call**: time, model, version of the prompt, tokens, cost, stop reason, and whether somebody corrected the answer. Watch personal data: a log of prompts is a log of what people wrote.
 - **Tracing** for agents: the same log, but with the steps of one job tied together. Both agent SDKs can do it. OpenAI's sends the traces *to OpenAI* unless you turn it off, as `agent_openai.py` does.
+- **Compare the way it went with the way you meant.** Draw the steps you intended, and hold them against the traces: is something skipped, done twice, or in the wrong order? A right answer with the approval step missing is still wrong.
+  In [a talk from TMLS](https://www.youtube.com/watch?v=WWGjOGXYhXE) (2026, 28 min) an agent with four fixed steps followed the plan in 60% of the cases; the rest showed up only when the traces were put through *process mining*, an old tool from office workflows. The cure was in the system prompt.
 - **An alarm on cost**, and a limit that stops. An alarm alone doesn't stop anything.
 - **The eval again**, when you change the prompt or the model, and when the vendor retires a model.
 - New cases from what went wrong. That is how the list gets good.

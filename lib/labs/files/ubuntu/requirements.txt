@@ -1,0 +1,7 @@
+The shop's new server needs:
+  - Ubuntu 24.04 or newer, 64-bit
+  - 2 CPUs with AES instructions, 4 GB memory
+  - 20 GB free on /
+  - time synchronised
+  - port 80 not in use
+  - UEFI, and the name shop.example.internal pointing at it

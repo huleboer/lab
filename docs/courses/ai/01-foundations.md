@@ -7,6 +7,7 @@
 **A large language model (LLM)** predicts the next piece of text, a *token* (about ¾ of an
 English word; more tokens per word in Norwegian and in code). It has read a lot, up to a
 training cut-off date. It does not look things up unless somebody gives it a tool to do so.
+How it came to be like that is module [1b](01b-how-llms-work.md).
 
 **The model remembers nothing between calls.** Every time you press Enter, the program
 sends the whole conversation again: instructions, files it has read, your messages, its own

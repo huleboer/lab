@@ -1,0 +1,8 @@
+A  (crontab -e)          0 3 * * * /usr/local/bin/backup.sh
+B  (crontab -e)          0 3 * * * root /usr/local/bin/backup.sh
+C  (/etc/crontab)        */10 8-16 * * 1-5 root /usr/local/bin/check.sh
+D  (/etc/cron.d/report)  0 6 1 * * /usr/local/bin/report.sh
+E  (crontab -e)          60 * * * * /usr/local/bin/hourly.sh
+F  (crontab -e)          0 0 13 * 5 /usr/local/bin/friday13.sh
+G  (/etc/cron.daily/tidy.sh, mode 755)   a script, without any line in a crontab
+H  (crontab -e)          30 2 * * * tar czf /backup/home-$(date +%F).tgz /home
