@@ -48,7 +48,7 @@ fast-changing vendor command.
 
 ## Time estimates & Structure
 
-- **Total Course:** 36 modules | **Read:** ~10 hours | **Exercises:** ~90 hours | **Total:** ~100 hours
+- **Total Course:** 38 modules | **Read:** ~11 hours | **Exercises:** ~94 hours | **Total:** ~104 hours
 - **Fast-Track (Operations, DevOps, SRE):** 21 modules | **Read:** ~5 hours | **Exercises:** ~53 hours | **Total:** ~58 hours
 - **Reading only (Audiobook mode):** Generate narration with `docs/courses/ai/make-audio.sh`. Playback time depends on the voice and speed; code blocks are omitted.
 
@@ -62,9 +62,9 @@ Break the course into manageable steps so you always have a clear finish line in
 | **Block 2: Steering, Context & Safety** | Steering files (`AGENTS.md`, skills), context hygiene, prompt injection & sandboxes, cybersecurity & review, the languages of operations | 6, 7, 8, 8b, 14, 14b, 15 | ~1.7 h | ~19.5 h | ~21 h |
 | **Block 3: Operations, SRE & CI/CD** | Incident response, safe rights, log sanitization, IaC linters, LiteLLM gateway, a resident agent, CI review bots, pipelines, ITIL 5 | 16b, 15b, 16, 16c, 17 | ~1.4 h | ~14.5 h | ~16 h |
 | **Block 4: Automation & Agent Building** | Workflows (n8n, CrewAI), coding an agent in Python, model APIs, prompt caching, evaluation | 12, 12b, 12c, 12d, 11 | ~1.2 h | ~10.5 h | ~11.5 h |
-| **Block 5: Local Models, Media & Capstone** | Local open models (Ollama, vLLM, Gufo), hardware, AI on Kubernetes, TTS/voice, games/media, your own capstone | 9, 10, 10b, 19, 20, 20b, 21, 22 | ~2.5 h | ~21 h | ~23.5 h |
+| **Block 5: Local Models, Media & Capstone** | Local open models (Ollama, vLLM, Gufo), local or cloud, hardware (also AMD, CPU only and Raspberry Pi), AI on Kubernetes, TTS/voice, games/media, your own capstone | 9, 9b, 10, 10b, 10c, 19, 20, 20b, 21, 22 | ~3 h | ~24.5 h | ~27.5 h |
 | *(Optional Extras)* | Browser web apps, phone and tablet, editor UI, browser automation, office apps | 3, 3c, 5, 13, 18 | ~1.7 h | ~10 h | ~11.5 h |
-| **Everything** | | **36 modules** | **~10 h** | **~90 h** | **~100 h** |
+| **Everything** | | **38 modules** | **~11 h** | **~94 h** | **~104 h** |
 
 ## Modules
 
@@ -84,8 +84,10 @@ Break the course into manageable steps so you always have a clear finish line in
 | 8 | [Sandboxing and security](08-sandboxing.md) | let an agent work alone without betting your machine on it; know the attacks of 2026 | 17 min | 2.5 h | ~3 h |
 | 8b | [AI in cybersecurity](08b-cybersecurity.md) | triage network alerts, interpret Trivy and Semgrep findings, review integrity checks; know the AI scanners; when the attacker is an agent | 20 min | 3.5 h | ~4 h |
 | 9 | [Local models](09-local-models.md) | run Ollama and llama.cpp; know the current open models (Qwen, Gemma, Mistral, DeepSeek), and Gufo for AMD; find out why a local model answers worse than it should | 18 min | 2.2 h | ~2½ h |
+| 9b | [Local or cloud?](09b-local-or-cloud.md) | say where the model runs and where your text goes; choose between your own machine, ChatGPT, Claude, Google and an API, for each job | 15 min | 1.5 h | ~1¾ h |
 | 10 | [Hardware](10-hardware.md) | say what a model needs and how fast it will be; choose, specify and set up CPU, NVIDIA, AMD, Intel and Apple; judge a GPU, CPU or ready-made machine; put each job on the right machine; share a GPU between VMs | 42 min | 4 h | ~4¾ h |
 | 10b | [AI on Kubernetes](10b-kubernetes.md) | ask for GPUs (DRA), queue jobs (Kueue), serve a model and scale on the right number, cage an agent; all without a GPU | 20 min | 3.5 h | ~4 h |
+| 10c | [AMD, CPU only, and Raspberry Pi](10c-amd-cpu-pi.md) | run models without an NVIDIA card: ROCm or Vulkan, the right number of threads, what a Pi can and can't do | 15 min | 2 h | ~2¼ h |
 | 11 | [Hugging Face, PyTorch, CUDA](11-python-and-cuda.md) | know what the pieces are, and use a model from Python | 12 min | 1.8 h | ~2 h |
 | 12 | [n8n and CrewAI](12-automation.md) | build an AI workflow, and a crew of agents in Python | 20 min | 2.5 h | ~3 h |
 | 12b | [Build an agent yourself](12b-build-an-agent.md) | write the loop, the tools and the brakes in plain Python | 12 min | 1.8 h | ~2 h |
@@ -106,9 +108,9 @@ Break the course into manageable steps so you always have a clear finish line in
 | 20b | [Apps, and a swarm of testers](20b-apps.md) | plan a phone app; let several agents test at once | 12 min | 1.8 h | ~2 h |
 | 21 | [Capstone and cheat sheet](21-capstone.md) | do it all once, end to end; find your way in tools not covered | 10 min | 3.8 h | ~4 h |
 | 22 | [Certifications](22-certifications.md) | pick one that says something about use; see how much of each exam the course covers | 14 min | 20 min | ~½ h |
-| | **Total, 36 modules** | | **~10 h** | **~90 h** | **~100 h** |
+| | **Total, 38 modules** | | **~11 h** | **~94 h** | **~104 h** |
 
-**Only reading: about 10 hours. With all the exercises: about 98 hours**, or 20 weeks at 5 hours a week. The totals add up the unrounded
+**Only reading: about 11 hours. With all the exercises: about 104 hours**, or 21 weeks at 5 hours a week. The totals add up the unrounded
 reading and exercise times.
 
 **[Still to try](still-to-try.md)** is a checklist of what was not tested when the course was written (everything that needs
@@ -120,6 +122,7 @@ missing and the access needed to write them, and of the certifications to look i
 **My route:** Start with 1, 3b and 14, then focus on the work I already know:
 Linux and terminal agents (4, 4b), steering and safety (6, 8), operations (16b),
 automation and building agents (12, 12b, 12c, 12d), then local models (9, 10) and AI on Kubernetes (10b).
+When I wonder whether something should run at home or in the cloud: 9b. For a machine without an NVIDIA card: 10c.
 For the tools I write and the pipelines around them: 14b and 16c.
 Use 8b, 15b, 16 and 17 when I want the security, review, delivery and governance
 depth. Finish with 21 using a home lab or automation project. For the fun track,
@@ -212,7 +215,7 @@ made with the recipes below.
 
 ### Duration, file size, cost, and credits estimates
 
-| Format | Per Module | Entire Course (36 modules) | Open / Free Cost | Cloud API Cost | Typical Size |
+| Format | Per Module | Entire Course (38 modules) | Open / Free Cost | Cloud API Cost | Typical Size |
 |---|---|---|---|---|---|
 | **MP3 Audiobook (`make-audio.sh`)** | 5–25 min (4–20k chars), the hardware module ~50 | ~6.5 hours (~340k chars) | `edge-tts` (online) or Kokoro (local) | per character or plan | 2–9 MB / module (~140 MB total) |
 | **Podcast (Gemini Notebook, Deep Dive)** | about 15 min | ~8 hours (or ~1.5 h grouped by block) | Google account, subject to limits | model and voice usage if generated separately | ~11 MB / episode |

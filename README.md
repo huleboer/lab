@@ -235,13 +235,13 @@ How long they take (each module says it at the top, and each course has a table)
 
 | Course | Modules | Read | Exercises | Total |
 |---|---|---|---|---|
-| [Using AI](docs/courses/ai/README.md) | 36 | ~10 h | ~90 h | ~100 h |
+| [Using AI](docs/courses/ai/README.md) | 38 | ~11 h | ~94 h | ~104 h |
 | [Containers](docs/courses/containers/README.md) | 18 | ~6 h | ~42 h | ~48 h |
 | [OpenTofu](docs/courses/opentofu/README.md) | 11 | ~3 h | ~27 h | ~30 h |
 | [Vault and OpenBao](docs/courses/vault/README.md) | 11 | ~4 h | ~30 h | ~33 h |
 | [Cloud](docs/courses/cloud/README.md) | 10 | ~2.5 h | ~29 h | ~31 h |
 | [Ubuntu SysAdmin](docs/courses/ubuntu/README.md) | 15 | ~4.5 h | ~46 h | ~50 h |
-| **All six** | **101** | **~30 h** | **~263 h** | **~293 h** |
+| **All six** | **103** | **~31 h** | **~267 h** | **~297 h** |
 
 These are estimates, from the length of the text and what the exercises ask for. Nobody has been timed. Reading includes the solutions; installing a lab for the first time comes in addition.
 

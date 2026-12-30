@@ -14,6 +14,8 @@ use it for. The large closed ones (Claude, GPT, the largest Gemini) can't be dow
 | many simple tasks: sort, extract, search | the hard agent work |
 | learning how it works | |
 
+Not sure whether you need this at all? [Module 9b](09b-local-or-cloud.md) compares local models with ChatGPT, Claude and Google, job by job.
+
 ### The pieces
 
 - **llama.cpp**: the engine. A C++ program that runs models on nearly anything. File format: **GGUF**.

@@ -204,6 +204,8 @@ The API keys and the GitHub test repository have opened their rows. Next are the
 - [ ] Gufo, on a Ryzen AI machine, against Ollama with the same model
 - [ ] a local model on your own GPU: tokens per second against the table
 - [ ] Q8 against Q4 with the same questions ([module 9](09-local-models.md), exercise 10): the lab VM is enough
+- [ ] a Raspberry Pi 5 with `qwen3.5:0.8b` and `2b`, against the estimates ([module 10c](10c-amd-cpu-pi.md), exercise 6). The module is written from other people's measurements
+- [ ] an AMD card: Vulkan against ROCm in Ollama, and the container ([module 10c](10c-amd-cpu-pi.md)). Written from the documentation; only the CPU part was measured
 - [ ] InferSSD with Qwen4 35B-A3B on your own card, against Ollama ([module 10](10-hardware.md))
 - [ ] CUDA in PyTorch: `torch.cuda.is_available()` says `True` ([module 11](11-python-and-cuda.md))
 - [ ] GPU passthrough to a KVM machine

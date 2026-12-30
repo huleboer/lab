@@ -11,6 +11,8 @@ Two numbers decide almost everything:
 
 The raw computing power matters mostly for reading a long prompt, and for training.
 
+No NVIDIA card? [Module 10c](10c-amd-cpu-pi.md) is about AMD cards, CPU only and Raspberry Pi.
+
 ### Why memory speed is what counts
 
 To produce one token, the machine reads the whole model from memory once. So, roughly:
@@ -460,6 +462,7 @@ Then `llama-bench` (the same on all, see the recipes), and give each job to the 
 | Images, video, music | computing power, CUDA, 16 GB and up | NVIDIA; a new AMD card for much of it |
 | Fine-tuning | CUDA, memory, cooling | NVIDIA; a rented card for the large ones |
 | Speech to text, embeddings, sorting log lines | little | built-in graphics or a CPU that is on anyway |
+| Voice at home, sensors, a camera, small scripts | a few watts, always on | a Raspberry Pi ([module 10c](10c-amd-cpu-pi.md)) |
 | Nightly reports, monitoring | low idle power, always on | the small server or mini PC, on the CPU |
 | Several users at once | vLLM, memory for all the contexts | one strong NVIDIA card in a server, not many small ones |
 | Agents that run commands | isolation, not GPU | a VM (module 8), which calls the model on another machine |
