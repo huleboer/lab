@@ -1,6 +1,6 @@
 # OpenTofu: a practical course
 
-**Infrastructure as text:** write what you want, read the plan, and let [OpenTofu](https://opentofu.org/) do it. It is the open continuation of Terraform, and nearly everything here works in both. The exercises use Docker, so you need **no cloud account**.
+**Infrastructure as text:** write what you want, read the plan, and let [OpenTofu](https://opentofu.org/) do it. It is the open continuation of Terraform, and nearly everything here works in both. Where they differ, both are described, so the course also prepares for [HashiCorp's three Terraform exams](10-certifications.md). The exercises use Docker, so you need **no cloud account**.
 
 You need to know your way around a Linux command line, and what a container is. Each module has a short explanation, exercises, and solutions. What was run and what wasn't is said in [Tested](#tested).
 
@@ -14,14 +14,19 @@ You need to know your way around a Linux command line, and what a container is. 
 | 2 | [State](02-state.md) | encrypt it, share it, import and move | 2 h |
 | 3 | [Variables, loops and modules](03-modules.md) | make something others can use again | 2½ h |
 | 4 | [Checks before anything happens](04-checks.md) | tflint, Trivy, tests with mocks, a pipeline | 2 h |
-| 5 | [All of it, once](05-capstone.md) | have a repository to show | 4–6 h |
-| 6 | [The certification](06-certification.md) | choose, and know what is missing | 1 h |
+| 5 | [The language in depth](05-language.md) | read others' code, and say what comes out | 3 h |
+| 6 | [Secrets that don't stay behind](06-secrets.md) | keep passwords out of the state; OpenBao and Vault | 2 h |
+| 7 | [In operation: drift, repairs and upgrades](07-operations.md) | take over, divide, repair, upgrade | 3½ h |
+| 8 | [Terraform and HCP Terraform](08-terraform.md) | know the differences; policy as code | 3½ h |
+| 9 | [All of it, once](09-capstone.md) | have a repository to show | 4–6 h |
+| 10 | [The three Terraform certifications](10-certifications.md) | choose, and know what is missing | 1 h |
+| 11 | [Trial exams](11-trial-exams.md) | 26 questions, and four tasks by the clock | 4 h |
 
-**In a hurry:** 1 and 2. **Next:** [the cloud course](../cloud/README.md) uses this on AWS, Azure, Google Cloud and CloudStack.
+**In a hurry:** 1 and 2. **For Terraform Associate:** 1 to 8, 10, and the questions in 11. **Next:** [the cloud course](../cloud/README.md) uses this on AWS, Azure, Google Cloud and CloudStack.
 
 ## The lab
 
-One Ubuntu VM, `cloud`, the same as in the cloud course ([docs/labs.md](../../labs.md)). Modules 1 to 4 also work on your own machine, with OpenTofu, Docker, tflint and Trivy; only the shared state in module 2 needs the lab's emulator of S3.
+One Ubuntu VM, `cloud`, the same as in the cloud course ([docs/labs.md](../../labs.md)). Modules 1 to 4 also work on your own machine, with OpenTofu, Docker, tflint and Trivy; only the shared state in module 2 needs the lab's emulator of S3. From module 5 on you need the lab: the AWS emulator, `terraform` and `conftest`.
 
 ```
 mklab up cloud               # about a quarter of an hour the first time
@@ -36,5 +41,8 @@ mklab ssh cloud cloud1 'bash -s' < docs/courses/opentofu/verify.sh
 On 2026-12-30, in the `cloud` lab (Ubuntu 26.04), with OpenTofu 1.13.14:
 
 - **Modules 1 to 4:** the solutions of 1, 2 and 3 were applied, and a new `tofu plan` said *No changes*. So were the lock on a shared state, the encrypted state, `import`, `moved` and `removed`. Module 4: `tofu test`, tflint and Trivy, on the broken files and the repaired ones.
-- **Not tested:** the capstone (module 5), which has no finished solution, and the pipelines in module 4.
-- **The certification:** nobody has taken it for this course. The price is from HashiCorp's page, on the date given.
+- **Modules 5 to 8:** the solutions were applied: the language, the secrets (with OpenBao 2.7.4 in a container, and the password looked for in the state), taking over, dividing and repairing, and the policy with conftest 0.71.1. `terraform` 1.17.3 read the files of
+  module 3, and 1.6 in a container refused a `removed` block.
+- **Module 11:** `check.sh` said 14 FAIL before, and 14 PASS with the solutions, done with OpenTofu on the emulator.
+- **Not tested:** the capstone (module 9), which has no finished solution, the pipelines in module 4, and everything in HCP Terraform (module 8, exercises 5 and 6): it needs an account, and was only read about.
+- **The certifications:** nobody has taken them for this course. Prices and objectives are from HashiCorp's pages, on the date given.

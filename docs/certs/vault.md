@@ -1,5 +1,7 @@
 # Vault Operations Advanced (HashiCorp Certified)
 
+**This is the short version.** The whole thing, with every objective, the Enterprise parts and a trial exam, is the course [Vault and OpenBao](../courses/vault/README.md).
+
 **Lab:** `vault` (`mklab up vault`) — a 3-node Raft cluster (`vault1`–`vault3`, cluster
 "primary") with TLS from a lab CA, **transit auto-unseal** from `unseal1`, and a one-node
 DR cluster `dr1`. The UI/API is at `https://<vm>:8200/`. Work from a cluster node, where
@@ -60,12 +62,13 @@ vault operator rotate
 
 *Telemetry; audit logs; operational logs.*
 
-**Exercises.** 1) Enable a `file` audit device at `/var/log/vault-audit.log`. 2) Scrape
+**Exercises.** 1) Enable a `file` audit device at `/var/log/vault/audit.log` (make the folder on all three nodes first, owned by `vault`). 2) Scrape
 Prometheus telemetry from `/v1/sys/metrics?format=prometheus`. 3) Read the operational
 log with `journalctl -u vault`.
 
 ```bash
-vault audit enable file file_path=/var/log/vault-audit.log
+install -d -o vault -g vault -m 750 /var/log/vault      # on vault1, vault2 and vault3
+vault audit enable file file_path=/var/log/vault/audit.log
 curl -s --cacert "$VAULT_CACERT" -H "X-Vault-Token: $VAULT_TOKEN" \
   "$VAULT_ADDR/v1/sys/metrics?format=prometheus" | head
 journalctl -u vault --no-pager | tail
@@ -99,7 +102,7 @@ vault operator raft list-peers
 vault operator raft autopilot state
 vault operator raft snapshot save /root/snap.snap
 # restore on dr1 (its own root token): vault operator raft snapshot restore snap.snap
-vault operator raft remove-peer vault3      # then on vault3: restart to rejoin via retry_join
+vault operator raft remove-peer vault3      # then on vault3: stop, empty /opt/vault/data, start: retry_join does the rest
 ```
 
 ## 6. Scale Vault · 8. Vault Agent

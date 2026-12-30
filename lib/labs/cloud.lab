@@ -11,13 +11,14 @@ FLOCI_AZURE_IMAGE=${FLOCI_AZURE_IMAGE:-floci/floci-az:0.20.0@sha256:8e1a114d6c32
 FLOCI_GCP_IMAGE=${FLOCI_GCP_IMAGE:-floci/floci-gcp:0.16.0@sha256:0c739d6decbd18119713e3945c313a1b5bb409ff8aa872a5c11162912e63a921}
 TFLINT_VERSION=${TFLINT_VERSION:-0.66.0}
 TRIVY_VERSION=${TRIVY_VERSION:-0.77.0}
+CONFTEST_VERSION=${CONFTEST_VERSION:-0.71.1}
 
 lab_net lan nat $N.0/24 dhcp=$N.100-$N.199
 lab_vm cloud1 "$CLOUD_ISO" -c 4 -m "${CLOUD_MEMORY:-4096}" -d "${CLOUD_DISK:-40}" -N "lan,ip=$N.11/24"
 
 lab_step tools "OpenTofu, the clouds' CLIs, Docker and the emulators"
 tools() {
-    lab_script cloud1 cloud-tools.sh FLOCI_AWS_IMAGE FLOCI_AZURE_IMAGE FLOCI_GCP_IMAGE TFLINT_VERSION TRIVY_VERSION LAB_USER="$VM_USER"
+    lab_script cloud1 cloud-tools.sh FLOCI_AWS_IMAGE FLOCI_AZURE_IMAGE FLOCI_GCP_IMAGE TFLINT_VERSION TRIVY_VERSION CONFTEST_VERSION LAB_USER="$VM_USER"
 }
 lab_step course "exercise files"
 course() {
@@ -31,7 +32,7 @@ course() {
 lab_info <<X
 Cloud lab: Ubuntu, network $N.0/24 (NAT, DHCP, DNS)
   cloud1.$LAB_VM_DOMAIN  $N.11   'mklab ssh cloud cloud1'
-  Tools:       tofu, aws, az, gcloud, docker, tflint, trivy, jq, git
+  Tools:       tofu, terraform, aws, az, gcloud, docker, tflint, trivy, conftest, jq, git
   Emulators:   AWS :4566, Azure :4577 (and :443), Google Cloud :4588, on the VM's own 127.0.0.1.
                They have no login and can start containers: keep them there. AWS has a web console, from this host:
                  ssh -L 4566:127.0.0.1:4566 -L 4500:127.0.0.1:4500 $VM_USER@$N.11

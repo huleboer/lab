@@ -16,7 +16,7 @@ API-compatible with Vault, the **[Vault study guide](vault.md)** — secrets eng
 Transit, database, PKI), auth methods (AppRole, userpass, token), policies, leases and
 renewal, and the Raft/operations topics — applies directly here; just read `bao` for
 `vault` and `BAO_ADDR`/`BAO_TOKEN` for `VAULT_ADDR`/`VAULT_TOKEN`. Use it to prepare for
-the **HashiCorp Vault Operations (Professional)** exam on a fully open-source stack, or
+the **HashiCorp Vault Operations Advanced** exam on a fully open-source stack, or
 simply to learn OpenBao.
 
 **How to use this file:** follow the exercises in [vault.md](vault.md); the verification
@@ -27,5 +27,5 @@ init file):
 mklab ssh openbao root@vault1 'bash -s' < docs/certs/verify/vault.sh
 ```
 
-See [vault.md](vault.md) for the full set of exercises, worked solutions and the objective
+The course [Vault and OpenBao](../courses/vault/README.md) says where the two differ (audit devices, `rotate-keys`, namespaces). See [vault.md](vault.md) for the full set of exercises, worked solutions and the objective
 mapping.

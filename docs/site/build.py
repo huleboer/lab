@@ -30,7 +30,10 @@ COURSES = [  # folder in docs/courses, title, text on the front page, pages afte
      "Docker and Podman side by side: build, connect, limit, secure and repair containers, all the way to production.",
      [("cheatsheet.md", "Cheat sheet")]),
     ("opentofu", "OpenTofu: a practical course",
-     "Infrastructure as text: plan, state, modules and tests, with Docker on your own machine and no cloud account.",
+     "Infrastructure as text: plan, state, modules, tests and secrets, on your own machine and with no cloud account. Also for HashiCorp's three Terraform exams.",
+     []),
+    ("vault", "Vault and OpenBao: a course for operations",
+     "Secrets in operation: seals and keys, a cluster, policies, tokens, the agent and the audit log, for HashiCorp's Vault Operations Advanced.",
      []),
     ("cloud", "Cloud: a practical course",
      "AWS, Azure and Google Cloud side by side, on emulators on your own machine, and a cloud of your own with CloudStack: no account and no bill until you want one.",
@@ -45,6 +48,8 @@ RENAMED = {  # pages of the course cloud until 2026-12-30, when OpenTofu got a c
     "05-checks": "../opentofu/04-checks", "06-aws": "02-aws", "07-azure": "03-azure", "08-google-cloud": "04-google-cloud",
     "09-cloudstack": "05-cloudstack", "10-real-cloud": "06-real-cloud", "11-free-and-training": "07-free-and-training",
     "12-programmes": "08-programmes", "13-certifications": "09-certifications", "14-capstone": "10-capstone"}
+RENUMBERED = {  # pages of the course opentofu until 2026-12-30, when it grew
+    "05-capstone": "09-capstone", "06-certification": "10-certifications"}
 
 
 def repo_url():
@@ -182,6 +187,8 @@ def main():
                 (out / old).write_text(moved_page(f"courses/{name}/{old}"))
     for old, new in RENAMED.items():
         (out / "courses/cloud" / f"{old}.html").write_text(moved_page(f"{new}.html"))
+    for old, new in RENUMBERED.items():
+        (out / "courses/opentofu" / f"{old}.html").write_text(moved_page(f"{new}.html"))
     (out / "index.html").write_text(front_page(url))
     print(out / "index.html")
 

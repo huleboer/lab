@@ -15,7 +15,7 @@ Checked on 2026-12-30 at the vendors' own pages. Prices are the US list price; i
 | **[Azure Administrator](https://learn.microsoft.com/en-us/credentials/certifications/azure-administrator/)** (AZ-104) | 100 min, pass at 700 | by country | 1 year, renewed free on the web |
 | **[Google Associate Cloud Engineer](https://cloud.google.com/learn/certification/cloud-engineer)** | 50–60 questions, 2 hours | $125 | 3 years (renewal $75) |
 
-For infrastructure as code there is *Terraform Associate*: see [the OpenTofu course](../opentofu/06-certification.md).
+For infrastructure as code there is *Terraform Associate*: see [the OpenTofu course](../opentofu/10-certifications.md).
 
 ### What they ask about, and where it is here
 
@@ -31,7 +31,7 @@ Estimates by Claude, 2026-12-30, of how much this course covers, give or take te
 
 - **You are in operations and use Azure at work:** AZ-104. Its renewal is free and done at home.
 - **You want what most advertisements ask for:** SAA-C03. It is about *choosing*, so read many questions.
-- **Cheapest useful proof:** [Terraform Associate](../opentofu/06-certification.md), after the OpenTofu course.
+- **Cheapest useful proof:** [Terraform Associate](../opentofu/10-certifications.md), after the OpenTofu course.
 - **All three clouds?** One properly, and Applied Skills or skill badges in the others. The second goes much faster than the first.
 
 ## Exercises

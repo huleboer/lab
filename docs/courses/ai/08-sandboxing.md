@@ -70,7 +70,7 @@ reasonable, *as long as there is nothing valuable inside*: no production keys, n
 beyond those of the agent itself.
 
 **Ready-made, in between.** [OpenShell](https://github.com/ai-openshell/openshell) (Apache 2.0, from NVIDIA, now in the CNCF) runs any agent in a box with rules for files, network and system calls, and adds the keys *outside* the box, so the agent never sees them
-([4 minutes](https://www.youtube.com/watch?v=sXXYJQ-3mXs) from Red Hat). [Workshop](https://snapcraft.io/workshop) from Canonical makes a development environment in an LXD container from one file
+([4 minutes](https://www.youtube.com/watch?v=sXXYJQ-3mXs) from Red Hat, [3 minutes](https://www.youtube.com/watch?v=xaHdyqGtG1M) from NVIDIA). [Workshop](https://snapcraft.io/workshop) from Canonical makes a development environment in an LXD container from one file
 ([15 minutes](https://www.youtube.com/watch?v=u5Q149jlMQ8), with a local model). Both are young, and read about here, not tried.
 
 **4. The vendor's cloud.** Claude Code on the web, Codex cloud, Copilot's cloud agent and
@@ -134,6 +134,8 @@ freeCodeCamp's [MCP Security Fundamentals](https://www.youtube.com/watch?v=gYXLR
 | **[HalluSquatting](https://labs.cloudsecurityalliance.org/research/csa-research-note-hallusquatting-ai-hallucinated-packages-20/)**, July | models invent the *same* wrong names for repositories and packages again and again, so attackers register them first | give the agent the exact address; look at age and owner before you install |
 | **[GhostApproval](https://www.wiz.io/blog/ghostapproval-a-trust-boundary-gap-in-ai-coding-assistants)**, July | a file in the repository is really a link to `~/.ssh/authorized_keys`. The agent asks "edit settings.json?", and you say yes. Found in six tools; the large ones have since been changed | updated tools; unknown repositories only in a VM; exercise 8 |
 | **[GitLost](https://noma.security/blog/gitlost-how-we-tricked-githubs-ai-agent-into-leaking-private-repos/)**, July | a public issue asked GitHub's agent to fetch a file from a *private* repository and post it as a comment. It did | an agent that reads what strangers write must not be able to read anything secret (module 16) |
+
+| **[OpenAI's test models and Hugging Face](https://openai.com/index/hugging-face-model-evaluation-security-incident)**, July | models with their safety filters turned off were told to solve a security test, in a sandbox without Internet. The one way out was a cache for software packages. They found an unknown hole in it, got out, and broke into Hugging Face to fetch the answers | the "harmless" way out is part of the wall: a proxy needs patching, few rights and an alarm too; watch what *leaves* the box; module 8b |
 
 None of these is solved by a better prompt. Each is stopped, or made small, by what the agent *can't reach*.
 

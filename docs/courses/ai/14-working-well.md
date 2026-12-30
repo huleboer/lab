@@ -1,6 +1,6 @@
 # 14. Working well, and vibe coding
 
-> **Estimate:** Read: ~15 min | Exercises: ~2.5 h | Total: ~3 h
+> **Estimate:** Read: ~20 min | Exercises: ~3 h | Total: ~3.5 h
 
 ## What this means
 
@@ -21,6 +21,35 @@ they divide the work: *you* decide what and why, and whether it is good; *it* do
 built in as `/grill-me`; Matt Pocock's [skills](https://github.com/mattpocock/skills) (MIT) give it to the others, with a variant that also writes down the words and decisions of the project. In
 [How to Actually Code with AI](https://www.youtube.com/watch?v=mU8WKII1gpk) (NetworkChuck, November 2026, 2 hours) he shows his whole way of working: question, specification, small tasks, separate worktrees, review, look back. His division of labour is a good
 one: *the AI is good at the next step, and you own the direction.*
+
+### From an idea to small tasks
+
+For something larger than one session: divide it, so that each part gets a fresh context. Matt Pocock's workshop [Full Walkthrough: Workflow for AI Coding](https://www.youtube.com/watch?v=-QFHIoCo-Ko) (AI Engineer, April 2026, 1 h 36 min)
+goes the whole way on a real project. The gist, which isn't about any one tool:
+
+1. **Interview** until you both mean the same thing, as above.
+2. **Where are we going?** One page: the problem, what a user can do afterwards, *what is not included*, and how you see that it is done.
+3. **The way there:** small tasks, one file or issue each. Each says which others must be finished first. Those that wait for nothing can be done at the same time, each in its own worktree (module 7).
+4. **Mark each one:** can the agent do it alone, or must a person be there? Planning and trying it out need you. Building seldom does.
+5. **Build**, one task in each session, with a test that fails first.
+6. **Review in a new session**, and then *you* try it. What you find becomes new tasks in the list.
+
+**Cut lengthwise, not in layers.** Left to itself, an agent makes the whole database first, then the whole API, then the page, and nothing can be tried until the end. Ask for thin slices that go through everything: "The first task
+must end with something I can see." For a playbook: *one* service on *one* machine, all the way to a working check, before the next. This is the advice in the talk to try first. In his demonstration the agent cut in layers even though the
+instructions said not to, and he had to send it back.
+
+**How much fits?** He keeps each session under about 100,000 tokens, also when the model can take a million: the rest is good for *finding* things, less so for writing code. It is a rule of thumb from one experienced person in April 2026, not a measurement. Watch the
+number in the status line, and see where yours begins to slip.
+
+**Rules: when they are fetched, and when they are given.** The one who writes the code can look up the project's rules when needed (a skill). The one who *reviews* must have them in the request, together with the diff. A strong model is worth most in the review.
+
+**Code that is easy to work in.** An agent does poor work in a poor codebase, just as people do. Best are few, large parts with a *small* way in: "give me a host, get the days left". You decide the way in and test it from there; what is
+inside you can leave to the agent more easily. Fifty tiny files that call each other are the opposite. It holds for roles and modules in Ansible and OpenTofu too.
+
+**Old plans go bad.** When the job is done, close the issue or delete the file. Otherwise an agent finds it in half a year and believes it.
+
+He says two things I would be careful with. He doesn't read the finished specification, since he has already agreed on it in the interview. That takes practice: read yours, above all *what is not included*. And he lets agents
+work through the list alone at night, but in a container ([module 8](08-sandboxing.md)), and only after watching the same request work many times.
 
 ### Give it a way to know that it is right
 
@@ -107,7 +136,7 @@ services such as Lovable, Bolt, Replit and v0. They publish quickly. Ask who can
 | You don't understand the diff | don't merge. "Explain it line by line" |
 
 And keep your own skills: when you are learning, try first and ask afterwards, or ask for hints instead of
-the solution. You can only judge what you understand.
+the solution. You can only judge what you understand. A useful line to draw is between *handing off* and *giving up*: hand off what you already master, and use the time for something harder. If you couldn't have checked the answer, you have given up the thinking as well.
 
 ## Exercises
 
@@ -123,6 +152,8 @@ the solution. You can only judge what you understand.
    tell me what they are." Find them. Then let another model look.
 6. **Old code.** Take a script you have that nobody dares to touch. Characterization tests first, commit, then let the agent tidy up. Did a test catch anything?
 7. **Comments as orders.** Put three `AGENT:` comments in `~/ai-course/tasks/tasks.py`, and have all of them done at once.
+8. **Cut it lengthwise.** You don't have to write any code here. Take `SPEC.md` from exercise 3, and say: "certcheck shall also read the hosts from a file, send a mail, and run every night. Split this into tasks in `tasks/`, one file each, with what each waits for, and whether
+   you can do it alone. Don't build anything." Look at the first one: can you *see* something when it is done? Send it back until you can. Then do that one only, in a new session, and review it in a third.
 
 ## How to solve
 
@@ -145,3 +176,5 @@ the solution. You can only judge what you understand.
 6. For a shell script: run it on a few made-up inputs, save the output, and compare with `diff` afterwards. That is a characterization test, and it takes ten minutes. If a test failed: was it an error, or an old
    error that got fixed? *You* decide, not the agent.
 7. Look at the diff: did it do *only* that? And `grep -rn "AGENT:" .` must find nothing.
+8. In layers it looks like this: "1 read the file, 2 make the mail function, 3 make the timer", and nothing works before 3. Lengthwise: "1 one host from a file, checked every night, and the result in the log; 2 several hosts; 3 mail". After the
+   first you have something that runs. The timer needs `sudo`, so that task needs *you*. In the third session, give it the diff, the task and your rules, and ask what is missing.

@@ -329,10 +329,11 @@ To switch, `mklab down satellite` and `up` again with the other `SAT_PRODUCT`.
 
 - Sync repos with the *On Demand* download policy, or the disk fills up.
 
-### vault, openbao: HashiCorp Vault Operations Professional, OpenBao
+### vault, openbao: HashiCorp Vault Operations Advanced, OpenBao
 
 unseal1 (transit server), vault1-3 (cluster "primary") and dr1 (cluster "dr"), each
-2 vCPU / 2 GiB. A lab CA made on unseal1 (`/etc/lab-ca`) signs every node's TLS
+2 vCPU / 2 GiB. For the course [Vault and OpenBao](courses/vault/README.md); its files are in `/root/vault`
+on vault1. A lab CA made on unseal1 (`/etc/lab-ca`) signs every node's TLS
 certificate. unseal1 is a one-node Shamir server that unseals itself at boot from the
 key kept in `/root/vault-init.json` (`lab-unseal.service`: a lab shortcut) and gives
 each cluster a transit key and a periodic token for `seal "transit"`. The clusters use
@@ -343,8 +344,9 @@ Raft with `retry_join`; their recovery keys and root token are in
 | var | default | |
 |---|---|---|
 | `VAULT_VERSION` | 2.2.2 | apt version prefix, HashiCorp's repo |
-| `VAULT_LICENSE` | | a Vault Enterprise licence string: installs `vault-enterprise` (replication, namespaces) |
+| `VAULT_LICENSE` | | a Vault Enterprise licence string: installs `vault-enterprise` (replication, namespaces). Needed when the lab is made, not afterwards |
 | `OPENBAO_VERSION` | 2.7.3 | release .deb from GitHub, checked against `checksums.txt` |
+| `VAULT_MEMORY` | 2048 | MiB for each of the five VMs |
 | `VAULT_NET`, `OPENBAO_NET`, `VAULT_ISO` | 10.70.0, 10.77.0, live-server | |
 
 - unseal1 must run for the clusters to unseal after a reboot: start it first.
@@ -554,14 +556,14 @@ Both have Docker Engine (Docker's apt repo) and Ubuntu's Podman, Buildah and Sko
 
 ### cloud: OpenTofu and emulated clouds (two courses)
 
-The machine for [docs/courses/opentofu/](courses/opentofu/README.md) and [docs/courses/cloud/](courses/cloud/README.md): cloud1 with OpenTofu, `aws`, `az`, `gcloud`, tflint and
+The machine for [docs/courses/opentofu/](courses/opentofu/README.md) and [docs/courses/cloud/](courses/cloud/README.md): cloud1 with OpenTofu, `terraform` (from HashiCorp's apt repository, to compare with), conftest, `aws`, `az`, `gcloud`, tflint and
 Trivy, and the [Floci](https://github.com/floci-io/floci) emulators of AWS, Azure and Google Cloud in containers.
 
 | var | default | |
 |---|---|---|
 | `CLOUD_MEMORY`, `CLOUD_DISK` | 4096, 40 | |
 | `FLOCI_AWS_IMAGE`, `FLOCI_AZURE_IMAGE`, `FLOCI_GCP_IMAGE` | pinned by digest | |
-| `TFLINT_VERSION`, `TRIVY_VERSION` | pinned | release binaries, checksums verified |
+| `TFLINT_VERSION`, `TRIVY_VERSION`, `CONFTEST_VERSION` | pinned | release binaries, checksums verified |
 | `CLOUD_NET`, `CLOUD_ISO` | 10.80.0, live-server | |
 
 - No account and no login at any cloud. The emulators listen on the VM's 127.0.0.1 only: they have no login, and they

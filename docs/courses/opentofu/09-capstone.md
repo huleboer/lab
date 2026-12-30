@@ -1,4 +1,4 @@
-# 5. All of it, once
+# 9. All of it, once
 
 > **Estimate:** 4–6 h
 
@@ -8,7 +8,7 @@ One task without steps, on Docker only, so that it costs nothing and anybody can
 
 ## Exercises
 
-1. **The task.** A small company wants a web page with a database behind it. Make `~/opentofu/05-capstone` with:
+1. **The task.** A small company wants a web page with a database behind it. Make `~/opentofu/09-capstone` with:
    - a module `site`: a web container, a database container, a network of their own and a volume for the data. Only the web page has a port, on 127.0.0.1
    - `environments/dev` and `environments/prod`, each with a state of its own, encrypted
    - the database's password from `random_password`, and never in a file in git

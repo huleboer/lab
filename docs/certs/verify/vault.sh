@@ -24,7 +24,7 @@ ck "acl: policy app"             $bin policy read app
 ck "approle: enabled"            hasauth approle
 ck "approle: role ci"            $bin read auth/approle/role/ci/role-id
 ck "monitor: file audit device"  bash -c "$bin audit list -format=json 2>/dev/null | grep -q 'file/'"
-ck "monitor: audit log written"  test -s /var/log/vault-audit.log
+ck "monitor: audit log written"  bash -c 'test -s /var/log/vault/audit.log || test -s /var/log/openbao/audit.log'
 ck "identity: entity alice"      bash -c "$bin list -format=json identity/entity/name 2>/dev/null | grep -q alice"
 ck "ha: autopilot healthy"       bash -c "$bin operator raft autopilot state -format=json 2>/dev/null | grep -q '\"Healthy\": true'"
 ck "scale: batch token role"     bash -c "[[ \$($bin read -field=token_type auth/approle/role/batch 2>/dev/null) == batch ]]"

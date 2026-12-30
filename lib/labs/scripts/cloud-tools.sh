@@ -1,6 +1,6 @@
-# cloud-tools.sh - OpenTofu, the CLIs of AWS, Azure and Google Cloud, Docker, and the Floci emulators.
+# cloud-tools.sh - OpenTofu, Terraform, the CLIs of AWS, Azure and Google Cloud, Docker, and the Floci emulators.
 #   FLOCI_AWS_IMAGE FLOCI_AZURE_IMAGE FLOCI_GCP_IMAGE   the emulators
-#   TFLINT_VERSION TRIVY_VERSION                        checkers for OpenTofu files
+#   TFLINT_VERSION TRIVY_VERSION CONFTEST_VERSION       checkers for OpenTofu files
 #   LAB_USER                                            may use docker
 export DEBIAN_FRONTEND=noninteractive NEEDRESTART_SUSPEND=1
 arch=$(dpkg --print-architecture)
@@ -25,9 +25,13 @@ if [[ ! -s /etc/apt/sources.list.d/opentofu.sources ]]; then
     repo google-cloud https://packages.cloud.google.com/apt cloud-sdk main $k/google.asc
     repo opentofu https://packages.opentofu.org/opentofu/tofu/any/ any main $k/opentofu-repo.asc
 fi
-log "tofu, aws, az, gcloud, docker"
+if [[ ! -s /etc/apt/sources.list.d/hashicorp.sources ]]; then     # for the exams: they ask about terraform, not tofu
+    key hashicorp.asc https://apt.releases.hashicorp.com/gpg
+    repo hashicorp https://apt.releases.hashicorp.com "$codename" main $k/hashicorp.asc
+fi
+log "tofu, terraform, aws, az, gcloud, docker"
 retry 3 apt-get -qq update
-retry 3 apt-get -qq install -y tofu azure-cli google-cloud-cli docker-ce docker-ce-cli containerd.io docker-compose-plugin \
+retry 3 apt-get -qq install -y tofu terraform azure-cli google-cloud-cli docker-ce docker-ce-cli containerd.io docker-compose-plugin \
     jq git make unzip tree apache2-utils bash-completion >/dev/null
 # AWS's own package: Ubuntu's awscli 2.31 dies with "badly formed help string" on Python 3.14 (list-objects-v2)
 if ! snap list aws-cli &>/dev/null; then snap wait system seed.loaded; retry 3 snap install aws-cli --classic >/dev/null; fi
@@ -42,6 +46,9 @@ have tflint --version "$TFLINT_VERSION" || { log "tflint $TFLINT_VERSION"
 r=https://github.com/aquasecurity/trivy/releases/download/v$TRIVY_VERSION
 have trivy --version "$TRIVY_VERSION" || { log "trivy $TRIVY_VERSION"
     install_bin trivy "$r/trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz" "$r/trivy_${TRIVY_VERSION}_checksums.txt"; }
+r=https://github.com/open-policy-agent/conftest/releases/download/v$CONFTEST_VERSION
+have conftest --version "$CONFTEST_VERSION" || { log "conftest $CONFTEST_VERSION"
+    install_bin conftest "$r/conftest_${CONFTEST_VERSION}_Linux_x86_64.tar.gz" "$r/checksums.txt"; }
 
 log "the emulators"
 install -d /opt/cloud-lab
@@ -86,4 +93,4 @@ crt=/usr/local/share/ca-certificates/floci-az.crt
 curl -fs http://127.0.0.1:4577/_floci/tls-cert -o /tmp/floci-az.crt
 cmp -s /tmp/floci-az.crt $crt || { install -m 644 /tmp/floci-az.crt $crt; update-ca-certificates >/dev/null; }
 rm -f /tmp/floci-az.crt
-log "$(tofu version | head -1), $(aws --version | cut -d' ' -f1), az $(dpkg-query -W -f '${Version}' azure-cli), gcloud $(dpkg-query -W -f '${Version}' google-cloud-cli)"
+log "$(tofu version | head -1), $(terraform version | head -1), $(aws --version | cut -d' ' -f1), az $(dpkg-query -W -f '${Version}' azure-cli), gcloud $(dpkg-query -W -f '${Version}' google-cloud-cli)"

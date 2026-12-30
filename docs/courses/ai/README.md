@@ -59,7 +59,7 @@ Break the course into manageable steps so you always have a clear finish line in
 | Block | Focus | Modules | Read | Exercises | Total |
 |---|---|---|---|---|---|
 | **Block 1: Foundations & Terminal** | Basics, how a model works, pricing, evidence checks, CLI agents (`claude`, `codex`, `copilot`, `agy`, `aider`), terminal mastery | 1, 1b, 2, 3b, 4, 4b | ~1.4 h | ~15 h | ~16.5 h |
-| **Block 2: Steering, Context & Safety** | Steering files (`AGENTS.md`, skills), context hygiene, prompt injection & sandboxes, cybersecurity & review, the languages of operations | 6, 7, 8, 8b, 14, 14b, 15 | ~1.7 h | ~18.5 h | ~20 h |
+| **Block 2: Steering, Context & Safety** | Steering files (`AGENTS.md`, skills), context hygiene, prompt injection & sandboxes, cybersecurity & review, the languages of operations | 6, 7, 8, 8b, 14, 14b, 15 | ~1.7 h | ~19 h | ~20.5 h |
 | **Block 3: Operations, SRE & CI/CD** | Incident response, safe rights, log sanitization, IaC linters, LiteLLM gateway, a resident agent, CI review bots, pipelines, ITIL 5 | 16b, 15b, 16, 16c, 17 | ~1.4 h | ~13.5 h | ~15 h |
 | **Block 4: Automation & Agent Building** | Workflows (n8n, CrewAI), coding an agent in Python, model APIs, prompt caching, evaluation | 12, 12b, 12c, 12d, 11 | ~1.2 h | ~10.5 h | ~11.5 h |
 | **Block 5: Local Models, Media & Capstone** | Local open models (Ollama, vLLM, Gufo), hardware, AI on Kubernetes, TTS/voice, games/media, your own capstone | 9, 10, 10b, 19, 20, 20b, 21, 22 | ~2.5 h | ~21 h | ~23.5 h |
@@ -82,7 +82,7 @@ Break the course into manageable steps so you always have a clear finish line in
 | 6 | [Files that steer agents](06-steering-files.md) | write AGENTS.md, CLAUDE.md, skills, custom agents, hooks; add and discover MCP servers | 15 min | 3.5 h | ~4 h |
 | 7 | [Context, memory, many agents](07-context-and-agents.md) | keep a session sharp; needle in a haystack; improve the harness, not just the prompt; one agent or many | 15 min | 2.5 h | ~3 h |
 | 8 | [Sandboxing and security](08-sandboxing.md) | let an agent work alone without betting your machine on it; know the attacks of 2026 | 17 min | 2.5 h | ~3 h |
-| 8b | [AI in cybersecurity](08b-cybersecurity.md) | triage network alerts, interpret Trivy and Semgrep findings, review integrity checks; know the AI scanners | 20 min | 3 h | ~3.5 h |
+| 8b | [AI in cybersecurity](08b-cybersecurity.md) | triage network alerts, interpret Trivy and Semgrep findings, review integrity checks; know the AI scanners; when the attacker is an agent | 20 min | 3.5 h | ~4 h |
 | 9 | [Local models](09-local-models.md) | run Ollama and llama.cpp; know the current open models (Qwen, Gemma, Mistral, DeepSeek), and Gufo for AMD; find out why a local model answers worse than it should | 18 min | 2.2 h | ~2½ h |
 | 10 | [Hardware](10-hardware.md) | say what a model needs and how fast it will be; choose, specify and set up CPU, NVIDIA, AMD, Intel and Apple; judge a GPU, CPU or ready-made machine; put each job on the right machine; share a GPU between VMs | 42 min | 4 h | ~4¾ h |
 | 10b | [AI on Kubernetes](10b-kubernetes.md) | ask for GPUs (DRA), queue jobs (Kueue), serve a model and scale on the right number, cage an agent; all without a GPU | 20 min | 3.5 h | ~4 h |
@@ -92,7 +92,7 @@ Break the course into manageable steps so you always have a clear finish line in
 | 12c | [Calling the models from code](12c-model-apis.md) | use Claude and OpenAI APIs: tools, structured outputs, prompt caching, cost; agent SDKs | 15 min | 2.5 h | ~3 h |
 | 12d | [Is it good enough?](12d-evaluation.md) | test models and prompts against each other, and choose by quality and price; let an agent raise the score without fooling you | 14 min | 1.8 h | ~2 h |
 | 13 | [In the browser & desktop](13-browser-agents.md) | use browser & desktop agents, voice access vs computer use, control apps (Teams, WhatsApp, Chrome, PDF) | 15 min | 1.8 h | ~2 h |
-| 14 | [Working well, and vibe coding](14-working-well.md) | get reliable results; know when vibe coding is fine | 15 min | 2.5 h | ~3 h |
+| 14 | [Working well, and vibe coding](14-working-well.md) | get reliable results; know when vibe coding is fine | 20 min | 3 h | ~3.5 h |
 | 14b | [Python, Go, C++, Bash and Ansible](14b-languages.md) | choose the language by its checks; know what linters find and what only tests find; stop text from becoming a command | 13 min | 2.5 h | ~2¾ h |
 | 15 | [Reviewing what the AI made](15-reviewing-ai-code.md) | get useful summaries from agents, and review at your own level | 12 min | 1.8 h | ~2 h |
 | 15b | [Automatic and interactive review](15b-automatic-review.md) | have Copilot, Claude, Gemini, Codex or Duo review on GitHub and GitLab, and go through a change with an agent | 19 min | 2.5 h | ~3 h |

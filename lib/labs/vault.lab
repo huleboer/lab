@@ -1,4 +1,4 @@
-# vault.lab - HashiCorp Vault operations practice (Vault Operations Professional):
+# vault.lab - HashiCorp Vault operations practice (Vault Operations Advanced):
 # a 3-node Raft cluster with TLS from a lab CA and transit auto-unseal, a one-node
 # cluster for DR / snapshot restores, and the transit server that unseals both.
 # VAULT_LICENSE (in ~/etc/mkvm.local.conf): Vault Enterprise instead of the community
@@ -8,6 +8,7 @@ VAULT_PRODUCT=${VAULT_PRODUCT:-vault}
 VAULT_VERSION=${VAULT_VERSION:-2.2.2}          # apt version prefix (vault / vault-enterprise)
 OPENBAO_VERSION=${OPENBAO_VERSION:-2.7.3}
 VAULT_LICENSE=${VAULT_LICENSE:-}
+VAULT_MEMORY=${VAULT_MEMORY:-2048}            # MiB, for each of the five VMs
 if [[ $VAULT_PRODUCT == openbao ]]; then
     LAB_DESC="OpenBao: 3-node Raft cluster, TLS, transit auto-unseal, a DR cluster"
     LAB_PREFIX=bao
@@ -23,11 +24,11 @@ fi
 VAULT_ISO=${VAULT_ISO:-live-server}
 
 lab_net lan nat $N.0/24 dhcp=$N.100-$N.199
-lab_vm unseal1 "$VAULT_ISO" -c 2 -m 2048 -d 15 -N "lan,ip=$N.10/24"
-lab_vm vault1  "$VAULT_ISO" -c 2 -m 2048 -d 20 -N "lan,ip=$N.11/24"
-lab_vm vault2  "$VAULT_ISO" -c 2 -m 2048 -d 20 -N "lan,ip=$N.12/24"
-lab_vm vault3  "$VAULT_ISO" -c 2 -m 2048 -d 20 -N "lan,ip=$N.13/24"
-lab_vm dr1     "$VAULT_ISO" -c 2 -m 2048 -d 20 -N "lan,ip=$N.21/24"
+lab_vm unseal1 "$VAULT_ISO" -c 2 -m "$VAULT_MEMORY" -d 15 -N "lan,ip=$N.10/24"
+lab_vm vault1  "$VAULT_ISO" -c 2 -m "$VAULT_MEMORY" -d 20 -N "lan,ip=$N.11/24"
+lab_vm vault2  "$VAULT_ISO" -c 2 -m "$VAULT_MEMORY" -d 20 -N "lan,ip=$N.12/24"
+lab_vm vault3  "$VAULT_ISO" -c 2 -m "$VAULT_MEMORY" -d 20 -N "lan,ip=$N.13/24"
+lab_vm dr1     "$VAULT_ISO" -c 2 -m "$VAULT_MEMORY" -d 20 -N "lan,ip=$N.21/24"
 
 lab_step vault_setup "$V_NAME: CA, unseal server, clusters"
 vault_setup() {
@@ -46,6 +47,12 @@ vault_setup() {
     lab_script dr1 vault.sh "${v[@]}" CLUSTER=dr LEADERS="dr1.$d" UNSEAL_TOKEN="$token" INIT=1
 }
 
+lab_step course "exercise files (docs/courses/vault/)"
+course() {
+    lab_ready vault1
+    tar -C "$LAB_DIR/files/vault" -chf - . | lab_ssh vault1 "install -d -m 700 /root/vault && tar -C /root/vault --no-same-owner --skip-old-files -xf -"
+}
+
 lab_info <<X
 $V_NAME lab: Ubuntu, network $N.0/24, UI and API on https://<vm>:8200/
   unseal1.$LAB_VM_DOMAIN  $N.10  transit server that auto-unseals the clusters (Shamir,
@@ -59,6 +66,8 @@ $V_NAME lab: Ubuntu, network $N.0/24, UI and API on https://<vm>:8200/
   ${V_EP}_ADDR and ${V_EP}_CACERT are set for every login: '$V_BIN login' with the root token.
   Trust the lab CA on this host: copy it from unseal1 (/etc/lab-ca/ca.crt).
 
+The course docs/courses/vault/ goes through all of it; its files are in vault1:/root/vault (new ones come with
+  'mklab setup', yours are never overwritten).
 Exercises: $V_BIN operator raft list-peers / autopilot state, remove and re-add a node,
   take and restore a Raft snapshot (to dr1), rekey and rotate, generate-root with the
   recovery keys, seal migration (transit -> Shamir and back), audit devices (file, then

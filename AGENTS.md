@@ -27,8 +27,8 @@ certification labs in VMs.
   template. Not linked into `$HOME`.
 - `docs/courses/<course>/` - courses that aren't about one certification: numbered modules (what
   it means, exercises, how to solve), a README with the module table, and a read-only `verify.sh`.
-  `ai/` was the first; then `containers/` (Docker and Podman), `opentofu/`, `cloud/` (AWS, Azure, Google Cloud, CloudStack; both on the `cloud` lab) and `ubuntu/` (Canonical Academy). Prices, versions and product claims are linked and dated. Not linked into `$HOME`.
-- `docs/site/` + `.github/workflows/pages.yml` - publish a web site (mdBook on GitHub Pages): a front page at the root, and each course in `COURSES` in `build.py` under `courses/<course>/` (now `ai`, `containers`, `opentofu`, `cloud` and `ubuntu`). It takes the menu from the module table in the course's README, and stops on a dead link.
+  `ai/` was the first; then `containers/` (Docker and Podman), `opentofu/`, `cloud/` (AWS, Azure, Google Cloud, CloudStack; both on the `cloud` lab), `vault/` (Vault and OpenBao, on the `vault` and `openbao` labs) and `ubuntu/` (Canonical Academy). Prices, versions and product claims are linked and dated. Not linked into `$HOME`.
+- `docs/site/` + `.github/workflows/pages.yml` - publish a web site (mdBook on GitHub Pages): a front page at the root, and each course in `COURSES` in `build.py` under `courses/<course>/` (now `ai`, `containers`, `opentofu`, `vault`, `cloud` and `ubuntu`). It takes the menu from the module table in the course's README, and stops on a dead link.
 - `docs/courses/ai/img/` - screenshots. Take them in a clean profile: no real names, paths, accounts or mail addresses in the picture. Say the version and the date in the text.
 - `bin/course` + `docs/progress.md` - tracks progress in the courses and guides (kept in the user's own private folder,
   never here) and makes Anki cards. It reads the texts, so keep their form: `## Exercises` and `## How to solve` with
@@ -149,5 +149,7 @@ When working on this course, every AI agent should inspect and maintain the accu
   pfSense CE only.
 - **A desktop in a VM**: `mkvm -G` gives the VM a VNC screen on the hypervisor's 127.0.0.1 (no password, so never
   on another address); without it there is only the serial console.
+- **Vault, OpenBao**: an audit file must be writable by the service's user on *every* node (`/var/log/vault`), or it fails when that node becomes leader. A node removed with `raft remove-peer`
+  comes back only with an empty data folder. OpenBao takes audit devices from the configuration file only, and `rekey` is `rotate-keys`. Vault 2.x wants a token for `generate-root` and `rekey`.
 - **CloudStack**: MySQL 8.4 needs `allowPublicKeyRetrieval=true` in `db.properties` (`db.*.url.params`), or the
   management server is refused whenever MySQL has restarted. The system's SSH key is in `/var/lib/cloudstack/management/.ssh`.

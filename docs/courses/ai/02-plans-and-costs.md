@@ -251,7 +251,9 @@ GitHub: Copilot settings. Gemini: Gemini Apps Activity. Read the free tiers twic
 3. **Fewer tools.** Every MCP server and every long instruction file rides along each turn.
 4. **Point at the file** instead of letting the agent read the whole repository.
 5. **Don't run five agents** where one will do (module 7).
-6. **Set limits at more than one layer.** Check whether the provider budget stops
+6. **Count the price of a finished task, not of a token.** A cheap model that needs four attempts is expensive, and so is a large one that does what a small one could. NVIDIA [tells of a customer](https://www.youtube.com/watch?v=MkbepPfaeMU) where developers always chose the largest model, and
+   only 8–16% of the tasks needed it. (They sell the machines, but this argues for using less.) Try your ten most common tasks one size down.
+7. **Set limits at more than one layer.** Check whether the provider budget stops
    requests or only notifies you. Bound turns and retries. For scripted runs, see
    `claude -p --max-budget-usd 2` and `--max-turns`, and
    `copilot -p … --max-ai-credits N`; a completed call can already have incurred cost.

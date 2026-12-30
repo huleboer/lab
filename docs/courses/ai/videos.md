@@ -9,6 +9,8 @@ and [freeCodeCamp](https://www.youtube.com/@freecodecamp), about 145.
 
 On 2026-12-30 came [TMLS](https://www.youtube.com/@tmls-ai) (Toronto Machine Learning Society), about 150 conference talks from the last six months.
 
+The same day came [NVIDIA](https://www.youtube.com/nvidia/videos) (about 420 titles in twelve months), [AI Business TV](https://www.youtube.com/c/AIBTV/playlists) and what is tagged `#neurips` and `#icml`, and the last six months of the [SANS Institute](https://www.youtube.com/c/sansinstitute/playlists) (74 videos).
+
 The last column says what the choice rests on: **C** the captions were read, **D** only the description, **T** only the title. Nobody has *watched* them for this list. And remember who made them: a vendor shows its own tool on a good day.
 
 ## Start here
@@ -142,6 +144,25 @@ Talks by people who run agents at work. Take the first two. The channel uploads 
 
 Left out: training and GPU scheduling, talks about one company's product, and several more about memory and durable agents that say the same as these.
 
+## Security and cost: SANS, NVIDIA and AI Business TV
+
+| Video | From | Length | Module | Why | Read |
+|---|---|---|---|---|---|
+| [The Sandbox Let It Out. The Guardrails Locked Us Out.](https://www.youtube.com/watch?v=tKGad74Ai8U) | SANS, 2026-07 | 61 min | 8, 8b | start here: the break-in at Hugging Face, calmly explained by five who know the trade | C |
+| [Your Workforce Is Using AI. Now What?](https://www.youtube.com/watch?v=KjFo2HIJNRo) | SANS, 2026-08 | 58 min | 17, 18 | what colleagues must be taught: what may be shared, which tools, and that the answer is still theirs | C, half |
+| [AI in Security: Two Years In](https://www.youtube.com/watch?v=1z-5DbWa2_8) | SANS, 2026-12 | 33 min | 8b | what worked in two years, and what didn't | T |
+| [What AI Gets Wrong and Right About Finding Vulnerabilities](https://www.youtube.com/watch?v=GeanFyWiUsw) | SANS, 2026-12 | 26 min | 8b | goes with "agents that look for holes" | T |
+| [Tokenomics 101](https://www.youtube.com/watch?v=MkbepPfaeMU) | NVIDIA, 2026-09 | 34 min | 2, 10b | what a token costs to make, how to estimate how many you need, and when a small model is enough | C |
+| [How NVIDIA Runs Its Own AI Factory](https://www.youtube.com/watch?v=Jpsq_-1kJTo) | NVIDIA, 2026-07 | 27 min | 10b, 16b | agents in a VM each, few rights first, more later | C, half |
+| [NVIDIA OpenShell reference architecture](https://www.youtube.com/watch?v=xaHdyqGtG1M) | NVIDIA, 2026-10 | 3 min | 8 | the supervisor outside the box holds the keys; an advertisement, but a clear drawing | C |
+| [DOCA Skills vs No Skills](https://www.youtube.com/watch?v=vmAIpEHrCok) | NVIDIA, 2026-09 | 3 min | 6 | the same task with and without a skill: about half as many commands. One run, by the maker | C |
+| [Why Transparency Matters for AI Security](https://www.youtube.com/watch?v=aAbtjH0-oQQ) | NVIDIA with Red Hat, 2026-11 | 15 min | 8b, 9 | open source and security, told from the Linux side | C |
+| [Is AI Making Us Measurably Worse Thinkers?](https://www.youtube.com/watch?v=FbLnozgwnGs) | AI Summit Series, 2026-12 | 58 min | 14 | handing off or giving up. A conversation, not research, in spite of the title | C, a third |
+| [How to Follow NeurIPS 2026 Without Attending](https://www.youtube.com/watch?v=TWQ3TvRcUKU) | Women in AI Research, 2026-12 | 14 min | 22 | the research conference, from your sofa | T |
+
+Left out: NVIDIA's keynotes, chips, games, robots and customer stories; most of what is tagged `#neurips` and `#icml`, which is half a minute from somebody's poster; and SANS's course advertisements.
+The channel [ComputerVisionFoundation](https://www.youtube.com/channel/UC0n76gicaarsN_Y9YShWwhw/videos) has nothing newer than August 2024.
+
 ## From others, already in the modules
 
 | Video | From | Length | Module | Why | Read |
@@ -149,6 +170,7 @@ Left out: training and GPU scheduling, talks about one company's product, and se
 | [I Built My Own AI Sysadmin with Hermes Agent](https://www.youtube.com/watch?v=d0ePuTy35VM) | Lawrence Systems, 2026-10 | 27 min | 16b | an agent that lives on a server | D |
 | [What Can You Do to Make Your Local AI Give You Quality Results?](https://www.youtube.com/watch?v=YO5F3akGEzE) | Level1Techs, 2026-10 | 10 min | 9 | why "the same" model answers differently | C |
 | [How to Actually Code with AI (ft. Matt Pocock)](https://www.youtube.com/watch?v=mU8WKII1gpk) | NetworkChuck, 2026-11 | 2 h | 14 | a whole way of working, from question to review | D |
+| [Full Walkthrough: Workflow for AI Coding](https://www.youtube.com/watch?v=-QFHIoCo-Ko) | AI Engineer (Matt Pocock), 2026-04 | 1 h 36 min | 14, 7 | the same way of working on a real project, step by step: small tasks cut lengthwise, tests first, review with a fresh context. Start with this if you only see one | C |
 | [you need to try Nod RIGHT NOW!!](https://www.youtube.com/watch?v=_rUMZwo_bY0) | NetworkChuck, 2026-11 | 17 min | 16b, 8 | how to fence in an agent that acts for you; sponsored | D |
 | [you need to use Herdr RIGHT NOW!!](https://www.youtube.com/watch?v=9_FzA-J9S2E) | NetworkChuck, 2026-11 | 20 min | 4b | tmux for many agents | D |
 | [local AI's biggest problem... they solved it?](https://www.youtube.com/watch?v=cFdoXn6yvE4) | NetworkChuck, 2026-10 | 24 min | 10 | large models from the SSD; paid for by the maker | D |
@@ -157,6 +179,9 @@ Left out: training and GPU scheduling, talks about one company's product, and se
 
 Looked at and left out, all from NetworkChuck: [OpenClaw](https://www.youtube.com/watch?v=T-HZHO_PQPY) (Hermes and Nod cover the same ground here), [Claude Code on your phone](https://www.youtube.com/watch?v=ocQ7ZKhHU5Q) (module 4b),
 [prompting](https://www.youtube.com/watch?v=pwWBcsxEoLk) (module 1), [AI in the terminal](https://www.youtube.com/watch?v=MsQACpcuTkU) (module 4), [open source Deep Research](https://www.youtube.com/watch?v=4M7RIbQZ_-w) and [DeepSeek R1 locally](https://www.youtube.com/watch?v=7TR-FLWNVHY) (both from early 2025, and overtaken).
+
+[GenAI Essentials](https://www.youtube.com/watch?v=nJ25yl34Uqw) (freeCodeCamp and ExamPro, January 2025, almost 23 hours) was looked at from its description and list of contents, and left out: most of it is Python notebooks and cloud consoles, with models that have since been replaced. If you want a long, slow introduction to the *concepts*,
+the first three hours or so still hold, but module 1b and Karpathy's video say the same in less time.
 
 From the VS Code channel nothing made the list: module 5 already covers what its best videos show. If you want one, take
 [Get more from your agents in VS Code](https://www.youtube.com/watch?v=gH06PX1Hqy8) (December 2026, 10 min), which module 5 links to.

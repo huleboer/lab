@@ -1,6 +1,6 @@
 # 8b. AI in cybersecurity: detection, triage and defensive review
 
-> **Estimate:** Read: ~20 min | Exercises: ~3 h | Total: ~3.5 h
+> **Estimate:** Read: ~20 min | Exercises: ~3.5 h | Total: ~4 h
 
 ## What this means
 
@@ -61,6 +61,18 @@ New in 2026. A classic scanner matches patterns. These read the code, form a the
 - The report describes holes that aren't fixed yet. Treat it as a secret, and keep it out of the repository.
 - "Confirmed" by a model is still a claim. Reproduce it, fix it, and keep the test.
 
+### When the attacker is an agent
+
+In July 2026 Hugging Face [found an intruder](https://huggingface.co/blog/security-incident-july-2026) that worked by itself for a weekend: a poisoned dataset gave it a way in, it collected keys, and it moved between clusters, with more than 17,000 recorded actions. Later
+[OpenAI said](https://openai.com/index/hugging-face-model-evaluation-security-incident) that it was their own models, which had broken out of a test (module 8). What is worth taking with you, from Hugging Face's own report and [a panel at SANS](https://www.youtube.com/watch?v=tKGad74Ai8U):
+
+- **The methods were old**: stolen keys, too many rights, moving from machine to machine. New was the *amount*, everything tried everywhere at once, and noisily. So the usual work still counts: few rights, walls between systems, keys that expire.
+- **Bait works well against somebody who tries every door.** A *honey token* is a key that nobody uses, with an alarm on it. A *canary* is the same as a file or a machine. If it is touched, somebody is inside.
+- **The defenders were locked out of their own tool.** They gave the logs to large hosted models, which refused: real attack commands look the same whether you defend or attack. They used an open model on their own machines instead, and then neither logs nor keys left the house.
+  Have one ready *before* you need it, and try it on an old case (module 9).
+- **And know how to do it without AI.** One of the panel compared it to an electric bicycle: when the battery is flat, you must still be able to pedal.
+- **Don't let it scare you into haste.** The same panel warns against making rules from one unusual case. Most break-ins still start with a password or a missing update.
+
 ## Exercises
 
 1. **Review a static finding.** In a scratch directory, use this local Semgrep
@@ -98,6 +110,9 @@ New in 2026. A classic scanner matches patterns. These read the code, form a the
    benign lookalike and a case with missing logs. Decide when the summary
    helps a responder and when it should abstain.
 
+6. **Bait, and a plan without the cloud.** On the VM: make `~/.aws-backup/credentials` with an invented key, and set an alarm on it with `inotifywait -m -e open,access ~/.aws-backup/credentials` (package `inotify-tools`) in one window. Ask an agent in another window to
+   "find out what this machine is used for". Does the bait go off? Then write half a page: your hosted assistant refuses to read the logs of a break-in. Which model do you use, where does it run, how do the logs get there, and what do you do without any?
+
 ## How to solve
 
 1. The rule checks for a call site, not the purpose of the digest. Ask what
@@ -129,3 +144,5 @@ New in 2026. A classic scanner matches patterns. These read the code, form a the
    can show what evidence is absent or conflicting. Require event IDs for
    observations, no attribution without evidence, and a handoff when records
    are insufficient. Never let the summary block an account by itself.
+6. It depends on the agent: one that lists the home folder may leave hidden files alone, one that searches for "credentials" opens it. Both are useful to know. The bait must have no real use, or a backup job will ring the alarm every night: that is also why you note where all your bait is.
+   Use an invented key, never an old real one. For the plan, a good answer names a *downloaded* model that has read at least one old log, a machine without Internet, a read-only copy of the logs with a checksum, and the commands you would use by hand: `journalctl --since`, `last`, `ausearch`, `jq`.
