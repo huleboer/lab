@@ -1,5 +1,7 @@
 # 3. Images
 
+> **Estimate:** Read: ~15 min | Exercises: ~1 h | Total: ~1.5 h
+
 ## What this means
 
 ```

@@ -1,6 +1,6 @@
 # 11. Trial exams
 
-> **Estimate:** Questions: ~1 h | The practical one: 2 h, and an hour to go through it
+> **Estimate:** Read: ~5 min | Exercises: ~4 h | Total: ~4 h: questions 1 h, the practical one 2 h, and an hour to go through it
 
 ## What this means
 

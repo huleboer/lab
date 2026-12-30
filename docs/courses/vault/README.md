@@ -12,19 +12,20 @@ You need to be at home on the command line in Linux. No programming.
 
 ## Modules
 
-| # | Module | You can afterwards | Time |
-|---|---|---|---|
-| 1 | [The exam, and the lab](01-the-exam.md) | plan, and know your way around | 1½ h |
-| 2 | [Starting, opening, and the keys](02-start-and-keys.md) | initialize safely, rekey, rotate, change the seal | 3 h |
-| 3 | [A cluster that can be trusted](03-cluster.md) | run Raft, restore a snapshot elsewhere, harden | 3½ h |
-| 4 | [Secrets engines](04-secrets-engines.md) | kv, transit, PKI and database users | 3½ h |
-| 5 | [Who may do what](05-access.md) | policies, identities and groups that hold | 3½ h |
-| 6 | [Tokens, leases, and the first secret](06-tokens.md) | choose the right token; hand over a secret safely | 3 h |
-| 7 | [Vault Agent](07-agent.md) | secrets to programs that don't know Vault | 2 h |
-| 8 | [Seeing what goes on](08-monitoring.md) | audit log, numbers and alarms | 2½ h |
-| 9 | [Several clusters](09-replication.md) **[Ent]** | replicate, fail over, and come home | 4 h |
-| 10 | [Namespaces, Sentinel, HSM and Kubernetes](10-enterprise.md) **[Ent]** | divide, and require more than a path | 3½ h |
-| 11 | [Trial exam](11-trial-exam.md) | say whether you are ready | 4 h |
+| # | Module | You can afterwards | Read | Exercises | Total |
+|---|---|---|---|---|---|
+| 1 | [The exam, and the lab](01-the-exam.md) | plan, and know your way around | 20 min | 1 h | 1½ h |
+| 2 | [Starting, opening, and the keys](02-start-and-keys.md) | initialize safely, rekey, rotate, change the seal | 25 min | 2½ h | 3 h |
+| 3 | [A cluster that can be trusted](03-cluster.md) | run Raft, restore a snapshot elsewhere, harden | 25 min | 3 h | 3½ h |
+| 4 | [Secrets engines](04-secrets-engines.md) | kv, transit, PKI and database users | 25 min | 3 h | 3½ h |
+| 5 | [Who may do what](05-access.md) | policies, identities and groups that hold | 25 min | 3 h | 3½ h |
+| 6 | [Tokens, leases, and the first secret](06-tokens.md) | choose the right token; hand over a secret safely | 20 min | 2½ h | 3 h |
+| 7 | [Vault Agent](07-agent.md) | secrets to programs that don't know Vault | 15 min | 2 h | 2½ h |
+| 8 | [Seeing what goes on](08-monitoring.md) | audit log, numbers and alarms | 20 min | 2 h | 2½ h |
+| 9 | [Several clusters](09-replication.md) **[Ent]** | replicate, fail over, and come home | 25 min | 3½ h | 4 h |
+| 10 | [Namespaces, Sentinel, HSM and Kubernetes](10-enterprise.md) **[Ent]** | divide, and require more than a path | 30 min | 3 h | 3½ h |
+| 11 | [Trial exam](11-trial-exam.md) | say whether you are ready | 5 min | 4 h | 4 h |
+| | **Total, 11 modules** | | **~4 h** | **~30 h** | **~33 h** |
 
 **In a hurry:** 1, 2, 3 and 8 for someone who must run a Vault that is already there. **For the exam:** all, with the trial licence saved for 9 and 10. **For Vault Associate first:** 2, 4, 5, 6 and 7, plus HashiCorp's [own study guide](https://developer.hashicorp.com/vault/tutorials/associate-cert-003).
 

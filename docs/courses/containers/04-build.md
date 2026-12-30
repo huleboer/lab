@@ -1,5 +1,7 @@
 # 4. Build your own
 
+> **Estimate:** Read: ~20 min | Exercises: ~3.5 h | Total: ~4 h
+
 ## What this means
 
 A `Containerfile` (the same as a `Dockerfile`; Docker needs `-f Containerfile` if you choose the first name) is a recipe. One for a Python app, with everything a good one has:

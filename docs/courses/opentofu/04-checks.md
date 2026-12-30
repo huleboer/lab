@@ -1,6 +1,6 @@
 # 4. Checks before anything happens
 
-> **Estimate:** Read: ~10 min | Exercises: ~1.5 h | Total: ~2 h
+> **Estimate:** Read: ~10 min | Exercises: ~1.5 h | Total: ~1.5 h
 
 ## What this means
 

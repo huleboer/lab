@@ -153,8 +153,17 @@ enable = false
     return pages
 
 
+def time_needed(name):
+    """The totals from the module table in the course's README, for the front page."""
+    m = re.search(r"^\| \| \*\*Total, (\d+) modules\*\* \| \| \*\*(~[\d.]+ h)\*\* \| \*\*(~[\d.]+ h)\*\* \| \*\*(~[\d.]+ h)\*\* \|$",
+                  (ROOT / "docs/courses" / name / "README.md").read_text(), re.M)
+    if not m:
+        sys.exit(f"{name}: no row 'Total, N modules' in the README's module table")
+    return f"{m[1]} modules, {m[4]}: {m[2]} to read and {m[3]} of exercises"
+
+
 def front_page(url):
-    cards = "\n".join(f'<a class="card" href="courses/{name}/index.html"><h2>{html.escape(title)}</h2><p>{html.escape(text)}</p></a>'
+    cards = "\n".join(f'<a class="card" href="courses/{name}/index.html"><h2>{html.escape(title)}</h2><p>{html.escape(text)}</p><p><small>{time_needed(name)}</small></p></a>'
                       for name, title, text, _ in COURSES)
     return (HERE / "front.html").read_text().replace("@CARDS@", cards).replace("@REPO@", html.escape(url)).replace("@QR@", qr_code(url))
 

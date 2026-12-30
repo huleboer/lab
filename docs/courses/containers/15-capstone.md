@@ -1,5 +1,7 @@
 # 15. All of it, once
 
+> **Estimate:** Read: ~10 min | Exercises: ~4 h | Total: ~4 h
+
 ## What this means
 
 A job as you could get it at work, or on an exam. No recipe; the modules are allowed. Set aside an afternoon.

@@ -1,6 +1,6 @@
 # 9. Certifications
 
-> **Estimate:** Read: ~15 min | Exercises: ~1 h, and then the exam
+> **Estimate:** Read: ~15 min | Exercises: ~1 h | Total: ~1.5 h
 
 Checked on 2026-12-30 at the vendors' own pages. Prices are the US list price; in other countries it differs.
 

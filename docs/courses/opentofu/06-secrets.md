@@ -1,6 +1,6 @@
 # 6. Secrets that don't stay behind
 
-> **Estimate:** Read: ~15 min | Exercises: ~2 h | Total: ~2 h
+> **Estimate:** Read: ~15 min | Exercises: ~2 h | Total: ~2.5 h
 
 ## What this means
 

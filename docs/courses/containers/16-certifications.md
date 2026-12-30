@@ -1,5 +1,7 @@
 # 16. Certifications
 
+> **Estimate:** Read: ~25 min | Exercises: none | Total: ~25 min
+
 Checked on 2026-12-26 at the vendors' own pages. Prices without a link weren't shown there: look them up where you book.
 
 | | Form | Fits this course | Worth it? |

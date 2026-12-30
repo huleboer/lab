@@ -1,5 +1,7 @@
 # 2. Everyday commands
 
+> **Estimate:** Read: ~15 min | Exercises: ~2 h | Total: ~2 h
+
 ## What this means
 
 You need about fifteen commands every day. Everything here works with `podman` instead of `docker`.

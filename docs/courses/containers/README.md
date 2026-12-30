@@ -8,26 +8,27 @@ You need to know your way around a Linux command line. Each module has a short e
 
 ## Modules
 
-| # | Module | You can afterwards | Time |
-|---|---|---|---|
-| 1 | [What a container is](01-what-it-is.md) | explain it, and see that it is only a process | 1 h |
-| 2 | [Everyday commands](02-everyday.md) | start, stop, look inside, read exit codes | 2 h |
-| 3 | [Images](03-images.md) | use tags and digests, look into layers, move images | 1 h |
-| 4 | [Build your own](04-build.md) | package your own app: small, fast, not as root | 4 h |
-| 5 | [Storage](05-storage.md) | keep data, fix "permission denied", back up | 2 h |
-| 6 | [Networking](06-networking.md) | connect containers, publish safely, know what the firewall does | 3 h |
-| 7 | [When the network doesn't work](07-network-trouble.md) | find the fault in six steps | 2 h |
-| 8 | [Registries](08-registry.md) | run one with TLS and login that others trust | 3 h |
-| 9 | [CPU, memory and other limits](09-resources.md) | set limits, raise them live, prove what is slow | 2 h |
-| 10 | [Compose](10-compose.md) | describe a whole app in one file | 3 h |
-| 11 | [Podman properly](11-podman.md) | rootless, pods, Quadlet and systemd | 3 h |
-| 11b | [Podman on Red Hat](11b-red-hat.md) | SELinux, UBI, firewall, and the trial exam solved: the last bit to EX188 | 4 h |
-| 12 | [Security](12-security.md) | take away rights, scan, sign | 2 h |
-| 13 | [Troubleshooting](13-troubleshooting.md) | repair twelve broken containers | 4 h |
-| 14 | [Running it for real](14-operations.md) | logs, cleaning, updates, swarm, on to Kubernetes | 3 h |
-| 14b | [Swarm in depth](14b-swarm-dca.md) | locks, backup, stacks, certificates, first Kubernetes: the last bit to DCA | 5 h |
-| 15 | [All of it, once](15-capstone.md) | put an app in production | 4 h |
-| 16 | [Certifications](16-certifications.md) | choose; EX188 and DCA mapped to the modules | ½ h |
+| # | Module | You can afterwards | Read | Exercises | Total |
+|---|---|---|---|---|---|
+| 1 | [What a container is](01-what-it-is.md) | explain it, and see that it is only a process | 15 min | 45 min | 1 h |
+| 2 | [Everyday commands](02-everyday.md) | start, stop, look inside, read exit codes | 15 min | 2 h | 2 h |
+| 3 | [Images](03-images.md) | use tags and digests, look into layers, move images | 15 min | 1 h | 1½ h |
+| 4 | [Build your own](04-build.md) | package your own app: small, fast, not as root | 20 min | 3½ h | 4 h |
+| 5 | [Storage](05-storage.md) | keep data, fix "permission denied", back up | 15 min | 2 h | 2 h |
+| 6 | [Networking](06-networking.md) | connect containers, publish safely, know what the firewall does | 25 min | 2½ h | 3 h |
+| 7 | [When the network doesn't work](07-network-trouble.md) | find the fault in six steps | 15 min | 1½ h | 2 h |
+| 8 | [Registries](08-registry.md) | run one with TLS and login that others trust | 20 min | 2½ h | 3 h |
+| 9 | [CPU, memory and other limits](09-resources.md) | set limits, raise them live, prove what is slow | 20 min | 2 h | 2½ h |
+| 10 | [Compose](10-compose.md) | describe a whole app in one file | 20 min | 2½ h | 3 h |
+| 11 | [Podman properly](11-podman.md) | rootless, pods, Quadlet and systemd | 15 min | 3 h | 3 h |
+| 11b | [Podman on Red Hat](11b-red-hat.md) | SELinux, UBI, firewall, and the trial exam solved: the last bit to EX188 | 25 min | 3½ h | 4 h |
+| 12 | [Security](12-security.md) | take away rights, scan, sign | 15 min | 2 h | 2½ h |
+| 13 | [Troubleshooting](13-troubleshooting.md) | repair twelve broken containers | 15 min | 4 h | 4 h |
+| 14 | [Running it for real](14-operations.md) | logs, cleaning, updates, swarm, on to Kubernetes | 20 min | 2½ h | 3 h |
+| 14b | [Swarm in depth](14b-swarm-dca.md) | locks, backup, stacks, certificates, first Kubernetes: the last bit to DCA | 45 min | 4 h | 5 h |
+| 15 | [All of it, once](15-capstone.md) | put an app in production | 10 min | 4 h | 4 h |
+| 16 | [Certifications](16-certifications.md) | choose; EX188 and DCA mapped to the modules | 25 min | – | 25 min |
+| | **Total, 18 modules** | | **~6 h** | **~42 h** | **~48 h** |
 
 And the [cheat sheet](cheatsheet.md), to have beside you.
 

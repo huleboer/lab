@@ -1,6 +1,6 @@
 # 10. All of it, once
 
-> **Estimate:** 6–10 h
+> **Estimate:** Read: ~5 min | Exercises: ~8 h | Total: ~8 h (6 to 10)
 
 ## What this means
 

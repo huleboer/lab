@@ -1,5 +1,7 @@
 # 9. CPU, memory and other limits
 
+> **Estimate:** Read: ~20 min | Exercises: ~2 h | Total: ~2.5 h
+
 ## What this means
 
 **With no limits, a container may take the whole machine.** The kernel's cgroups do the limiting. What the two do is very different:

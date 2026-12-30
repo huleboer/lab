@@ -10,23 +10,24 @@ What was run and what wasn't is said in [Tested](#tested).
 
 ## Modules
 
-| # | Module | Exam, weight | Time |
-|---|---|---|---|
-| 1 | [The exams](01-the-exams.md) | all | 1½ h |
-| 2 | [Files, searching and pipes](02-files-and-text.md) | Terminal 34% | 2½ h |
-| 3 | [Logs, disks and cron](03-logs-disks-cron.md) | Terminal 33% | 3½ h |
-| 4 | [Users, rights, sudo and SSH keys](04-users-and-access.md) | Terminal 33% | 3½ h |
-| 5 | [Networking](05-networking.md) | Desktop 25% | 2½ h |
-| 6 | [Ubuntu and open source](06-open-source.md) | Desktop 10% | 1 h |
-| 7 | [Installing, upgrading and repairing](07-install-and-repair.md) | Desktop 10% | 3½ h |
-| 8 | [Packages: deb, snap and updates](08-applications.md) | Desktop 28% | 2½ h |
-| 9 | [PKI, Active Directory, ACLs](09-desktop-security.md) | Desktop 22% | 4½ h |
-| 10 | [Services, backup, files and the web](10-services.md) | Server 23% | 4½ h |
-| 11 | [Deploying servers](11-deploying.md) | Server 27% | 4½ h |
-| 12 | [SSH, users and firewall](12-access.md) | Server 24% | 2½ h |
-| 13 | [Processes and units](13-processes.md) | Server 26% | 2½ h |
-| 14 | [The fourth exam: DevOps](14-devops.md) | DevOps | 6 h |
-| 15 | [Three trial exams](15-trial-exams.md) | all | 4½ h |
+| # | Module | Exam, weight | Read | Exercises | Total |
+|---|---|---|---|---|---|
+| 1 | [The exams](01-the-exams.md) | all | 15 min | 1 h | 1½ h |
+| 2 | [Files, searching and pipes](02-files-and-text.md) | Terminal 34% | 20 min | 2 h | 2½ h |
+| 3 | [Logs, disks and cron](03-logs-disks-cron.md) | Terminal 33% | 25 min | 3 h | 3½ h |
+| 4 | [Users, rights, sudo and SSH keys](04-users-and-access.md) | Terminal 33% | 25 min | 3 h | 3½ h |
+| 5 | [Networking](05-networking.md) | Desktop 25% | 20 min | 2 h | 2½ h |
+| 6 | [Ubuntu and open source](06-open-source.md) | Desktop 10% | 20 min | 45 min | 1 h |
+| 7 | [Installing, upgrading and repairing](07-install-and-repair.md) | Desktop 10% | 20 min | 3 h | 3½ h |
+| 8 | [Packages: deb, snap and updates](08-applications.md) | Desktop 28% | 20 min | 2 h | 2½ h |
+| 9 | [PKI, Active Directory, ACLs](09-desktop-security.md) | Desktop 22% | 25 min | 4 h | 4½ h |
+| 10 | [Services, backup, files and the web](10-services.md) | Server 23% | 20 min | 4 h | 4½ h |
+| 11 | [Deploying servers](11-deploying.md) | Server 27% | 20 min | 4 h | 4½ h |
+| 12 | [SSH, users and firewall](12-access.md) | Server 24% | 15 min | 2 h | 2½ h |
+| 13 | [Processes and units](13-processes.md) | Server 26% | 15 min | 2 h | 2½ h |
+| 14 | [The fourth exam: DevOps](14-devops.md) | DevOps | 10 min | 6 h | 6 h |
+| 15 | [Three trial exams](15-trial-exams.md) | all | 5 min | 6 h | 6 h |
+| | **Total, 15 modules** | | **~4.5 h** | **~45 h** | **~49 h** |
 
 **A plan:** 1–4 and the first trial exam, book *Terminal*. Then 5–9 and *Desktop*. Then 10–13 and *Server*.
 

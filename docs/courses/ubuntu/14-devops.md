@@ -1,6 +1,6 @@
 # 14. The fourth exam: DevOps Principles
 
-> **Estimate:** Read: ~10 min | Exercises: ~6 h, mostly in the other courses
+> **Estimate:** Read: ~10 min | Exercises: ~6 h | Total: ~6 h, mostly in the other courses
 
 You need this one too for the SysAdmin qualification (module 1). Canonical's page called it a beta on 2026-12-30, and beta exams give no result until the testing is over. This is a map, not a whole course: most of it is already in this repo.
 

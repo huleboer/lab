@@ -1,5 +1,7 @@
 # 11. Podman properly: rootless, pods, systemd
 
+> **Estimate:** Read: ~15 min | Exercises: ~3 h | Total: ~3 h
+
 ## What this means
 
 `alias docker=podman` gets you far. This is about what Podman does *differently*. Red Hat's exam (EX188) is Podman only.

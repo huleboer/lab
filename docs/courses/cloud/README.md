@@ -10,18 +10,19 @@ You need to know your way around a Linux command line, and what an IP network is
 
 ## Modules
 
-| # | Module | You can afterwards | Time |
-|---|---|---|---|
-| 1 | [What the cloud is, three times](01-what-the-cloud-is.md) | translate between AWS, Azure and Google Cloud | 1 h |
-| 2 | [AWS](02-aws.md) | a network, a bucket and a role | 3½ h |
-| 3 | [Azure](03-azure.md) | resource groups, roles on a scope, identities | 3 h |
-| 4 | [Google Cloud](04-google-cloud.md) | projects, a global network, service accounts | 3 h |
-| 5 | [Your own cloud: CloudStack](05-cloudstack.md) | see the inside of a cloud, and run one | 4½ h |
-| 6 | [The real cloud, without a surprise](06-real-cloud.md) | use it, stop it, and prove that it is gone | 2½ h |
-| 7 | [Free tiers and training labs](07-free-and-training.md) | find free practice, and show what you can | 4 h |
-| 8 | [Developer and partner programmes](08-programmes.md) | choose, with addresses and prices | 1 h |
-| 9 | [Certifications](09-certifications.md) | choose, and know what is missing | 1 h |
-| 10 | [All of it, once](10-capstone.md) | have a repository to show | 6–10 h |
+| # | Module | You can afterwards | Read | Exercises | Total |
+|---|---|---|---|---|---|
+| 1 | [What the cloud is, three times](01-what-the-cloud-is.md) | translate between AWS, Azure and Google Cloud | 15 min | 45 min | 1 h |
+| 2 | [AWS](02-aws.md) | a network, a bucket and a role | 20 min | 3 h | 3½ h |
+| 3 | [Azure](03-azure.md) | resource groups, roles on a scope, identities | 20 min | 2½ h | 3 h |
+| 4 | [Google Cloud](04-google-cloud.md) | projects, a global network, service accounts | 15 min | 2½ h | 3 h |
+| 5 | [Your own cloud: CloudStack](05-cloudstack.md) | see the inside of a cloud, and run one | 20 min | 4 h | 4½ h |
+| 6 | [The real cloud, without a surprise](06-real-cloud.md) | use it, stop it, and prove that it is gone | 15 min | 2 h | 2½ h |
+| 7 | [Free tiers and training labs](07-free-and-training.md) | find free practice, and show what you can | 15 min | 4 h | 4½ h |
+| 8 | [Developer and partner programmes](08-programmes.md) | choose, with addresses and prices | 15 min | 1 h | 1½ h |
+| 9 | [Certifications](09-certifications.md) | choose, and know what is missing | 15 min | 1 h | 1½ h |
+| 10 | [All of it, once](10-capstone.md) | have a repository to show | 5 min | 8 h | 8 h |
+| | **Total, 10 modules** | | **~2.5 h** | **~29 h** | **~31 h** |
 
 **In a hurry:** 1, and the cloud you use at work. **Only the links and prices:** 7 and 8.
 

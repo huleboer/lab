@@ -1,5 +1,7 @@
 # 14. Running it for real
 
+> **Estimate:** Read: ~20 min | Exercises: ~2.5 h | Total: ~3 h
+
 ## What this means
 
 ### Logs

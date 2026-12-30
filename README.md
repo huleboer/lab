@@ -231,6 +231,20 @@ networks, limits and troubleshooting, with the `containers` lab;
 tiers, training labs and partner programmes, with the `cloud` and `cloudstack` labs; and
 [Ubuntu SysAdmin](docs/courses/ubuntu/README.md), for Canonical Academy's exams, with the `ubuntu` lab.
 
+How long they take (each module says it at the top, and each course has a table):
+
+| Course | Modules | Read | Exercises | Total |
+|---|---|---|---|---|
+| [Using AI](docs/courses/ai/README.md) | 36 | ~10 h | ~90 h | ~100 h |
+| [Containers](docs/courses/containers/README.md) | 18 | ~6 h | ~42 h | ~48 h |
+| [OpenTofu](docs/courses/opentofu/README.md) | 11 | ~3 h | ~27 h | ~30 h |
+| [Vault and OpenBao](docs/courses/vault/README.md) | 11 | ~4 h | ~30 h | ~33 h |
+| [Cloud](docs/courses/cloud/README.md) | 10 | ~2.5 h | ~29 h | ~31 h |
+| [Ubuntu SysAdmin](docs/courses/ubuntu/README.md) | 15 | ~4.5 h | ~45 h | ~49 h |
+| **All six** | **101** | **~30 h** | **~262 h** | **~292 h** |
+
+These are estimates, from the length of the text and what the exercises ask for. Nobody has been timed. Reading includes the solutions; installing a lab for the first time comes in addition.
+
 **Keeping track:** `course` remembers what you have read and done in the courses and guides, in a private repo of
 your own, and makes flash cards for Anki. See [docs/progress.md](docs/progress.md), also for reading it all in Obsidian.
 

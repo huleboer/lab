@@ -8,19 +8,20 @@ You need to know your way around a Linux command line, and what a container is. 
 
 ## Modules
 
-| # | Module | You can afterwards | Time |
-|---|---|---|---|
-| 1 | [First steps](01-first-steps.md) | write, plan and apply, without a cloud | 2 h |
-| 2 | [State](02-state.md) | encrypt it, share it, import and move | 2 h |
-| 3 | [Variables, loops and modules](03-modules.md) | make something others can use again | 2½ h |
-| 4 | [Checks before anything happens](04-checks.md) | tflint, Trivy, tests with mocks, a pipeline | 2 h |
-| 5 | [The language in depth](05-language.md) | read others' code, and say what comes out | 3 h |
-| 6 | [Secrets that don't stay behind](06-secrets.md) | keep passwords out of the state; OpenBao and Vault | 2 h |
-| 7 | [In operation: drift, repairs and upgrades](07-operations.md) | take over, divide, repair, upgrade | 3½ h |
-| 8 | [Terraform and HCP Terraform](08-terraform.md) | know the differences; policy as code | 3½ h |
-| 9 | [All of it, once](09-capstone.md) | have a repository to show | 4–6 h |
-| 10 | [The three Terraform certifications](10-certifications.md) | choose, and know what is missing | 1 h |
-| 11 | [Trial exams](11-trial-exams.md) | 26 questions, and four tasks by the clock | 4 h |
+| # | Module | You can afterwards | Read | Exercises | Total |
+|---|---|---|---|---|---|
+| 1 | [First steps](01-first-steps.md) | write, plan and apply, without a cloud | 15 min | 1½ h | 2 h |
+| 2 | [State](02-state.md) | encrypt it, share it, import and move | 15 min | 1½ h | 2 h |
+| 3 | [Variables, loops and modules](03-modules.md) | make something others can use again | 15 min | 2 h | 2½ h |
+| 4 | [Checks before anything happens](04-checks.md) | tflint, Trivy, tests with mocks, a pipeline | 10 min | 1½ h | 1½ h |
+| 5 | [The language in depth](05-language.md) | read others' code, and say what comes out | 25 min | 2½ h | 3 h |
+| 6 | [Secrets that don't stay behind](06-secrets.md) | keep passwords out of the state; OpenBao and Vault | 15 min | 2 h | 2½ h |
+| 7 | [In operation: drift, repairs and upgrades](07-operations.md) | take over, divide, repair, upgrade | 20 min | 3 h | 3½ h |
+| 8 | [Terraform and HCP Terraform](08-terraform.md) | know the differences; policy as code | 30 min | 3 h | 3½ h |
+| 9 | [All of it, once](09-capstone.md) | have a repository to show | 5 min | 5 h | 5 h |
+| 10 | [The three Terraform certifications](10-certifications.md) | choose, and know what is missing | 15 min | 1 h | 1½ h |
+| 11 | [Trial exams](11-trial-exams.md) | 26 questions, and four tasks by the clock | 5 min | 4 h | 4 h |
+| | **Total, 11 modules** | | **~3 h** | **~27 h** | **~30 h** |
 
 **In a hurry:** 1 and 2. **For Terraform Associate:** 1 to 8, 10, and the questions in 11. **Next:** [the cloud course](../cloud/README.md) uses this on AWS, Azure, Google Cloud and CloudStack.
 

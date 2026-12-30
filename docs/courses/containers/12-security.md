@@ -1,5 +1,7 @@
 # 12. Security
 
+> **Estimate:** Read: ~15 min | Exercises: ~2 h | Total: ~2.5 h
+
 ## What this means
 
 A container is a process with fewer rights, on a kernel it shares with everybody else. Safe enough for your own apps if you do the simple things; not a wall against somebody who *wants* out. Then you need a VM, or gVisor/Kata in between.

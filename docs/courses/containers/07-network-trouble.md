@@ -1,5 +1,7 @@
 # 7. When the network doesn't work
 
+> **Estimate:** Read: ~15 min | Exercises: ~1.5 h | Total: ~2 h
+
 ## What this means
 
 Don't guess. Go from the inside out, one step at a time, and stop at the first *no*:

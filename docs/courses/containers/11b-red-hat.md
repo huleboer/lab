@@ -1,5 +1,7 @@
 # 11b. Podman on Red Hat: SELinux, UBI and the last bit to EX188
 
+> **Estimate:** Read: ~25 min | Exercises: ~3.5 h | Total: ~4 h
+
 > Tested on 2026-12-28 on AlmaLinux 10.3 (built from the same sources as RHEL) with SELinux in *Enforcing* and Podman 6.1.4. The exam uses Podman 5: `podman --version` before you start, and trust `man` over this page.
 
 ## What this means

@@ -1,6 +1,6 @@
 # 15. Three trial exams
 
-> **Estimate:** Terminal 75 min | Desktop 90 min | Server 90 min
+> **Estimate:** Read: ~5 min | Exercises: ~6 h | Total: ~6 h: Terminal 75 min, Desktop 90 min, Server 90 min, and time to go through them
 
 ## What this means
 

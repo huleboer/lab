@@ -1,6 +1,6 @@
 # 10. The three Terraform certifications
 
-> **Estimate:** Read: ~15 min | Exercises: ~1 h, and then the exams
+> **Estimate:** Read: ~15 min | Exercises: ~1 h | Total: ~1.5 h
 
 Checked on 2026-12-30 at [HashiCorp's own pages](https://developer.hashicorp.com/certifications). The prices are the US list prices, without tax.
 

@@ -1,5 +1,7 @@
 # 14b. Swarm in depth, certificates and first Kubernetes: the last bit to DCA
 
+> **Estimate:** Read: ~45 min | Exercises: ~4 h | Total: ~5 h
+
 > Tested on 2026-12-28 in the lab with Docker 29.10 and Kubernetes 1.37 (in kind 0.33). What Mirantis sells (MKE, MSR) is described from their documentation, not tried.
 
 ## What this means

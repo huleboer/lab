@@ -1,6 +1,6 @@
 # 8. Developer and partner programmes, with prices
 
-> **Estimate:** Read: ~15 min | Exercises: ~1 h
+> **Estimate:** Read: ~15 min | Exercises: ~1 h | Total: ~1.5 h
 
 Looked up on 2026-12-30. Prices in US dollars, without VAT. **What is marked † comes from other sources than the vendor's own page**, which couldn't be read by a program: check it before you pay.
 

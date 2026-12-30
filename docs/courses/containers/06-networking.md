@@ -1,5 +1,7 @@
 # 6. Networking
 
+> **Estimate:** Read: ~25 min | Exercises: ~2.5 h | Total: ~3 h
+
 ## What this means
 
 Each container has its **own** network: its own `localhost`, its own ports, its own routing table. Two things follow, and they explain most of the trouble:

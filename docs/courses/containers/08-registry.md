@@ -1,5 +1,7 @@
 # 8. Registries
 
+> **Estimate:** Read: ~20 min | Exercises: ~2.5 h | Total: ~3 h
+
 ## What this means
 
 A registry is a web server for images. `docker push` and `pull` are ordinary HTTPS. **The name of the image says which registry**: there is no setting for "my registry".

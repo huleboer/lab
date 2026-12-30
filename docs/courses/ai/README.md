@@ -48,7 +48,7 @@ fast-changing vendor command.
 
 ## Time estimates & Structure
 
-- **Total Course:** 36 modules | **Read:** ~10 hours | **Exercises:** ~88.5 hours | **Total:** ~98 hours
+- **Total Course:** 36 modules | **Read:** ~10 hours | **Exercises:** ~90 hours | **Total:** ~100 hours
 - **Fast-Track (Operations, DevOps, SRE):** 21 modules | **Read:** ~5 hours | **Exercises:** ~53 hours | **Total:** ~58 hours
 - **Reading only (Audiobook mode):** Generate narration with `docs/courses/ai/make-audio.sh`. Playback time depends on the voice and speed; code blocks are omitted.
 
@@ -59,12 +59,12 @@ Break the course into manageable steps so you always have a clear finish line in
 | Block | Focus | Modules | Read | Exercises | Total |
 |---|---|---|---|---|---|
 | **Block 1: Foundations & Terminal** | Basics, how a model works, pricing, evidence checks, CLI agents (`claude`, `codex`, `copilot`, `agy`, `aider`), terminal mastery | 1, 1b, 2, 3b, 4, 4b | ~1.4 h | ~15 h | ~16.5 h |
-| **Block 2: Steering, Context & Safety** | Steering files (`AGENTS.md`, skills), context hygiene, prompt injection & sandboxes, cybersecurity & review, the languages of operations | 6, 7, 8, 8b, 14, 14b, 15 | ~1.7 h | ~19 h | ~20.5 h |
-| **Block 3: Operations, SRE & CI/CD** | Incident response, safe rights, log sanitization, IaC linters, LiteLLM gateway, a resident agent, CI review bots, pipelines, ITIL 5 | 16b, 15b, 16, 16c, 17 | ~1.4 h | ~13.5 h | ~15 h |
+| **Block 2: Steering, Context & Safety** | Steering files (`AGENTS.md`, skills), context hygiene, prompt injection & sandboxes, cybersecurity & review, the languages of operations | 6, 7, 8, 8b, 14, 14b, 15 | ~1.7 h | ~19.5 h | ~21 h |
+| **Block 3: Operations, SRE & CI/CD** | Incident response, safe rights, log sanitization, IaC linters, LiteLLM gateway, a resident agent, CI review bots, pipelines, ITIL 5 | 16b, 15b, 16, 16c, 17 | ~1.4 h | ~14.5 h | ~16 h |
 | **Block 4: Automation & Agent Building** | Workflows (n8n, CrewAI), coding an agent in Python, model APIs, prompt caching, evaluation | 12, 12b, 12c, 12d, 11 | ~1.2 h | ~10.5 h | ~11.5 h |
 | **Block 5: Local Models, Media & Capstone** | Local open models (Ollama, vLLM, Gufo), hardware, AI on Kubernetes, TTS/voice, games/media, your own capstone | 9, 10, 10b, 19, 20, 20b, 21, 22 | ~2.5 h | ~21 h | ~23.5 h |
 | *(Optional Extras)* | Browser web apps, phone and tablet, editor UI, browser automation, office apps | 3, 3c, 5, 13, 18 | ~1.7 h | ~10 h | ~11.5 h |
-| **Everything** | | **36 modules** | **~10 h** | **~88.5 h** | **~98 h** |
+| **Everything** | | **36 modules** | **~10 h** | **~90 h** | **~100 h** |
 
 ## Modules
 
@@ -106,7 +106,7 @@ Break the course into manageable steps so you always have a clear finish line in
 | 20b | [Apps, and a swarm of testers](20b-apps.md) | plan a phone app; let several agents test at once | 12 min | 1.8 h | ~2 h |
 | 21 | [Capstone and cheat sheet](21-capstone.md) | do it all once, end to end; find your way in tools not covered | 10 min | 3.8 h | ~4 h |
 | 22 | [Certifications](22-certifications.md) | pick one that says something about use; see how much of each exam the course covers | 14 min | 20 min | ~½ h |
-| | **Total, 36 modules** | | **~10 h** | **~88.5 h** | **~98 h** |
+| | **Total, 36 modules** | | **~10 h** | **~90 h** | **~100 h** |
 
 **Only reading: about 10 hours. With all the exercises: about 98 hours**, or 20 weeks at 5 hours a week. The totals add up the unrounded
 reading and exercise times.

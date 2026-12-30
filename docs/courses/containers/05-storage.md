@@ -1,5 +1,7 @@
 # 5. Storage
 
+> **Estimate:** Read: ~15 min | Exercises: ~2 h | Total: ~2 h
+
 ## What this means
 
 What is written in a container goes away with it. To keep something, put it somewhere else:

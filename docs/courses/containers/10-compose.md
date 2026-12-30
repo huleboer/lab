@@ -1,5 +1,7 @@
 # 10. Several containers: Compose
 
+> **Estimate:** Read: ~20 min | Exercises: ~2.5 h | Total: ~3 h
+
 ## What this means
 
 An app is seldom one container. Compose describes them all in one file, `compose.yaml`, that you keep in git. One command makes reality look like the file.

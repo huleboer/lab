@@ -1,5 +1,7 @@
 # 13. Troubleshooting
 
+> **Estimate:** Read: ~15 min | Exercises: ~4 h | Total: ~4 h
+
 ## What this means
 
 The same five questions, every time:

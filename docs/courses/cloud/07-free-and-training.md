@@ -1,6 +1,6 @@
 # 7. Free tiers, training labs, and showing what you can
 
-> **Estimate:** Read: ~15 min | Exercises: ~4 h, or as long as you like
+> **Estimate:** Read: ~15 min | Exercises: ~4 h | Total: ~4.5 h, or as long as you like
 
 Links and prices were looked up on 2026-12-30. They change: check before you count on one.
 

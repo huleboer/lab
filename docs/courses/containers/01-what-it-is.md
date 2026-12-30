@@ -1,5 +1,7 @@
 # 1. What a container is
 
+> **Estimate:** Read: ~15 min | Exercises: ~45 min | Total: ~1 h
+
 ## What this means
 
 A container is **an ordinary process on your machine that has been told less**. It sees its own files, its own network and its own list of processes, and it can be given a limit on
