@@ -28,6 +28,7 @@ ok "/srv/team: setgid, sticky, others out"  "stat -c %a /srv/team | grep -qE '^3
 ok "mari: 90 days, warned 7 before"         "test \$(getent shadow mari | cut -d: -f5,6) = 90:7"
 ok "temp1 stops 2027-01-31"                 "test \$(getent shadow temp1 | cut -d: -f8) = \$((\$(date -ud 2027-01-31 +%s) / 86400))"
 ok "passwords: 12 characters, 3 kinds"      "grep -Eq '^ *minlen *= *1[2-9]' /etc/security/pwquality.conf && grep -Eq '^ *minclass *= *3' /etc/security/pwquality.conf"
+ok "  and one of each kind (exercise 11)"   "for c in u l d o; do grep -Eq \"^ *\${c}credit *= *-[1-9]\" /etc/security/pwquality.conf || exit 1; done; grep -Eq '^ *enforce_for_root' /etc/security/pwquality.conf"
 ok "team may restart cron, not stop it"     "sudo -l -U mari | grep -q 'restart cron' && ! sudo -l -U mari | grep -qE 'stop cron|NOPASSWD: ALL'"
 ok "sudoers is valid"                       "visudo -c"
 

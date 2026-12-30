@@ -14,9 +14,9 @@ Made for this course from Canonical's published topics. They are **not** questio
    2. Copy all files under `/etc` that end in `.conf` and are larger than 10 kB to `~/conf/`, with rights and times kept.
    3. In `~/ubuntu/app.new.conf`: change `timeout` to 30, only on that line.
    4. The users `lars` and `nina`, group `ops`. `/srv/ops`: only the group, new files belong to the group.
-   5. `lars` must change password every 60 days, warned 10 days before.
+   5. `lars` must change password every 60 days, warned 10 days before. All new passwords: at least 14 characters, with at least one capital and one digit.
    6. `ops` may run `journalctl` as root without a password, and nothing else.
-   7. On `vdb`: 1 GiB, ext4, mounted on `/mnt/archive` after each boot.
+   7. On `vdb`: two partitions, each half of the disk. The first with ext4, mounted on `/mnt/archive` after each boot; the second left without a filesystem.
    8. `/var/log/ops.log` rotated weekly, eight kept, packed.
    9. Every Sunday at 04:05, as root: `/usr/bin/du -sh /home`, with the answer in `/var/log/home-size.log`.
    10. `lars` logs in as `nina` on this machine with a key, without a password.
@@ -55,7 +55,9 @@ Made for this course from Canonical's published topics. They are **not** questio
    - 1: `awk '{print $1}' access.log | sort | uniq -c | sort -rn | head -5 > ~/top5.txt`
    - 2: `mkdir ~/conf && sudo find /etc -type f -name '*.conf' -size +10k -exec cp -p {} ~/conf/ \;`. Two with the same name write over each other: `cp --parents -p` keeps the folders.
    - 3: `sed -i 's/^timeout = .*/timeout = 30/' app.new.conf`
+   - 5: `sudo chage -M 60 -W 10 lars`; `sudo apt install libpam-pwquality`, and in `/etc/security/pwquality.conf`: `minlen = 14`, `ucredit = -1`, `dcredit = -1`
    - 6: `%ops ALL=(root) NOPASSWD: /usr/bin/journalctl`. And a warning: `journalctl` opens `less`, and `!bash` in it is a root shell. `NOEXEC:` before the command, or `/usr/bin/journalctl --no-pager *`, makes it narrower.
+   - 7: `sudo parted -s /dev/vdb mklabel gpt mkpart archive ext4 0% 50% mkpart rest 50% 100%`, `mkfs.ext4` on `vdb1`, the UUID in `/etc/fstab`, `sudo findmnt --verify && sudo mount -a`
    - 9: `/etc/cron.d/home-size`: `5 4 * * 0 root /usr/bin/du -sh /home >> /var/log/home-size.log 2>&1`
 2. Module 5 for 1 and 2, 8 for 3–5, 7 for 6 and 7, 9 for 8 and 9, 6 for 10.
    - 2: `ip neigh show $(ip route | awk '/default/{print $3}')`. It asked everybody with ARP, and the gateway answered.

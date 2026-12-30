@@ -1,6 +1,6 @@
 # 4. Users, rights, sudo and SSH keys (Terminal, 33%)
 
-> **Estimate:** Read: ~25 min | Exercises: ~3 h | Total: ~3.5 h
+> **Estimate:** Read: ~25 min | Exercises: ~3.5 h | Total: ~4 h
 
 ## What this means
 
@@ -31,9 +31,24 @@
 ### Passwords
 
 - **How long they last**: `chage`, for each user, and `/etc/login.defs` for *new* users.
-- **How good they must be**: the package `libpam-pwquality` and `/etc/security/pwquality.conf` (`minlen`, `minclass`, `retry`).
+- **How good they must be**: the package `libpam-pwquality` and `/etc/security/pwquality.conf`. See below.
 - **How many tries**: `pam_faillock` and `/etc/security/faillock.conf`.
 - PAM is the queue all logins go through, in `/etc/pam.d/`. Keep a root shell open while you change something there.
+
+**Complexity**, in `/etc/security/pwquality.conf`:
+
+| Line | Means |
+|---|---|
+| `minlen = 14` | at least 14 characters |
+| `minclass = 3` | at least three of the four kinds: capitals, small letters, digits, others. Which three is up to the user |
+| `ucredit = -1`, `lcredit = -1`, `dcredit = -1`, `ocredit = -1` | at least one capital, one small letter, one digit, one other. **The minus is the point**: `1` instead gives a *discount* on the length for having one |
+| `maxrepeat = 3` | not more than three of the same in a row |
+| `difok = 4` | at least four characters that weren't in the old one |
+| `enforce_for_root` | (alone, without `=`) root is stopped too. Otherwise root is only warned |
+
+It counts from the next change of password; the old ones stay as they are. The package puts the line `pam_pwquality.so retry=3` in `/etc/pam.d/common-password` itself, so you need not touch PAM. What is written on *that line* wins over the file.
+
+**Old passwords again** is another module. In `/etc/pam.d/common-password`, on the line after `pam_pwquality.so`: `password required pam_pwhistory.so remember=5 use_authtok`. After that `pam-auth-update` leaves the file alone, since you have changed it by hand.
 
 ### sudo
 
@@ -64,6 +79,7 @@ The last line that fits decides. `sudo -l` shows what you may do, `sudo -l -U ma
 8. **A key that may do one thing only**: show free space.
 9. **Find the danger.** All setuid programs, and all files in `/home` that everybody can write to.
 10. **Lock** `ola` without deleting anything. Is a login with a key stopped too?
+11. **Complexity, one of each.** At least 14 characters, with at least one capital, one small letter, one digit and one other, and never four of the same in a row, also when root sets it. Prove it: one password that fails for each rule, and one that is taken.
 
 ## How to solve
 
@@ -74,7 +90,7 @@ The last line that fits decides. `sudo -l` shows what you may do, `sudo -l -U ma
    ```
 2. `sudo install -d -m 3770 -g team /srv/team`: 1 (sticky) + 2 (setgid) = 3. Test: `sudo -u mari touch /srv/team/a`, `sudo -u ola rm /srv/team/a` says *Operation not permitted*. For ola to *change* mari's files they must be made with `umask 002`, or use a default ACL (module 9): `sudo setfacl -d -m g:team:rwx /srv/team`.
 3. `sudo chage -M 90 -W 7 -d 0 mari`, and `sudo useradd -m -s /bin/bash -e 2027-01-31 temp1`. `sudo chage -l mari` shows it.
-4. `sudo apt install libpam-pwquality libpwquality-tools`, and in `/etc/security/pwquality.conf`: `minlen = 12` and `minclass = 3`. `PASS_MAX_DAYS 180` in `/etc/login.defs`, which doesn't touch those who exist. Test with `pwscore`: `echo 'short1' | pwscore`. Root can set a bad password all the same.
+4. `sudo apt install libpam-pwquality libpwquality-tools`, and in `/etc/security/pwquality.conf`: `minlen = 12` and `minclass = 3`. `PASS_MAX_DAYS 180` in `/etc/login.defs`, which doesn't touch those who exist. Test with `pwscore`: `echo 'short1' | pwscore`. Root can set a bad password all the same: exercise 11.
 5. `sudo visudo -f /etc/sudoers.d/team`, with the line `%team ALL=(root) NOPASSWD: /usr/bin/systemctl restart cron.service`. mari was told in 3 to choose a new password, and until that is done `sudo` says *Authentication token manipulation error*: `sudo passwd mari` first. Then `sudo -u mari sudo -n systemctl restart cron.service` works, and `sudo -u mari sudo -n systemctl stop cron.service` doesn't.
 6. **A** everybody in the group `admins` may do everything, with their password. **B** good: one exact command. **C** looks like everything but one; `sudo bash` and then `passwd root` goes around it, so `!` protects nothing. **D** gives everything: `:!bash` in vim is a root shell. Use `sudoedit /etc/hosts`. **E** gives everything: tar can run programs (`--checkpoint-action`) and write over any file. **F** gives everything if `web` can change that script, and it is in web's own home. **G** asks for the password every time. The three that give it away: **D, E, F** (and C is only for show).
 7. ```bash
@@ -89,3 +105,25 @@ The last line that fits decides. `sudo -l` shows what you may do, `sudo -l -U ma
 8. In `authorized_keys`, before the key: `restrict,command="/usr/bin/df -h" ssh-ed25519 AAAA…`.
 9. `sudo find / -xdev -perm -4000 -type f` and `sudo find /home -xdev -perm -o+w ! -type l`.
 10. `sudo usermod -L ola` locks only the *password* (a `!` before the hash in shadow); the key still works. `sudo usermod -L -e 1 ola` stops both, and `-U -e ''` opens again. (An account without a password can't be unlocked with `-U`: then `-e ''` is enough.)
+11. ```bash
+    sudo cp /etc/security/pwquality.conf{,.before}
+    sudoedit /etc/security/pwquality.conf
+    ```
+    ```
+    minlen = 14
+    minclass = 3
+    ucredit = -1
+    lcredit = -1
+    dcredit = -1
+    ocredit = -1
+    maxrepeat = 3
+    enforce_for_root
+    ```
+    ```bash
+    for p in 'Ab1-short' 'no-capitals-1234' 'NO-SMALL-ONES-123' 'NoDigitsHere-abc' 'NoOthers12345xyz' 'Aaaaa-1234567xyz' 'Blue-Kettle-1138'; do
+        printf '%-20s ' "$p"; echo "$p" | pwscore 2>&1 | tail -1
+    done
+    ```
+    The first six say why not, each for its own rule. The last gets a number: 0 is just good enough, 100 is best.
+
+    Then for real: `sudo -iu mari` and `passwd`, which asks three times and gives up. And as root, `sudo passwd mari` with `short1`: refused, because of `enforce_for_root`. (Don't use the one from the list: now it is written down.) In exercise 4 you wrote `minlen = 12`: change that line, don't add another.

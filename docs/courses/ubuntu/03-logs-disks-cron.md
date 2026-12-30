@@ -1,6 +1,6 @@
 # 3. Logs, disks and cron (Terminal, 33%)
 
-> **Estimate:** Read: ~25 min | Exercises: ~3 h | Total: ~3.5 h
+> **Estimate:** Read: ~25 min | Exercises: ~3.5 h | Total: ~4 h
 
 ## What this means
 
@@ -29,6 +29,16 @@ Two systems side by side: the **journal** (systemd, binary, read with `journalct
 - **`fsck` only on something that isn't mounted**, or you make it worse. `fsck -n` only looks.
 - Larger: first the partition (`growpart /dev/vdb 1`), then the filesystem (`resize2fs`; XFS: `xfs_growfs`). XFS can't be made smaller.
 
+**A partition that is half the disk.** Think in *start* and *end*, not in size: `parted` takes percent of the whole disk for both.
+
+| | Half, and then the rest |
+|---|---|
+| `parted` | `mkpart first ext4 0% 50%`, then `mkpart second ext4 50% 100%` |
+| `fdisk` | knows no percent. `n`, Enter for the number and the first sector, and at *Last sector* `+2560M` on a disk of 5 GiB (half of what `lsblk` says). The next: `n` and only Enter, and it takes the rest |
+| LVM (module 7) | `lvcreate -l 50%VG`: half the group. `-l 50%FREE`: half of what is *left* |
+
+Two traps in `parted`: `0%` and `50%` start in the right place on the disk, while a plain `0` is refused; and `ext4` in `mkpart` is only a label. There is no filesystem before `mkfs`.
+
 ### Cron
 
 ```
@@ -56,6 +66,7 @@ Two traps: `%` means *new line* in a crontab and must be written `\%`; and cron 
 8. **Crontabs.** `~/ubuntu/crontabs.txt` has eight entries. Which are right, which are wrong, and when does F run?
 9. **Your own**: every weekday at 07:30, write the free space on `/` to `~/disk.txt`, with the date.
 10. **Trouble.** "It was slow around ten yesterday." Which three commands do you start with?
+11. **Half and half.** On `vdd`: GPT and two partitions, each 50% of the disk, with ext4 on the first and XFS on the second. First with `parted`. Look at the sizes in bytes. Wipe the disk, and do the same with `fdisk`. Leave it empty: module 7 needs it.
 
 ## How to solve
 
@@ -95,3 +106,16 @@ Two traps: `%` means *new line* in a crontab and must be written `\%`; and cron 
 8. **A** right. **B** wrong: no user in your own crontab, so it tries to run the program `root`. **C** right: every ten minutes from 08:00 to 16:50, Monday to Friday. **D** wrong: files in `/etc/cron.d` need a user. **E** wrong: minutes go to 59. **F** is allowed, but runs *every Friday and every 13th*. **G** never runs, because of the dot in the name. **H** wrong: `%` must be `\%`.
 9. `30 7 * * 1-5 echo "$(date '+\%F \%R') $(df -h --output=avail / | tail -1)" >> $HOME/disk.txt`. Test the line in the shell first (without the backslashes), then with `* * * * *`.
 10. `journalctl --since 'yesterday 09:45' --until 'yesterday 10:30' -p warning`; `grep` in the program's own log for the same time; and what else began then: `systemctl list-timers --all` and `/var/log/apt/history.log`.
+11. **Is it empty?** `lsblk -f /dev/vdd` first: the next line deletes everything on it.
+
+    ```bash
+    sudo parted -s /dev/vdd mklabel gpt mkpart first ext4 0% 50% mkpart second xfs 50% 100%
+    sudo parted /dev/vdd unit % print            # start and end in percent
+    lsblk -b /dev/vdd                            # sizes in bytes
+    sudo mkfs.ext4 -L first /dev/vdd1 && sudo mkfs.xfs -L second /dev/vdd2
+    ```
+    Each is 2559 MiB of 5120: the first MiB and the last hold the partition table and its copy. `df` shows less again, since the filesystem needs room for itself.
+
+    Wipe it, the partitions first and then the disk: `sudo wipefs -a /dev/vdd1 /dev/vdd2 && sudo wipefs -a /dev/vdd`.
+
+    `sudo fdisk /dev/vdd`: `g` (new GPT), `n` Enter Enter `+2560M`, `n` Enter Enter Enter, `p` to look, `w` to write. `q` instead of `w` leaves the disk as it was. Here the first is exactly half and the second 2 MiB smaller. Then `wipefs` again.
