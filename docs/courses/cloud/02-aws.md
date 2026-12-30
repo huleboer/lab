@@ -1,10 +1,10 @@
-# 6. AWS: a network, a bucket and a role
+# 2. AWS: a network, a bucket and a role
 
 > **Estimate:** Read: ~20 min | Exercises: ~3 h | Total: ~3.5 h
 
 ## What this means
 
-Everything is on the emulator unless it says otherwise. `provider.tf` in `~/cloud/06-aws` sends all calls to `localhost:4566`; `-var target=real` sends them to Amazon.
+Everything is on the emulator unless it says otherwise. `provider.tf` in `~/cloud/02-aws` sends all calls to `localhost:4566`; `-var target=real` sends them to Amazon.
 
 ### The network, the way AWS does it
 
@@ -43,7 +43,7 @@ A private subnet gets *out* through a NAT gateway, which costs by the hour and b
 
 ## Exercises
 
-Copy `provider.tf` from `~/cloud/06-aws`, or work there. The finished version: `~/cloud/solutions/06-aws`.
+Copy `provider.tf` from `~/cloud/02-aws`, or work there. The finished version: `~/cloud/solutions/02-aws`.
 
 1. **The network.** One VPC with a public and a private subnet in each of two zones. Work out the addresses with `cidrsubnet`, and take the zones from a data source. The public ones get a route to an internet gateway.
 2. **A security group** that lets HTTP in from everywhere and everything out, with a resource for each rule.
@@ -52,7 +52,7 @@ Copy `provider.tf` from `~/cloud/06-aws`, or work there. The finished version: `
 5. **A table** in DynamoDB. Put a line in from the CLI, and read it.
 6. **Find the fault.** Take away `aws_route_table_association.public`. Which commands show that the subnet isn't public any more?
 7. **For the exam:** a private machine must fetch files from S3, without a NAT gateway and without keys. Which two things do you need?
-8. **Real AWS, if you want** (module 10 first): a plan with `-var target=real`. What would it cost for a month?
+8. **Real AWS, if you want** (module 6 first): a plan with `-var target=real`. What would it cost for a month?
 
 ## How to solve
 

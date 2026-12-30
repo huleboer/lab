@@ -1,4 +1,4 @@
-# 3. State: what OpenTofu remembers
+# 2. State: what OpenTofu remembers
 
 > **Estimate:** Read: ~15 min | Exercises: ~1.5 h | Total: ~2 h
 
@@ -48,19 +48,19 @@ Blocks are better than `tofu state mv` and `tofu import`, since they can be revi
 
 ## Exercises
 
-Work in `~/cloud/03-state`.
+Work in `~/opentofu/02-state`.
 
 1. **See the secret.** Make a `random_password` with an output that is `sensitive`. Apply, and find the password in the state file with `jq`.
 2. **Encrypt.** Add an `encryption` block with `pbkdf2` and `aes_gcm`, and a passphrase from a variable. Look at the file again. What do you have to do to go from the plain file to the encrypted one?
 3. **Import.** `docker volume create old-data`. Bring it under OpenTofu without making it again.
 4. **Rename** `docker_network.app` to `docker_network.main` in the text, and plan. Then do it properly.
-5. **A shared state.** Make a bucket in the AWS emulator, and move the state of module 2 there with `tofu init -migrate-state`. Start two `tofu apply` at the same time.
+5. **A shared state.** Make a bucket in the AWS emulator, and move the state of module 1 there with `tofu init -migrate-state`. Start two `tofu apply` at the same time.
 6. **Forget, but don't delete.** Take the volume out of OpenTofu and let it live.
 
 ## How to solve
 
 1. `jq -r '.resources[] | select(.type=="random_password") | .instances[].attributes.result' terraform.tfstate`. There it is.
-2. See `solutions/03-state/main.tf`. Give the passphrase as `TF_VAR_passphrase` (at least 16 characters): `read -rs TF_VAR_passphrase; export TF_VAR_passphrase`. With an existing plain state, OpenTofu refuses to read it once encryption is on. Say that the old form is allowed for a while:
+2. See `solutions/02-state/main.tf`. Give the passphrase as `TF_VAR_passphrase` (at least 16 characters): `read -rs TF_VAR_passphrase; export TF_VAR_passphrase`. With an existing plain state, OpenTofu refuses to read it once encryption is on. Say that the old form is allowed for a while:
 
    ```hcl
    method "unencrypted" "old" {}
@@ -75,9 +75,10 @@ Work in `~/cloud/03-state`.
    `tofu apply` once, then take the `fallback` and the `unencrypted` method out and put `enforced = true` in. Afterwards `jq keys terraform.tfstate` shows `encrypted_data` and `encryption_version` and not much else. (`terraform.tfstate.backup` may still be the plain one. Delete it.)
 3. An `import` block with `to` and `id`, and the resource beside it, as in the solution. The plan says `1 to import, 0 to add`. If it says that it wants to *change* or *replace*, your text doesn't match what is there: change the text.
 4. The plan wants to delete one network and make another. Add `moved { from = docker_network.app  to = docker_network.main }` (one per line), and the plan says `has moved to`, with 0 to add and 0 to destroy.
-5. With the variables from module 1 exercise 2 set:
+5. The emulator takes any key at all, but it must have one:
 
    ```bash
+   export AWS_ENDPOINT_URL=http://localhost:4566 AWS_ACCESS_KEY_ID=test AWS_SECRET_ACCESS_KEY=test AWS_DEFAULT_REGION=eu-north-1
    aws s3 mb s3://tofu-state
    aws s3api put-bucket-versioning --bucket tofu-state --versioning-configuration Status=Enabled
    ```
@@ -85,7 +86,7 @@ Work in `~/cloud/03-state`.
    ```hcl
    backend "s3" {
      bucket                      = "tofu-state"
-     key                         = "02-first.tfstate"
+     key                         = "01-first.tfstate"
      region                      = "eu-north-1"
      use_lockfile                = true
      use_path_style              = true

@@ -1,4 +1,4 @@
-# 9. Your own cloud: Apache CloudStack
+# 5. Your own cloud: Apache CloudStack
 
 > **Estimate:** Read: ~20 min | Exercises: ~4 h | Total: ~4.5 h, plus an hour while the lab installs
 
@@ -36,7 +36,7 @@ A machine in your cloud is then a VM (in a KVM host that is a VM) in a VM. It is
 1. **Look around.** Log in to the console. Find the zone, the hosts, the two system VMs and the storage. What does each system VM do?
 2. **The first machine, by clicking.** Register Ubuntu's small cloud image as a template, add your SSH key, and make an isolated network, a machine, a public address, a firewall rule and a port forward for SSH. Log in to it as `ubuntu`.
 3. **The same on the command line**, with `cmk`. Find the calls the console made in the browser's developer tools.
-4. **The same with OpenTofu.** Make an API key for your user, and use `~/cloud/09-cloudstack` from the `cloud` lab, or `tofu` on your own machine.
+4. **The same with OpenTofu.** Make an API key for your user, and use `~/cloud/05-cloudstack` from the `cloud` lab, or `tofu` on your own machine.
 5. **Look inside.** On the KVM host: `virsh list`. Which machine is the virtual router? Log in to it and find the DHCP and the firewall.
 6. **Snapshots and templates.** Take a snapshot of a disk, make a template from it, and start a machine from that. What is this called in AWS?
 7. **Another customer.** Make a domain with an account, and limits: 2 machines, 4 GB. Log in as that user. What can't you see?
@@ -65,7 +65,7 @@ of a host by themselves, so the lab lets the cluster promise twice the memory it
    tofu init && tofu apply -var ssh_public_key="$(cat ~/.ssh/id_ed25519.pub)"
    ```
 
-   The finished text is `solutions/09-cloudstack/main.tf`. The two labs have a network each: from `cloud1` the management server can only be reached if your host lets traffic pass between the lab networks. libvirt's NAT networks don't. The simplest is to run `tofu` on `mgmt1` itself, or on your host.
+   The finished text is `solutions/05-cloudstack/main.tf`. The two labs have a network each: from `cloud1` the management server can only be reached if your host lets traffic pass between the lab networks. libvirt's NAT networks don't. The simplest is to run `tofu` on `mgmt1` itself, or on your host.
 5. It is called `r-…-VM`. From the host: `ssh -i /root/.ssh/id_rsa.cloud -p 3922 root@LINK-LOCAL-ADDRESS`, with the address from `cmk list routers`. `iptables -S`, `cat /etc/dhcphosts.txt` and `ps ax | grep dnsmasq`: nothing magic, just Linux.
 6. An EBS snapshot, and an AMI made from it.
 7. The hosts, the storage, the system VMs, and everybody else's machines. An ordinary customer sees a cloud, not a data centre.

@@ -27,8 +27,8 @@ certification labs in VMs.
   template. Not linked into `$HOME`.
 - `docs/courses/<course>/` - courses that aren't about one certification: numbered modules (what
   it means, exercises, how to solve), a README with the module table, and a read-only `verify.sh`.
-  `ai/` was the first; then `containers/` (Docker and Podman), `cloud/` (OpenTofu; AWS, Azure, Google Cloud) and `ubuntu/` (Canonical Academy). Prices, versions and product claims are linked and dated. Not linked into `$HOME`.
-- `docs/site/` + `.github/workflows/pages.yml` - publish a web site (mdBook on GitHub Pages): a front page at the root, and each course in `COURSES` in `build.py` under `courses/<course>/` (now `ai`, `containers`, `cloud` and `ubuntu`). It takes the menu from the module table in the course's README, and stops on a dead link.
+  `ai/` was the first; then `containers/` (Docker and Podman), `opentofu/`, `cloud/` (AWS, Azure, Google Cloud, CloudStack; both on the `cloud` lab) and `ubuntu/` (Canonical Academy). Prices, versions and product claims are linked and dated. Not linked into `$HOME`.
+- `docs/site/` + `.github/workflows/pages.yml` - publish a web site (mdBook on GitHub Pages): a front page at the root, and each course in `COURSES` in `build.py` under `courses/<course>/` (now `ai`, `containers`, `opentofu`, `cloud` and `ubuntu`). It takes the menu from the module table in the course's README, and stops on a dead link.
 - `docs/courses/ai/img/` - screenshots. Take them in a clean profile: no real names, paths, accounts or mail addresses in the picture. Say the version and the date in the text.
 - `bin/course` + `docs/progress.md` - tracks progress in the courses and guides (kept in the user's own private folder,
   never here) and makes Anki cards. It reads the texts, so keep their form: `## Exercises` and `## How to solve` with

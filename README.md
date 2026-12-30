@@ -131,7 +131,7 @@ mklab down pfsense
 | `splunk`    | Splunk Enterprise (trial) + 2 Universal Forwarders, deployment server, optional BOTS v3 | 12 GiB |
 | `pentest`   | Kali (desktop over RDP), Samba AD with weak accounts, a vulnerable web/Linux box, a local LLM (Ollama, Open WebUI) | 15 GiB (`PENTEST_AI=0`: 9) |
 | `containers` | the containers course: Docker Engine, Podman, Buildah, Skopeo, Trivy, Cosign on 2 Ubuntu servers, and 12 broken containers to repair | 6 GiB |
-| `cloud`     | the cloud course: OpenTofu, the CLIs of AWS, Azure and Google Cloud, and local emulators of all three (no account needed) | 4 GiB |
+| `cloud`     | the OpenTofu and cloud courses: OpenTofu, the CLIs of AWS, Azure and Google Cloud, and local emulators of all three (no account needed) | 4 GiB |
 | `cloudstack` | Apache CloudStack: a management server and nested KVM hosts, with a zone ready to use | 15 GiB (`CLOUDSTACK_HOSTS=1`: 10) |
 | `ubuntu`    | the Ubuntu SysAdmin course: Ubuntu with a desktop on a VNC screen, 3 spare disks, LXD | 6 GiB |
 | `ai`        | the AI course: coding agents (Claude Code, Copilot CLI, Codex, Antigravity), Ollama, llama.cpp, Open WebUI, n8n, CrewAI, PyTorch | 10 GiB |
@@ -188,7 +188,8 @@ a place to try things out.
 | CompTIA PenTest+ | multiple choice + simulations | `pentest` |
 | CompTIA SecAI+ | multiple choice + simulations | `pentest` (ai1: a local LLM to attack, garak on Kali) |
 | Red Hat EX188 (containers with Podman), Docker Certified Associate | hands-on / multiple choice | `containers`; [course](docs/courses/containers/README.md), [which certification](docs/courses/containers/16-certifications.md) |
-| AWS (CLF, SAA, SOA), Azure (AZ-900, AZ-104), Google Associate Cloud Engineer, Terraform Associate | multiple choice, some with labs | `cloud`; [course](docs/courses/cloud/README.md), [which certification](docs/courses/cloud/13-certifications.md) |
+| AWS (CLF, SAA, SOA), Azure (AZ-900, AZ-104), Google Associate Cloud Engineer | multiple choice, some with labs | `cloud`; [course](docs/courses/cloud/README.md), [which certification](docs/courses/cloud/09-certifications.md) |
+| Terraform Associate | multiple choice | `cloud`; [course](docs/courses/opentofu/README.md), [the exam](docs/courses/opentofu/06-certification.md) |
 | GitHub Copilot (GH-300), Agentic AI Developer (GH-600) | scenario questions | `ai`; [course](docs/courses/ai/README.md), [notes on AI certifications](docs/courses/ai/22-certifications.md) |
 | Oracle Certified Professional: Database Administrator | multiple choice | `oracle` |
 | Oracle Certified Professional: Java SE 21 Developer | multiple choice | `oracle` (JDK 21), or any Linux VM with a JDK |
@@ -224,7 +225,8 @@ Courses that aren't about one certification are under [docs/courses/](docs/cours
 Copilot, coding agents, sandboxing, local models and automation, with the `ai` lab;
 [Containers](docs/courses/containers/README.md), Docker and Podman from the first container to your own registry,
 networks, limits and troubleshooting, with the `containers` lab;
-[Cloud and OpenTofu](docs/courses/cloud/README.md), AWS, Azure and Google Cloud side by side on local emulators, with free
+[OpenTofu](docs/courses/opentofu/README.md), infrastructure as text without a cloud account, with the `cloud` lab;
+[Cloud](docs/courses/cloud/README.md), AWS, Azure and Google Cloud side by side on local emulators, with free
 tiers, training labs and partner programmes, with the `cloud` and `cloudstack` labs; and
 [Ubuntu SysAdmin](docs/courses/ubuntu/README.md), for Canonical Academy's exams, with the `ubuntu` lab.
 

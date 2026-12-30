@@ -29,14 +29,22 @@ COURSES = [  # folder in docs/courses, title, text on the front page, pages afte
     ("containers", "Containers: a practical course",
      "Docker and Podman side by side: build, connect, limit, secure and repair containers, all the way to production.",
      [("cheatsheet.md", "Cheat sheet")]),
-    ("cloud", "Cloud and OpenTofu: a practical course",
-     "AWS, Azure and Google Cloud side by side with OpenTofu, on emulators on your own machine: no account and no bill until you want one.",
+    ("opentofu", "OpenTofu: a practical course",
+     "Infrastructure as text: plan, state, modules and tests, with Docker on your own machine and no cloud account.",
+     []),
+    ("cloud", "Cloud: a practical course",
+     "AWS, Azure and Google Cloud side by side, on emulators on your own machine, and a cloud of your own with CloudStack: no account and no bill until you want one.",
      []),
     ("ubuntu", "Ubuntu SysAdmin: a course for Canonical's exams",
      "Using Linux Terminal, Using Ubuntu Desktop and Using Ubuntu Server: every published topic, with exercises, solutions and trial exams.",
      []),
 ]
 MOVED = "ai"  # this course was at the root until 2026-12-28: its old addresses lead to the new ones
+RENAMED = {  # pages of the course cloud until 2026-12-30, when OpenTofu got a course of its own
+    "02-opentofu": "../opentofu/01-first-steps", "03-state": "../opentofu/02-state", "04-modules": "../opentofu/03-modules",
+    "05-checks": "../opentofu/04-checks", "06-aws": "02-aws", "07-azure": "03-azure", "08-google-cloud": "04-google-cloud",
+    "09-cloudstack": "05-cloudstack", "10-real-cloud": "06-real-cloud", "11-free-and-training": "07-free-and-training",
+    "12-programmes": "08-programmes", "13-certifications": "09-certifications", "14-capstone": "10-capstone"}
 
 
 def repo_url():
@@ -172,6 +180,8 @@ def main():
             for page in pages - {"README.md"}:
                 old = page.removesuffix(".md") + ".html"
                 (out / old).write_text(moved_page(f"courses/{name}/{old}"))
+    for old, new in RENAMED.items():
+        (out / "courses/cloud" / f"{old}.html").write_text(moved_page(f"{new}.html"))
     (out / "index.html").write_text(front_page(url))
     print(out / "index.html")
 

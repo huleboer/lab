@@ -5,7 +5,7 @@
 ## What this means
 
 A cloud is somebody else's data centre with an **API** in front. Everything you click in the web console is an HTTP call, and everything that can be called can be written down in a file. That is the
-whole reason for OpenTofu, and for this course.
+whole reason for infrastructure as code.
 
 The three big ones sell the same things under different names. Learn the thing once:
 
@@ -39,16 +39,16 @@ The three big ones sell the same things under different names. Learn the thing o
 4. **You pay for what is switched on**, not for what you use. A forgotten machine costs as much as a busy one. Data *out* costs, data in is usually free.
 5. **Everything is an API**, so everything can be described in a file, reviewed, repeated and deleted. The last one matters most when you are learning.
 
-### Why OpenTofu, and not each cloud's own tool
+### In text, not by clicking
 
-[OpenTofu](https://opentofu.org/docs/) is the open continuation of Terraform, under the Linux Foundation, made when Terraform changed its licence in 2023. The language is the same, nearly all providers work in both, and the command is `tofu` instead of `terraform`.
-One language for AWS, Azure, Google, CloudStack, Docker, DNS and GitHub. What it does **not** do is hide the differences: an `aws_instance` doesn't become an `azurerm_linux_virtual_machine`. You still have to know each cloud.
+The exercises describe the clouds in files, with **OpenTofu**: one language for all three, but the resources are different in each, so you still have to know the cloud. If `tofu plan` and *state* are new to you, take modules 1 and 2 of
+[the OpenTofu course](../opentofu/README.md) first. They take an afternoon, and need no cloud.
 
 ### The lab: three clouds on your own machine
 
 The `cloud` lab runs three emulators from [Floci](https://github.com/floci-io/floci) (MIT licence, no account). They answer on the same API as the real clouds, so the real `aws`, the real provider and the real error messages can be used, and nothing costs anything.
 
-What an emulator can't teach you: speed, prices, quotas, and most of all **rights**. By default it lets everybody do everything. That is why module 10 is about the real thing.
+What an emulator can't teach you: speed, prices, quotas, and most of all **rights**. By default it lets everybody do everything. That is why module 6 is about the real thing.
 
 (LocalStack was the usual choice for AWS. Its free community edition ended in March 2026, and it now wants an account.)
 

@@ -1,4 +1,4 @@
-# 12. Developer and partner programmes, with prices
+# 8. Developer and partner programmes, with prices
 
 > **Estimate:** Read: ~15 min | Exercises: ~1 h
 

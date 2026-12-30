@@ -52,7 +52,7 @@ if [[ $CLOUDSTACK_ZONE == 1 ]]; then
     }
     ZONE="Zone 'zone1' (advanced, VLAN isolation), pod1, cluster1. Look at Infrastructure > Summary, then make
 a template from a cloud image (Images > Templates > Register from URL; the built-in CentOS is from 2010),
-and an instance with an isolated network. The addresses and the steps are in docs/courses/cloud/09-cloudstack.md."
+and an instance with an isolated network. The addresses and the steps are in docs/courses/cloud/05-cloudstack.md."
 else
     ZONE="No zone yet (CLOUDSTACK_ZONE=0). Log in and follow the wizard, or use cmk. Advanced zone, DNS $N.1,
 gateway $N.1, netmask 255.255.255.0; all traffic on cloudbr0 (KVM traffic label), guest VLANs 100-199;

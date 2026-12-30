@@ -1,4 +1,4 @@
-# 4. Variables, loops and modules
+# 3. Variables, loops and modules
 
 > **Estimate:** Read: ~15 min | Exercises: ~2 h | Total: ~2.5 h
 
@@ -42,20 +42,20 @@ One folder for each, all calling the same modules, with a state each. That is cl
 
 ## Exercises
 
-Work in `~/cloud/04-modules`.
+Work in `~/opentofu/03-modules`.
 
 1. **A module.** Turn the web server into `modules/site` with `name`, `port`, `text` and `memory`. The name may only hold small letters, digits and hyphens; the port must be 1024 or higher. Output: the address.
 2. **Three sites** from one map with `for_each`: dev, test and prod, where only prod has more memory. Output all three addresses.
 3. **Take away dev** from the map, and read the plan. Do the same with a copy that uses `count`. What is the difference?
 4. **A wrong value.** Set the port to 80. When do you hear about it?
 5. **A file for each environment.** Put the map in `lab.tfvars` instead, and use it.
-6. **Somebody else's module.** Look up [terraform-aws-modules/vpc](https://github.com/terraform-aws-modules/terraform-aws-vpc). How many variables does it have? Would you use it for the network in module 6?
+6. **Somebody else's module.** Look up [terraform-aws-modules/vpc](https://github.com/terraform-aws-modules/terraform-aws-vpc). How many variables does it have? Would you use it for the network in [the cloud course](../cloud/02-aws.md)?
 
 ## How to solve
 
-1. `solutions/04-modules/modules/site/main.tf`. `can(regex(…))` turns an error into `false`.
-2. `solutions/04-modules/main.tf`. `optional(string, "Hello")` in the type gives each site a default, so the map can be short.
+1. `solutions/03-modules/modules/site/main.tf`. `can(regex(…))` turns an error into `false`.
+2. `solutions/03-modules/main.tf`. `optional(string, "Hello")` in the type gives each site a default, so the map can be short.
 3. With `for_each`: `2 to destroy`, dev's container and its image resource (the image itself stays, because of `keep_locally`), and the others aren't mentioned. With `count`: site 0 becomes what was site 1, and so on, so all of them are replaced to get rid of one.
 4. At `tofu plan`, with your own error message, before anything is touched. `tofu validate` doesn't see it, because it doesn't have the values.
-5. `tofu apply -var-file=lab.tfvars`. Commit files without secrets. `.gitignore` in `~/cloud` keeps out `*.auto.tfvars`, for the ones with.
-6. Over two hundred. It is good, and used by thousands. But write the network by hand once, as in module 6, or you won't understand what it made when it goes wrong.
+5. `tofu apply -var-file=lab.tfvars`. Commit files without secrets. `.gitignore` in `~/opentofu` keeps out `*.auto.tfvars`, for the ones with.
+6. Over two hundred. It is good, and used by thousands. But write the network by hand once, as there, or you won't understand what it made when it goes wrong.

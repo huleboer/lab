@@ -1,4 +1,4 @@
-# 8. Google Cloud: projects and a global network
+# 4. Google Cloud: projects and a global network
 
 > **Estimate:** Read: ~15 min | Exercises: ~2.5 h | Total: ~3 h
 
@@ -20,16 +20,16 @@
 
 ## Exercises
 
-Work in `~/cloud/08-gcp`. The finished version: `~/cloud/solutions/08-gcp`.
+Work in `~/cloud/04-gcp`. The finished version: `~/cloud/solutions/04-gcp`.
 
 1. **A network** without automatic subnets, and two subnets, `web` and `data`, in the same region.
 2. **A firewall rule** that lets HTTP in to machines with the tag `web`.
 3. **A service account**, and a bucket with a page that *only* it may read. Use `_iam_member`.
 4. **Look at it** with `curl` against the emulator: the list of buckets, and the page.
-5. **Side by side.** Make a table of three columns with the resources you used in modules 6, 7 and 8 for the same thing. What is missing in one of them?
+5. **Side by side.** Make a table of three columns with the resources you used in modules 2, 3 and 4 for the same thing. What is missing in one of them?
 6. **On paper:** `tofu apply` in a new project says `Compute Engine API has not been used in project`. Three ways to solve it, please, and which is best?
 7. **On paper:** a colleague used `google_project_iam_binding` for `roles/editor` with only themselves in it. Who lost what?
-8. **Real Google Cloud, if you want** (module 10 first): a new project, `-var target=real -var project=…`, and then delete the project.
+8. **Real Google Cloud, if you want** (module 6 first): a new project, `-var target=real -var project=…`, and then delete the project.
 
 ## How to solve
 

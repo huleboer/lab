@@ -1,4 +1,4 @@
-# The same idea as in 06-aws, in Azure's words: everything lives in a resource group
+# The same idea as in 02-aws, in Azure's words: everything lives in a resource group
 resource "azurerm_resource_group" "main" {
   name     = "rg-course"
   location = var.location

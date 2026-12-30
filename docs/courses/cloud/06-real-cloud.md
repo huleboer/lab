@@ -1,4 +1,4 @@
-# 10. The real cloud, without a surprise on the bill
+# 6. The real cloud, without a surprise on the bill
 
 > **Estimate:** Read: ~15 min | Exercises: ~2 h | Total: ~2.5 h
 
@@ -46,7 +46,7 @@ Machines that are on; disks and public IPv4 addresses, also when the machine is 
 These need an account. Skip those you don't have; two clouds are enough to see the pattern.
 
 1. **The first quarter of an hour**, all five points, in one cloud.
-2. **A price before you start.** Look at the plan for module 6, 7 or 8 with `-var target=real`. Find out in the vendor's calculator what it would cost for a month. ([AWS](https://calculator.aws/), [Azure](https://azure.microsoft.com/en-us/pricing/calculator/), [Google Cloud](https://cloud.google.com/products/calculator))
+2. **A price before you start.** Look at the plan for module 2, 3 or 4 with `-var target=real`. Find out in the vendor's calculator what it would cost for a month. ([AWS](https://calculator.aws/), [Azure](https://azure.microsoft.com/en-us/pricing/calculator/), [Google Cloud](https://cloud.google.com/products/calculator))
 3. **The same files for real.** `apply`, look in the console, and find *one* thing that behaves differently from the emulator.
 4. **Rights that bite.** Log in as the role, identity or service account from the module, and try to read the page, and then to write it.
 5. **A login from GitHub Actions** with OIDC, which may only `plan`. No key stored anywhere.
@@ -58,7 +58,7 @@ These need an account. Skip those you don't have; two clouds are enough to see t
 1. AWS: *IAM → Dashboard* tells you whether root has MFA; *Billing → Budgets*. Azure: *Cost Management → Budgets*. Google: *Billing → Budgets & alerts*.
 2. Network and a few files: nothing, or cents. If something in your plan costs more than a cup of coffee, find it now.
 3. Names that are taken, APIs that are off, deletion that takes minutes, and rights that need some seconds before they work.
-4. AWS: `aws sts assume-role`, but only if the trust policy lets you; the one in module 6 trusts only EC2, and that is right. Google: `gcloud storage cat gs://… --impersonate-service-account=…`, which needs *Service Account Token Creator*. Reading works, writing says 403. That is what the emulator couldn't show you.
+4. AWS: `aws sts assume-role`, but only if the trust policy lets you; the one in module 2 trusts only EC2, and that is right. Google: `gcloud storage cat gs://… --impersonate-service-account=…`, which needs *Service Account Token Creator*. Reading works, writing says 403. That is what the emulator couldn't show you.
 5. The idea is the same in all three: the cloud trusts `token.actions.githubusercontent.com`, *for this repository and this branch*. Leave out the condition on the repository, and everybody on GitHub can log in. The workflow needs `permissions: id-token: write`. [AWS](https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws), [Azure](https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-azure), [Google Cloud](https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-google-cloud-platform).
 6. The bill, and the lists above.
 7. Make the key invalid **first**. Then look in CloudTrail, the activity log or the audit logs for what it was used for, *in all regions*. Look for new users, keys and machines. Tell the ones who must know. Taking it out of git comes last, and helps the least: somebody has it already.

@@ -1,4 +1,4 @@
-# 7. Azure: resource groups, roles and names
+# 3. Azure: resource groups, roles and names
 
 > **Estimate:** Read: ~20 min | Exercises: ~2.5 h | Total: ~3 h
 
@@ -20,26 +20,26 @@ A **lock** (`CanNotDelete`, `ReadOnly`) stops even the owner until it is taken a
 
 ### The emulator
 
-`provider.tf` in `~/cloud/07-azure` uses the emulator's own metadata address (`environment = "stack"`), and a login that everybody knows. It answers over HTTPS with a certificate the lab has told the machine to trust. The emulator is younger than the AWS one, so expect gaps: the module sticks to what we have tried.
+`provider.tf` in `~/cloud/03-azure` uses the emulator's own metadata address (`environment = "stack"`), and a login that everybody knows. It answers over HTTPS with a certificate the lab has told the machine to trust. The emulator is younger than the AWS one, so expect gaps: the module sticks to what we have tried.
 
 ## Exercises
 
-Work in `~/cloud/07-azure`. The finished version: `~/cloud/solutions/07-azure`.
+Work in `~/cloud/03-azure`. The finished version: `~/cloud/solutions/03-azure`.
 
 The Azure emulator (0.20.0) forgets the *resource groups* when it restarts, but not what is in them. The plan then says that the group has been deleted; `tofu apply` puts it back. Real Azure doesn't do this.
 
 1. **A group, a network and two subnets**, `web` and `data`, with `for_each`.
 2. **A security group** that lets HTTP in from the Internet, on the subnet `web`.
 3. **An identity** with the role *Reader* on the resource group, and nothing else.
-4. **Compare with module 6.** Which resources did you need there that don't exist here, and the other way round?
+4. **Compare with module 2.** Which resources did you need there that don't exist here, and the other way round?
 5. **A lock.** Add an `azurerm_management_lock` with `CanNotDelete` on the group. What happens with `tofu destroy` in the real Azure?
 6. **On paper:** a colleague is *Contributor* on the subscription, and gets "not authorized" when opening a blob in the portal with their own login. Why, and what do you do?
 7. **On paper:** an NSG has *Deny all* at 200 and *Allow HTTPS* at 300. What happens, and how do you repair it?
-8. **Real Azure, if you want** (module 10 first): `az login`, then a plan with `-var target=real -var subscription_id=…`. Make it, look at it in the portal, and delete the whole group.
+8. **Real Azure, if you want** (module 6 first): `az login`, then a plan with `-var target=real -var subscription_id=…`. Make it, look at it in the portal, and delete the whole group.
 
 ## How to solve
 
-1. `solutions/07-azure/main.tf`. Take name and region from the group (`azurerm_resource_group.main.name`), so that OpenTofu sees the order.
+1. `solutions/03-azure/main.tf`. Take name and region from the group (`azurerm_resource_group.main.name`), so that OpenTofu sees the order.
 2. The security group and the connection to the subnet are two resources: `azurerm_network_security_group` and `azurerm_subnet_network_security_group_association`.
 3. `azurerm_user_assigned_identity` and `azurerm_role_assignment` with `scope`, `role_definition_name` and `principal_id`. Note `principal_id`, not `client_id`: the first is *who it is* in the directory, the second is what a program logs in with.
 4. No internet gateway and no route table: older virtual networks in Azure have a way out by themselves. In [new ones made with the API from after 31 March 2026](https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/default-outbound-access) the subnets are private, and you must add one, such as a NAT gateway. No zones on the subnets. In return: the resource group.

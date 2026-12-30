@@ -552,9 +552,9 @@ Both have Docker Engine (Docker's apt repo) and Ubuntu's Podman, Buildah and Sko
   network fails with "rootless netns: kill network process: permission denied". The lab adds one line to the profile.
 - `~/containers` is never overwritten. For a fresh start of one folder, delete it and run `mklab setup containers`.
 
-### cloud: OpenTofu and emulated clouds (a course)
+### cloud: OpenTofu and emulated clouds (two courses)
 
-The machine for [docs/courses/cloud/](courses/cloud/README.md): cloud1 with OpenTofu, `aws`, `az`, `gcloud`, tflint and
+The machine for [docs/courses/opentofu/](courses/opentofu/README.md) and [docs/courses/cloud/](courses/cloud/README.md): cloud1 with OpenTofu, `aws`, `az`, `gcloud`, tflint and
 Trivy, and the [Floci](https://github.com/floci-io/floci) emulators of AWS, Azure and Google Cloud in containers.
 
 | var | default | |
@@ -568,12 +568,12 @@ Trivy, and the [Floci](https://github.com/floci-io/floci) emulators of AWS, Azur
   hold the Docker socket (some services start real containers), which is the same as root on the VM.
 - The VM trusts the Azure emulator's own certificate, because the `azurerm` provider insists on HTTPS.
 - Emulators don't check rights, quotas or prices. A green `apply` here isn't proof that it works in the real cloud.
-- `~/cloud` is never overwritten; new exercise files come with `mklab setup cloud`.
+- `~/opentofu` and `~/cloud` are never overwritten; new exercise files come with `mklab setup cloud`.
 
 ### cloudstack: Apache CloudStack
 
 mgmt1 (management server, MySQL, NFS for primary and secondary storage) and kvm1..n (KVM hosts, nested). `up` makes a
-whole zone: pod, cluster, hosts, storage and the two system VMs. It is module 9 of the cloud course.
+whole zone: pod, cluster, hosts, storage and the two system VMs. It is module 5 of the cloud course.
 
 | var | default | |
 |---|---|---|

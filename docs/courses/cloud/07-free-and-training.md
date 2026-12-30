@@ -1,4 +1,4 @@
-# 11. Free tiers, training labs, and showing what you can
+# 7. Free tiers, training labs, and showing what you can
 
 > **Estimate:** Read: ~15 min | Exercises: ~4 h, or as long as you like
 
@@ -38,9 +38,9 @@ From weakest to strongest: *a course finished* → *a badge from a lab* → *an 
 | **Google skill badges** | several labs and a *challenge lab* without instructions | a public profile on Google Skills, and Credly |
 | **AWS microcredentials** | hands-on tasks in an AWS account, on Skill Builder | [Credly](https://www.credly.com/) |
 | **AWS Educate badges** | course, lab and test | Credly |
-| **Certifications** | exam ([module 13](13-certifications.md)) | Credly, Microsoft Learn, Google |
+| **Certifications** | exam ([module 9](09-certifications.md)) | Credly, Microsoft Learn, Google |
 | **[Cloud Resume Challenge](https://cloudresumechallenge.dev/)** | a project: a CV as a web site, with IaC, CI/CD, tests and a blog post; versions for AWS, Azure and Google Cloud | your own GitHub |
-| **Your own repository** | [module 14](14-capstone.md) | GitHub, with a README, tests and a green pipeline |
+| **Your own repository** | [module 10](10-capstone.md) | GitHub, with a README, tests and a green pipeline |
 
 A challenge lab and a repository say more to somebody technical than ten finished courses.
 

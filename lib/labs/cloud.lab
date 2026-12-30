@@ -1,8 +1,8 @@
-# cloud.lab - OpenTofu and the three big clouds, without an account at any of them (docs/courses/cloud/):
+# cloud.lab - OpenTofu and the three big clouds, without an account at any of them (docs/courses/opentofu/ and cloud/):
 # OpenTofu, the CLIs of AWS, Azure and Google Cloud, and emulators that answer like the clouds' own APIs
 # (Floci: MIT licence, no login, https://github.com/floci-io). The same files work against the real
 # clouds when you have an account; nothing here logs in to one.
-LAB_DESC="cloud course: OpenTofu, and AWS, Azure and Google Cloud emulated locally"
+LAB_DESC="OpenTofu and cloud courses: OpenTofu, and AWS, Azure and Google Cloud emulated locally"
 LAB_PREFIX=cloud
 N=${CLOUD_NET:-10.80.0}
 CLOUD_ISO=${CLOUD_ISO:-live-server}
@@ -22,7 +22,10 @@ tools() {
 lab_step course "exercise files"
 course() {
     lab_ready cloud1
-    tar -C "$LAB_DIR/files/cloud" -chf - . | lab_ssh cloud1 "install -d -o '$VM_USER' -g '$VM_USER' ~$VM_USER/cloud && tar -C ~$VM_USER/cloud --no-same-owner --skip-old-files -xf - && chown -R '$VM_USER:' ~$VM_USER/cloud"
+    local d
+    for d in opentofu cloud; do
+        tar -C "$LAB_DIR/files/$d" -chf - . | lab_ssh cloud1 "install -d -o '$VM_USER' -g '$VM_USER' ~$VM_USER/$d && tar -C ~$VM_USER/$d --no-same-owner --skip-old-files -xf - && chown -R '$VM_USER:' ~$VM_USER/$d"
+    done
 }
 
 lab_info <<X
@@ -34,8 +37,9 @@ Cloud lab: Ubuntu, network $N.0/24 (NAT, DHCP, DNS)
                  ssh -L 4566:127.0.0.1:4566 -L 4500:127.0.0.1:4500 $VM_USER@$N.11
                then http://localhost:4566/_floci/ui (Azure's is off: it would listen on every address)
   Start again from empty:  cd /opt/cloud-lab && sudo docker compose down -v; then 'mklab setup cloud'
-  Exercise files: ~/cloud (new files come with 'mklab setup cloud'; yours are never overwritten)
+  Exercise files: ~/opentofu and ~/cloud (new files come with 'mklab setup cloud'; yours are never overwritten)
 
-Course: docs/courses/cloud/README.md in the repo. Check your work:
+Courses: docs/courses/opentofu/README.md and docs/courses/cloud/README.md in the repo. Check your work:
+  mklab ssh cloud cloud1 'bash -s' < docs/courses/opentofu/verify.sh
   mklab ssh cloud cloud1 'bash -s' < docs/courses/cloud/verify.sh
 X

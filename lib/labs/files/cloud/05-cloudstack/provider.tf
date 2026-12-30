@@ -1,4 +1,4 @@
-# Set CLOUDSTACK_API_URL, CLOUDSTACK_API_KEY and CLOUDSTACK_SECRET_KEY: module 9 says how to make a key
+# Set CLOUDSTACK_API_URL, CLOUDSTACK_API_KEY and CLOUDSTACK_SECRET_KEY: module 5 says how to make a key
 terraform {
   required_version = ">= 1.10"
   required_providers {

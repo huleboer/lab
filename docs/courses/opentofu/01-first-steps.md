@@ -1,4 +1,4 @@
-# 2. OpenTofu: first steps, without a cloud
+# 1. First steps, without a cloud
 
 > **Estimate:** Read: ~15 min | Exercises: ~1.5 h | Total: ~2 h
 
@@ -12,8 +12,13 @@ You write what you want. OpenTofu finds out what is missing and does that. Run i
 | **resource** | something OpenTofu makes and owns |
 | **data source** | something that exists already, and you only read |
 | **variable**, **local**, **output** | what comes in, what you work out, what comes out |
-| **state** | the file where OpenTofu remembers what it made (module 3) |
+| **state** | the file where OpenTofu remembers what it made (module 2) |
 | **plan** | what it intends to do. **Read it.** |
+
+### Why OpenTofu
+
+[OpenTofu](https://opentofu.org/docs/) is the open continuation of Terraform, under the Linux Foundation, made when Terraform changed its licence in 2023. The language is the same, nearly all providers work in both, and the command is `tofu` instead of `terraform`.
+One language for AWS, Azure, Google, CloudStack, Docker, DNS and GitHub. What it does **not** do is hide the differences: an `aws_instance` doesn't become an `azurerm_linux_virtual_machine`. You still have to know each cloud.
 
 ### The rhythm
 
@@ -48,7 +53,7 @@ You don't say what comes first. When one resource mentions another (`docker_imag
 
 ## Exercises
 
-Work in `~/cloud/02-first` in the lab (make the folder). The finished version is in `~/cloud/solutions/02-first`.
+Work in `~/opentofu/01-first` in the lab (make the folder), or on your own machine with OpenTofu and Docker. The finished version is in `~/opentofu/solutions/01-first`.
 
 1. **A web server from a file.** Write `main.tf` with the providers `kreuzwerker/docker` and `hashicorp/local`: a local file `site/index.html`, the image `nginx:1.30-alpine`, and a container called `web` that shows the folder on port 8080, on 127.0.0.1 only. Add an output with the address.
 2. **Nothing to do.** Run `tofu apply` again. What does it say?
@@ -59,7 +64,7 @@ Work in `~/cloud/02-first` in the lab (make the folder). The finished version is
 
 ## How to solve
 
-1. See `solutions/02-first/main.tf`. `path.module` is the folder the file is in, and Docker wants a full path, therefore `abspath`. Then `tofu init && tofu apply && curl http://localhost:8080/`.
+1. See `solutions/01-first/main.tf`. `path.module` is the folder the file is in, and Docker wants a full path, therefore `abspath`. Then `tofu init && tofu apply && curl http://localhost:8080/`.
 2. `No changes. Your infrastructure matches the configuration.` This is the goal: run it every night, and it tells you when somebody has changed something by hand.
 3. The text: `local_file.page must be replaced`, and the container stays (it only reads the folder). The port: `docker_container.web must be replaced`, with `# forces replacement` beside `external`. A container can't change its ports, so it has to be made again.
 4. `Plan: 1 to add`. Before each plan OpenTofu asks the API about everything in the state, and the container wasn't there. `tofu apply` brings it back.
